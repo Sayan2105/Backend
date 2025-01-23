@@ -1,0 +1,66 @@
+import prisma from '../database/config.js'
+import bcrypt from 'bcryptjs'
+import dotenv from 'dotenv';
+import jwt from 'jsonwebtoken'
+
+dotenv.config()
+
+export const signInUser = async (req, res) => {
+
+    try {
+
+        const { email, password } = await req.body
+
+        let user = await prisma.patient.findUnique({
+            where: {
+                email
+            }
+        })
+
+
+        if (!user) {
+            user = await prisma.staff.findFirst({
+                where: { email }
+            })
+        }
+
+        if (!user) return res.status(400).send({ message: 'User not found' })
+
+
+        // const isPasswordCorrect = await bcrypt.compare(password, user.password)
+
+        const isPasswordCorrect = password === user.password
+
+        if (!isPasswordCorrect) return res.status(400).send({ message: 'User or password is incorrect' })
+
+
+        // Create the JWT payload
+        const payload = {
+            id: user.id,
+            name: user.name,
+            role: user.role,
+            email: user.email
+        };
+
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+
+
+        return res.send({
+            message: 'User sign in successfully',
+            token,
+            user: {
+                id: user.id,
+                name: user.name,
+                role: user.role,
+                email: user.email
+            }
+        })
+    }
+    catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    }finally{
+        prisma.$disconnect()
+    }
+}

@@ -1,0 +1,326 @@
+import prisma from '../database/config.js'
+import generateNumericPassword from '../helpers/passwordGenrator.js';
+
+
+export const createStaff = async (req, res) => {
+
+    try {
+
+        const { name, role, fees, designation, department, specialist, father_name, mother_name, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
+
+        const staff = await prisma.staff.findFirst({
+            where: { email }
+        })
+
+        if (staff) return res.status(401).send({ message: 'Staff already exists' })
+
+
+        const password = generateNumericPassword()
+
+        // const salt = await bcrypt.genSalt(10)
+
+        // const hashedPassword = await bcrypt.hash(password, salt)
+
+        // can mail password to staff
+
+        await prisma.staff.create({
+            data: {
+                name,
+                role,
+                designation,
+                department,
+                fees,
+                specialist,
+                father_name,
+                mother_name,
+                gender,
+                marital_status,
+                blood_group,
+                dob,
+                date_of_joining,
+                phone,
+                email,
+                emergency_contact,
+                image,
+                current_address,
+                permanent_address,
+                qualification,
+                work_experience,
+                note,
+                PAN,
+                national_identification_number,
+                local_identification_number,
+                password,
+            }
+        })
+
+        return res.send({
+            message: 'Staff created successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const getStaffDetails = async (req, res) => {
+
+    try {
+
+        const id = +req.params.id
+
+        const data = await prisma.staff.findUnique({
+            where: {
+                id
+            }
+        })
+
+        return res.send(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+// staffs list for human resourse page (also via search)
+
+export const getStaffsList = async (req, res) => {
+
+    try {
+
+        const { search } = await req.query
+        const condition = {}
+
+        if (search) {
+            !isNaN(search) ? condition.id = parseInt(search)
+                :
+                condition.OR = [
+                    { name: { contains: search } },
+                    { role: { contains: search } },
+                    { specialist: { contains: search } }
+                ]
+        }
+
+        const data = await prisma.staff.findMany({
+            where: condition,
+            select: {
+                name: true,
+                id: true,
+                phone: true,
+                role: true,
+                image: true,
+                gender: true
+            },
+            orderBy: {
+                id: 'desc'
+            }
+        })
+
+        return res.send(data)
+
+    } catch (error) {
+
+        return res.status(400).send({
+            message: error.message
+        })
+
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+
+export const updateStaff = async (req, res) => {
+    try {
+
+        const { role, designation, department, specialist, name, father_name, mother_name, fees, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
+
+        const id = +req.params.id
+
+        const staff = await prisma.staff.findUnique({
+            where: { id },
+        });
+
+        if (!staff) {
+            return res.status(404).send({
+                message: "Staff member not found"
+            });
+        }
+
+
+        await prisma.staff.update({
+            where: { id },
+            data: {
+                role,
+                designation,
+                department,
+                specialist,
+                name,
+                father_name,
+                mother_name,
+                gender,
+                marital_status,
+                blood_group,
+                dob,
+                date_of_joining,
+                phone,
+                fees,
+                emergency_contact,
+                email,
+                image,
+                current_address,
+                permanent_address,
+                qualification,
+                work_experience,
+                note,
+                PAN,
+                national_identification_number,
+                local_identification_number
+            }
+        })
+
+        return res.send({
+            message: 'Details updated successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+export const deleteStaff = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+
+        await prisma.staff.delete({
+            where: { id }
+        })
+
+        return res.send({
+            message: 'Details deleted successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+export const resetPassword = async (req, res) => {
+    try {
+
+        const { password } = await req.body
+        const id = +req.params.id
+
+
+        const staff = await prisma.staff.findFirst({
+            where: { id }
+        })
+
+        if (!staff) {
+            return res.status(400).send({
+                message: 'Staff not found'
+            })
+        }
+
+        // const salt = await bcrypt.genSalt(10)
+
+        // const hashedPassword = await bcrypt.hash(password, salt)
+
+        // can mail password to staff
+
+        await prisma.staff.update({
+            where: { id },
+            data: {
+                password
+            }
+        })
+
+        return res.send({
+            message: 'Password updated successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+
+// this list is fetching by spicific date for book appointment 
+
+export const getDoctorsList = async (req, res) => {
+    try {
+
+        const appointmentDate = req.params.date
+
+        const data = await prisma.roster.findMany({
+            where: {
+                staff: {
+                    role: 'doctor'
+                },
+                OR: [
+                    {
+                        shiftStartDate: {
+                            lte: appointmentDate
+                        },
+                        shiftEndDate: {
+                            gte: appointmentDate
+                        }
+                    }
+                ]
+            },
+
+            select: {
+                shift: true,
+                staff: {
+                    select: {
+                        id: true,
+                        name: true,
+                        fees: true,
+                        specialist: true
+                    }
+                }
+            }
+        })
+
+
+        return res.send(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}

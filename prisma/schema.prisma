@@ -1,0 +1,162 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id             Int           @id @default(autoincrement())
+  name           String
+  role           String        @default("patient")
+  guardian_name  String
+  gender         String
+  dob            String
+  age            String
+  blood_group    String
+  marital_status String
+  image          String?
+  phone          String
+  email          String        @unique()
+  password       String
+  alergies       String?
+  aadhar         String?
+  address        String
+  createdAt      DateTime      @default(now())
+  updateAt       DateTime      @updatedAt
+  appointment    Appointment[]
+}
+
+model Staff {
+  id                             Int           @id @default(autoincrement())
+  name                           String
+  role                           String
+  designation                    String
+  department                     String
+  specialist                     String
+  fees                           String
+  father_name                    String
+  mother_name                    String
+  gender                         String
+  marital_status                 String?
+  blood_group                    String?
+  dob                            String
+  date_of_joining                String?
+  phone                          String?
+  emergency_contact              String?
+  email                          String        @unique()
+  password                       String
+  image                          String?
+  current_address                String?
+  permanent_address              String?
+  qualification                  String?
+  work_experience                String?
+  note                           String?
+  PAN                            String?
+  national_identification_number String?
+  local_identification_number    String?
+  appointment                    Appointment[]
+  Roster                         Roster[]
+}
+
+model Appointment {
+  id                     Int     @id @default(autoincrement())
+  doctorId               Int
+  doctor                 Staff   @relation(fields: [doctorId], references: [id])
+  patientId              Int
+  patient                Patient @relation(fields: [patientId], references: [id])
+  fees                   String
+  shift                  String
+  appointment_date       String
+  appointment_priority   String
+  symptom_type           String
+  symptom_description    String?
+  payment_mode           String
+  status                 String  @default("pending")
+  discount               String?
+  alternative_address    String?
+  reference              String?
+  previous_medical_issue String?
+  message                String?
+  OPD                    OPD[]
+}
+
+model Roster {
+  id             Int     @id @default(autoincrement())
+  staffId        Int
+  staff          Staff   @relation(fields: [staffId], references: [id])
+  shiftStartTime String
+  shiftEndTime   String
+  shiftStartDate String
+  shiftEndDate   String
+  shift          String
+  note           String?
+}
+
+model Medicine {
+  id               Int                @id @default(autoincrement())
+  name             String
+  category         String
+  company          String
+  composition      String
+  group            String
+  unit             String
+  min_level        String
+  reorder_level    String
+  quantity         Int                @default(0)
+  vat              String
+  rack_no          String
+  note             String
+  PurchaseMedicine PurchaseMedicine[]
+  OpdMedication    OpdMedication[]
+}
+
+model PurchaseMedicine {
+  id               Int      @id @default(autoincrement())
+  category         String
+  medicineId       Int
+  medicine         Medicine @relation(fields: [medicineId], references: [id])
+  supplier_name    String
+  batch_no         String
+  purchase_date    String
+  expiry_date      String
+  MRP              String
+  sale_price       String?
+  packing_quantity String?
+  quantity         Int
+  purchase_price   String
+  tax              String?
+  discount         String?
+  amount           Int?
+  total_amount     Int?
+  payment_mode     String
+  note             String?
+}
+
+
+model OPD {
+  id            Int             @id @default(autoincrement())
+  caseId        Int             @unique()
+  appointmentId Int
+  appointment   Appointment     @relation(fields: [appointmentId], references: [id])
+  medication    OpdMedication[]
+}
+
+
+model OpdMedication {
+  id         Int      @id @default(autoincrement())
+  caseId     Int
+  opd        OPD      @relation(fields: [caseId], references: [id])
+  medicineId Int
+  medicine   Medicine @relation(fields: [medicineId], references: [id])
+  date       String
+  time       String
+}

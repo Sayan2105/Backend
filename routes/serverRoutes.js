@@ -1,0 +1,24 @@
+import { Router } from 'express'
+import patientRoutes from './patientRoutes.js'
+import signInRoutes from './signinRoutes.js'
+import staffRoutes from './staffRoutes.js'
+import appointmentRoutes from './appointmentRoutes.js'
+import rosterRoutes from './rosterRoutes.js'
+import pharmacyRoutes from './pharmacyRoutes.js'
+import purcahseMedicineRoutes from './purchaseMedicineRoutes.js'
+import opdRoutes from './opdRoutes.js'
+
+const router = Router()
+
+
+router.use('/api/patient', patientRoutes)
+router.use('/api/signin', signInRoutes)
+router.use('/api/staff', staffRoutes)
+router.use('/api/roster', rosterRoutes)
+router.use('/api/appointment', appointmentRoutes)
+router.use('/api/pharmacy', pharmacyRoutes)
+router.use('/api/purchaseMedicine', purcahseMedicineRoutes)
+router.use('/api/opd', opdRoutes)
+
+
+export default router
