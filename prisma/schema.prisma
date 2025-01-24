@@ -33,6 +33,9 @@ model Patient {
   createdAt      DateTime      @default(now())
   updateAt       DateTime      @updatedAt
   appointment    Appointment[]
+  OPD            OPD[]
+
+  Vitals Vitals[]
 }
 
 model Staff {
@@ -141,22 +144,36 @@ model PurchaseMedicine {
   note             String?
 }
 
-
 model OPD {
   id            Int             @id @default(autoincrement())
+  patientId     Int
+  patient       Patient         @relation(fields: [patientId], references: [id])
   caseId        Int             @unique()
   appointmentId Int
   appointment   Appointment     @relation(fields: [appointmentId], references: [id])
   medication    OpdMedication[]
+  Vitals        Vitals[]
 }
-
 
 model OpdMedication {
   id         Int      @id @default(autoincrement())
   caseId     Int
-  opd        OPD      @relation(fields: [caseId], references: [id])
+  opd        OPD      @relation(fields: [caseId], references: [caseId])
   medicineId Int
   medicine   Medicine @relation(fields: [medicineId], references: [id])
   date       String
   time       String
+  dose       String
+  note       String?
+}
+
+model Vitals {
+  id        Int     @id @default(autoincrement())
+  patientId Int
+  patient   Patient @relation(fields: [patientId], references: [id])
+  caseId    Int
+  opd       OPD     @relation(fields: [caseId], references: [caseId])
+  name      String
+  value     String
+  date      String
 }

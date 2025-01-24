@@ -36,7 +36,8 @@ export const createAppointment = async (req, res) => {
             await prisma.oPD.create({
                 data: {
                     caseId,
-                    appointmentId: data.id
+                    appointmentId: data.id,
+                    patientId: data.patientId
                 }
             })
         }
@@ -224,11 +225,11 @@ export const updateStatus = async (req, res) => {
 
         if (status && status === "approved") {
             const caseId = +passwordGenerator(4)
-            console.log(caseId);
             await prisma.oPD.create({
                 data: {
                     caseId,
-                    appointmentId: data.id
+                    appointmentId: data.id,
+                    patientId: data.patientId
                 }
             })
         }

@@ -1,0 +1,80 @@
+import prisma from '../database/config.js'
+
+export const createVital = async (req, res) => {
+    try {
+
+        const caseId = +req.params.caseId
+        const patientId = +req.params.patientId
+
+        const { date, name, value } = await req.body
+
+        await prisma.vitals.create({
+            data: {
+                caseId,
+                patientId,
+                date,
+                name,
+                value
+            }
+        })
+
+        return res.send({
+            message: 'Vital added successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+export const getVitals = async (req, res) => {
+    try {
+
+        const { caseId } = await req.query
+        const condition = {}
+
+        if (caseId) condition.caseId = +caseId
+
+        const data = await prisma.vitals.findMany({
+            where: condition
+        })
+
+        return res.send(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const deleteVital = async (req, res) => {
+    try {
+
+        const id = await +req.params.id
+
+        await prisma.vitals.delete({
+            where: { id }
+        })
+
+        return res.send({
+            message: 'Vital deleted successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}

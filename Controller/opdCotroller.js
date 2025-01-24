@@ -32,7 +32,31 @@ export const createOpd = async (req, res) => {
 export const getOPDs = async (req, res) => {
     try {
 
+        const { search } = await req.query
+        const condition = {}
+
+        if (search) {
+            !isNaN(search) ? (condition.caseId = +search)
+                :
+                condition.OR = [
+                    {
+                        appointment: {
+                            doctor: {
+                                name: { contains: search }  // cause doctor is not directly reffered
+                            }
+                        }
+                    },
+                    {
+                        patient: {
+                            name: { contains: search }
+                        }
+                    }
+                ]
+        }
+
+
         const data = await prisma.oPD.findMany({
+            where: condition,
             include: {
                 appointment: {
                     select: {
@@ -96,8 +120,8 @@ export const getOPDdetails = async (req, res) => {
                             select: {
                                 id: true,
                                 name: true,
-                                image : true,
-                                gender :true
+                                image: true,
+                                gender: true
                             }
                         },
                         patient: {
@@ -117,7 +141,25 @@ export const getOPDdetails = async (req, res) => {
                         }
                     }
                 },
-                medication: true
+                medication: {
+                    include: {
+                        medicine: {
+                            select: {
+                                name: true,
+                                category: true,
+                                unit: true
+                            }
+                        }
+                    },
+                    orderBy: {
+                        date: 'asc'
+                    }
+                },
+                Vitals: {
+                    orderBy: {
+                        date: 'asc'
+                    }
+                }
             }
         })
 

@@ -281,24 +281,28 @@ export const resetPassword = async (req, res) => {
 export const getDoctorsList = async (req, res) => {
     try {
 
-        const appointmentDate = req.params.date
+        const { appointmentDate } = req.query
+
+        const condition = {
+            staff: {
+                role: 'doctor'
+            },
+        }
+
+
+        if (appointmentDate) condition.OR = [
+            {
+                shiftStartDate: {
+                    lte: appointmentDate
+                },
+                shiftEndDate: {
+                    gte: appointmentDate
+                }
+            }
+        ]
 
         const data = await prisma.roster.findMany({
-            where: {
-                staff: {
-                    role: 'doctor'
-                },
-                OR: [
-                    {
-                        shiftStartDate: {
-                            lte: appointmentDate
-                        },
-                        shiftEndDate: {
-                            gte: appointmentDate
-                        }
-                    }
-                ]
-            },
+            where: condition,
 
             select: {
                 shift: true,

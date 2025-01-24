@@ -10,7 +10,7 @@ router.put('/:id', updateStaff)
 router.delete('/:id', deleteStaff)
 router.put('/reset/:id', resetPassword)
 
-router.get('/doctor/:date', getDoctorsList)
+router.get('/doctor/list', getDoctorsList)
 
 
 export default router
