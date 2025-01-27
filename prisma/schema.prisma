@@ -35,7 +35,9 @@ model Patient {
   appointment    Appointment[]
   OPD            OPD[]
 
-  Vitals Vitals[]
+  Vitals    Vitals[]
+  Operation Operation[]
+  timeline  Timeline[]
 }
 
 model Staff {
@@ -68,6 +70,7 @@ model Staff {
   local_identification_number    String?
   appointment                    Appointment[]
   Roster                         Roster[]
+  Operation                      Operation[]
 }
 
 model Appointment {
@@ -153,6 +156,8 @@ model OPD {
   appointment   Appointment     @relation(fields: [appointmentId], references: [id])
   medication    OpdMedication[]
   Vitals        Vitals[]
+  Operation     Operation[]
+  timeline      Timeline[]
 }
 
 model OpdMedication {
@@ -176,4 +181,39 @@ model Vitals {
   name      String
   value     String
   date      String
+}
+
+model Operation {
+  id              String   @id
+  patientId       Int
+  patient         Patient  @relation(fields: [patientId], references: [id])
+  caseId          Int
+  opd             OPD      @relation(fields: [caseId], references: [caseId])
+  category        String
+  name            String
+  date            String
+  doctorId        Int
+  doctor          Staff    @relation(fields: [doctorId], references: [id])
+  assistant_1     String?
+  assistant_2     String?
+  anesthetist     String?
+  anesthesia_type String?
+  ot_technician   String?
+  ot_assistant    String?
+  note            String?
+  result          String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+
+model Timeline {
+  id          Int     @id @default(autoincrement())
+  caseId      Int
+  opd         OPD     @relation(fields: [caseId], references: [caseId])
+  patientId   Int
+  patient     Patient @relation(fields: [patientId], references: [id])
+  title       String
+  date        String
+  description String
 }

@@ -35,10 +35,12 @@ export const createVital = async (req, res) => {
 export const getVitals = async (req, res) => {
     try {
 
-        const { caseId } = await req.query
+        const { caseId, date } = await req.query
         const condition = {}
 
         if (caseId) condition.caseId = +caseId
+
+        if (date) condition.date = date
 
         const data = await prisma.vitals.findMany({
             where: condition

@@ -62,7 +62,7 @@ export const getOPDs = async (req, res) => {
                     select: {
 
                         appointment_date: true,
-                        symptom_description: true,
+                        symptom_type: true,
                         previous_medical_issue: true,
                         reference: true,
 
@@ -158,6 +158,31 @@ export const getOPDdetails = async (req, res) => {
                 Vitals: {
                     orderBy: {
                         date: 'asc'
+                    }
+                },
+                Operation: {
+                    select: {
+                        id: true,
+                        name: true,
+                        date: true,
+                        category: true,
+                        ot_technician: true,
+                        createdAt: false,
+                        updatedAt: false,
+                    },
+                    orderBy: {
+                        createdAt: 'desc'
+                    }
+                },
+                timeline: {
+                    select: {
+                        id: true,
+                        date: true,
+                        title: true,
+                        description: true
+                    },
+                    orderBy: {
+                        id: 'desc'
                     }
                 }
             }

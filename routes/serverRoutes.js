@@ -9,6 +9,10 @@ import purcahseMedicineRoutes from './purchaseMedicineRoutes.js'
 import opdRoutes from './opdRoutes.js'
 import opdMedicationRoutes from './opdMedictaionRoutes.js'
 import vitalRoutes from './vitalRoutes.js'
+import operationRoutes from './operationRoutes.js'
+import timelineRoutes from './timelineRoutes.js'
+
+
 
 
 const router = Router()
@@ -24,6 +28,11 @@ router.use('/api/purchaseMedicine', purcahseMedicineRoutes)
 router.use('/api/opd', opdRoutes)
 router.use('/api/medication', opdMedicationRoutes)
 router.use('/api/vital', vitalRoutes)
+router.use('/api/operation', operationRoutes)
+router.use('/api/timeline', timelineRoutes)
+
+
+
 
 
 export default router

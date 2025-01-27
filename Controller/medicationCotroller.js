@@ -38,10 +38,13 @@ export const createMedication = async (req, res) => {
 export const getMedications = async (req, res) => {
     try {
 
-        const { caseId } = await req.query
+        const { caseId, date } = await req.query
         const condition = {}
 
         if (caseId) condition.caseId = +caseId
+
+        if (date) condition.date = date
+
 
         const data = await prisma.opdMedication.findMany({
             where: condition,
@@ -54,8 +57,8 @@ export const getMedications = async (req, res) => {
                     }
                 }
             },
-            orderBy:{
-                date : 'asc'
+            orderBy: {
+                date: 'asc'
             }
         })
 
