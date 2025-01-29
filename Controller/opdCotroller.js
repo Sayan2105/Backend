@@ -184,7 +184,22 @@ export const getOPDdetails = async (req, res) => {
                     orderBy: {
                         id: 'desc'
                     }
-                }
+                },
+                charges: {
+                    select: {
+                        id: true,
+                        date: true,
+                        name: true,
+                        charge_type: true,
+                        tpa: true,
+                        amount: true,
+                        net_amount: true
+                    },
+                    orderBy: {
+                        id: 'desc'
+                    }
+                },
+
             }
         })
 

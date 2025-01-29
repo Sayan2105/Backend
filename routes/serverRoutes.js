@@ -11,6 +11,7 @@ import opdMedicationRoutes from './opdMedictaionRoutes.js'
 import vitalRoutes from './vitalRoutes.js'
 import operationRoutes from './operationRoutes.js'
 import timelineRoutes from './timelineRoutes.js'
+import chargeRoutes from './chargeRoutes.js'
 
 
 
@@ -30,6 +31,7 @@ router.use('/api/medication', opdMedicationRoutes)
 router.use('/api/vital', vitalRoutes)
 router.use('/api/operation', operationRoutes)
 router.use('/api/timeline', timelineRoutes)
+router.use('/api/charge', chargeRoutes)
 
 
 

@@ -158,6 +158,7 @@ model OPD {
   Vitals        Vitals[]
   Operation     Operation[]
   timeline      Timeline[]
+  charges       Charge[]
 }
 
 model OpdMedication {
@@ -206,7 +207,6 @@ model Operation {
   updatedAt       DateTime @updatedAt
 }
 
-
 model Timeline {
   id          Int     @id @default(autoincrement())
   caseId      Int
@@ -216,4 +216,21 @@ model Timeline {
   title       String
   date        String
   description String
+}
+
+
+model Charge {
+  id          Int    @id @default(autoincrement())
+  caseId      Int
+  opd         OPD    @relation(fields: [caseId], references: [caseId])
+  charge_type String
+  category    String
+  name        String
+  amount      Int
+  tpa         Int    @default(0)
+  date        String
+  total       Int
+  tax         Int
+  discount    Int
+  net_amount  Int
 }
