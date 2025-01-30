@@ -91,10 +91,14 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { caseId } = req.query
+        const { caseId, date } = req.query
+
+        const condition = { caseId: +caseId } // static
+
+        if (date) condition.date = date
 
         const data = await prisma.charge.findMany({
-            where: { caseId: Number(caseId) },
+            where: condition,
             select: {
                 id: true,
                 date: true,
@@ -104,8 +108,8 @@ export const getChargesList = async (req, res) => {
                 amount: true,
                 net_amount: true
             },
-            orderBy:{
-                id : 'desc'
+            orderBy: {
+                id: 'desc'
             }
         })
 

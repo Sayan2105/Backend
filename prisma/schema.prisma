@@ -159,6 +159,7 @@ model OPD {
   Operation     Operation[]
   timeline      Timeline[]
   charges       Charge[]
+  Payment       Payment[]
 }
 
 model OpdMedication {
@@ -218,7 +219,6 @@ model Timeline {
   description String
 }
 
-
 model Charge {
   id          Int    @id @default(autoincrement())
   caseId      Int
@@ -233,4 +233,15 @@ model Charge {
   tax         Int
   discount    Int
   net_amount  Int
+}
+
+
+model Payment {
+  id           String  @id
+  caseId       Int
+  opd          OPD     @relation(fields: [caseId], references: [caseId])
+  date         String
+  amount       Int
+  payment_mode String
+  note         String?
 }

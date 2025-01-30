@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createOpd, getOPDs, getOPDdetails } from '../Controller/opdCotroller.js'
+import { createOpd, getOPDs, getOPDdetails , getOPDsBYpatient} from '../Controller/opdCotroller.js'
 
 const router = Router()
 
@@ -7,6 +7,7 @@ const router = Router()
 router.post('/', createOpd)
 router.get('/', getOPDs)
 router.get('/:caseId', getOPDdetails)
+router.get('/patient/:id', getOPDsBYpatient)
 
 
 

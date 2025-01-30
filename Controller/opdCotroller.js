@@ -36,7 +36,11 @@ export const getOPDs = async (req, res) => {
         const condition = {}
 
         if (search) {
-            !isNaN(search) ? (condition.caseId = +search)
+            !isNaN(search) ? (
+                condition.OR = [
+                    { caseId: +search }
+                ]
+            )
                 :
                 condition.OR = [
                     {
@@ -49,6 +53,11 @@ export const getOPDs = async (req, res) => {
                     {
                         patient: {
                             name: { contains: search }
+                        }
+                    },
+                    {
+                        appointment: {
+                            appointment_date: search
                         }
                     }
                 ]
@@ -200,6 +209,64 @@ export const getOPDdetails = async (req, res) => {
                     }
                 },
 
+            }
+        })
+
+        return res.send(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+// also we can find by date
+export const getOPDsBYpatient = async (req, res) => {
+    try {
+        const patientId = +req.params.id
+        const { date } = req.query
+        const condition = { patientId }
+
+        if (date) {condition.appointment = {
+            appointment_date: date
+        }}
+
+
+        const data = await prisma.oPD.findMany({
+            where: condition,
+            include: {
+                appointment: {
+                    select: {
+
+                        appointment_date: true,
+                        symptom_type: true,
+                        previous_medical_issue: true,
+                        reference: true,
+
+                        patient: {
+                            select: {
+                                id: true,
+                                name: true
+                            }
+                        },
+
+                        doctor: {
+                            select: {
+                                id: true,
+                                name: true,
+
+                            }
+                        }
+                    }
+                }
+            },
+            orderBy: {
+                id: 'desc'
             }
         })
 
