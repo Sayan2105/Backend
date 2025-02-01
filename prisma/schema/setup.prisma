@@ -1,0 +1,12 @@
+model Charge_Unit {
+    id        Int    @id @default(autoincrement())
+    unit_type String
+}
+
+
+model Charge_Tax {
+    id         Int    @id @default(autoincrement())
+    name       String
+    percentage Int
+}
+

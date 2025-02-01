@@ -115,7 +115,10 @@ export const getPaymenstList = async (req, res) => {
         ]
 
         const data = await prisma.payment.findMany({
-            where: condition 
+            where: condition ,
+            orderBy:{
+                createdAt : 'desc'
+            }
         })
 
         return res.send(data)

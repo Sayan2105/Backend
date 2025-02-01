@@ -13,6 +13,7 @@ import operationRoutes from './operationRoutes.js'
 import timelineRoutes from './timelineRoutes.js'
 import chargeRoutes from './chargeRoutes.js'
 import paymentRoutes from './paymentRoutes.js'
+import hospital_chargeRoutes from '../routes/setupRoutes/hospita_charges/hospitalChargeRoutes.js'
 
 
 
@@ -35,6 +36,10 @@ router.use('/api/timeline', timelineRoutes)
 router.use('/api/charge', chargeRoutes)
 router.use('/api/payment', paymentRoutes)
 
+
+
+// for setups
+router.use('/api/hospitalCharge', hospital_chargeRoutes)
 
 
 

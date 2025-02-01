@@ -6,6 +6,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["prismaSchemaFolder"]
 }
 
 datasource db {
@@ -235,13 +236,13 @@ model Charge {
   net_amount  Int
 }
 
-
 model Payment {
-  id           String  @id
+  id           String   @id
   caseId       Int
-  opd          OPD     @relation(fields: [caseId], references: [caseId])
+  opd          OPD      @relation(fields: [caseId], references: [caseId])
   date         String
   amount       Int
   payment_mode String
   note         String?
+  createdAt    DateTime @default(now())
 }

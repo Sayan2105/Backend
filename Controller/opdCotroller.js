@@ -208,6 +208,11 @@ export const getOPDdetails = async (req, res) => {
                         id: 'desc'
                     }
                 },
+                Payment: {
+                    orderBy: {
+                        createdAt: 'desc'
+                    }
+                }
 
             }
         })
@@ -232,9 +237,11 @@ export const getOPDsBYpatient = async (req, res) => {
         const { date } = req.query
         const condition = { patientId }
 
-        if (date) {condition.appointment = {
-            appointment_date: date
-        }}
+        if (date) {
+            condition.appointment = {
+                appointment_date: date
+            }
+        }
 
 
         const data = await prisma.oPD.findMany({
