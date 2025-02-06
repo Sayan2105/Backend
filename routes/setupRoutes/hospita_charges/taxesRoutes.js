@@ -9,7 +9,7 @@ router.post('/', createTax)
 router.put('/:id', upadteTax)
 router.delete('/:id', deleteTax)
 router.get('/:id', getTaxDetails)
-router.get('/', getTaxDetails)
+router.get('/', getTaxesList)
 
 
 export default router

@@ -1,12 +1,52 @@
 model Charge_Unit {
     id        Int    @id @default(autoincrement())
     unit_type String
-}
 
+    chargeNames Charge_Name[]
+}
 
 model Charge_Tax {
-    id         Int    @id @default(autoincrement())
-    name       String
-    percentage Int
+    id          Int           @id @default(autoincrement())
+    name        String
+    percentage  Int
+    chargeNames Charge_Name[]
 }
 
+model Charge_Type {
+    id              Int               @id @default(autoincrement())
+    charge_type     String
+    opd             Boolean           @default(false)
+    appointment     Boolean           @default(false)
+    pathylogy       Boolean           @default(false)
+    radiology       Boolean           @default(false)
+    blood_bank      Boolean           @default(false)
+    ambulance       Boolean           @default(false)
+    Charge_Category Charge_Category[]
+    charges         Charge[]
+}
+
+model Charge_Category {
+    id           Int           @id @default(autoincrement())
+    category     String
+    chargeTypeId Int
+    chargeType   Charge_Type   @relation(fields: [chargeTypeId], references: [id])
+    description  String?
+    chargerNames Charge_Name[]
+    charges      Charge[]
+}
+
+model Charge_Name {
+    id              Int             @id @default(autoincrement())
+    name            String
+    categoryId      Int
+    chargeCategory  Charge_Category @relation(fields: [categoryId], references: [id])
+    standard_charge Int
+    tpa             Int
+    unitId          Int
+    unit            Charge_Unit?    @relation(fields: [unitId], references: [id])
+    taxId           Int             @default(0)
+    tax             Charge_Tax?     @relation(fields: [taxId], references: [id])
+    tax_percentage  Int
+    description     String?
+    charges         Charge[]
+}

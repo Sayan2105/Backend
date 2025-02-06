@@ -8,10 +8,23 @@ export const createCharge = async (req, res) => {
 
         const { charge } = await req.body
 
-        const mappedCharges = charge.map(item => ({
-            caseId,
-            ...item,
-        }))
+        const mappedCharges = charge.map((item) => {
+            const parsed = {
+                caseId: caseId,
+                chargeTypeId: Number(item.chargeTypeId),
+                categoryId: Number(item.categoryId),
+                chargeNameId: Number(item.chargeNameId),
+                standard_charge: item.standard_charge,
+                tpa: item.tpa,
+                date: item.date,
+                total: item.total,
+                tax: item.tax,
+                discount: item.discount,
+                net_amount: item.net_amount
+            }
+            return parsed
+        })
+
 
         await prisma.charge.createMany({
             data: mappedCharges
@@ -66,11 +79,22 @@ export const updateCharge = async (req, res) => {
         const { charge } = await req.body
 
         // cause here array of object will be come
-        const extractedObject = charge[0]
+        const extractedObj = charge[0]
 
         await prisma.charge.update({
             where: { id },
-            data: extractedObject
+            data: {
+                chargeTypeId: Number(extractedObj.chargeTypeId),
+                categoryId: Number(extractedObj.categoryId),
+                chargeNameId: Number(extractedObj.chargeNameId),
+                standard_charge: extractedObj.standard_charge,
+                tpa: extractedObj.tpa,
+                date: extractedObj.date,
+                total: extractedObj.total,
+                tax: extractedObj.tax,
+                discount: extractedObj.discount,
+                net_amount: extractedObj.net_amount
+            }
         })
 
         return res.send({
@@ -91,29 +115,52 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { caseId, date } = req.query
+        const { caseId, date, page } = req.query
 
         const condition = { caseId: +caseId } // static
 
         if (date) condition.date = date
 
-        const data = await prisma.charge.findMany({
-            where: condition,
-            select: {
-                id: true,
-                date: true,
-                name: true,
-                charge_type: true,
-                tpa: true,
-                amount: true,
-                net_amount: true
-            },
-            orderBy: {
-                id: 'desc'
-            }
-        })
+        // for pagination
+        const limit = 50;
+        const Skip = (page - 1) * limit
 
-        return res.send(data)
+        const [data, total_count] = await prisma.$transaction([
+            prisma.charge.findMany({
+                where: condition,
+                include: {
+                    categoryId: false,
+                    chargeTypeId: false,
+                    chargeNameId: false,
+                    chargeType: {
+                        select: {
+                            id: true,
+                            charge_type: true
+                        }
+                    },
+                    chargeNames: {
+                        select: {
+                            id: true,
+                            name: true
+                        }
+                    }
+                },
+                skip: Skip ? Skip : 0,
+                take: limit,
+                orderBy: {
+                    id: 'desc'
+                }
+            }),
+
+            prisma.charge.count({
+                where : condition
+            })
+
+        ])
+
+        const total_pages = Math.ceil(total_count / limit)
+
+        return res.send({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({
@@ -132,7 +179,27 @@ export const getChargeDEtails = async (req, res) => {
         const id = +req.params.id
 
         const data = await prisma.charge.findUnique({
-            where: { id }
+            where: { id },
+            include: {
+                chargeType: {
+                    select: {
+                        id: true,
+                        charge_type: true
+                    }
+                },
+                chargeCategory: {
+                    select: {
+                        id: true,
+                        category: true
+                    }
+                },
+                chargeNames: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                }
+            }
         })
 
         return res.send(data)

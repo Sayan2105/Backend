@@ -5,7 +5,7 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
   previewFeatures = ["prismaSchemaFolder"]
 }
 
@@ -221,19 +221,22 @@ model Timeline {
 }
 
 model Charge {
-  id          Int    @id @default(autoincrement())
-  caseId      Int
-  opd         OPD    @relation(fields: [caseId], references: [caseId])
-  charge_type String
-  category    String
-  name        String
-  amount      Int
-  tpa         Int    @default(0)
-  date        String
-  total       Int
-  tax         Int
-  discount    Int
-  net_amount  Int
+  id              Int             @id @default(autoincrement())
+  caseId          Int
+  opd             OPD             @relation(fields: [caseId], references: [caseId])
+  chargeTypeId    Int
+  chargeType      Charge_Type     @relation(fields: [chargeTypeId], references: [id])
+  categoryId      Int
+  chargeCategory  Charge_Category @relation(fields: [categoryId], references: [id])
+  chargeNameId    Int
+  chargeNames     Charge_Name     @relation(fields: [chargeNameId], references: [id])
+  standard_charge Int
+  tpa             Int             @default(0)
+  date            String
+  total           Int
+  tax             Int
+  discount        Int
+  net_amount      Int
 }
 
 model Payment {
