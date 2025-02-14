@@ -3,15 +3,14 @@ import prisma from '../database/config.js'
 export const createVital = async (req, res) => {
     try {
 
-        const caseId = +req.params.caseId
-        const patientId = +req.params.patientId
+        const { patientId, opdId } = await req.params
 
         const { date, name, value } = await req.body
 
         await prisma.vitals.create({
             data: {
-                caseId,
-                patientId,
+                opdId,
+                patientId: Number(patientId),
                 date,
                 name,
                 value
@@ -35,10 +34,10 @@ export const createVital = async (req, res) => {
 export const getVitals = async (req, res) => {
     try {
 
-        const { caseId, date } = await req.query
+        const { opdId, date } = await req.query
         const condition = {}
 
-        if (caseId) condition.caseId = +caseId
+        if (opdId) condition.opdId = opdId // opdid is string
 
         if (date) condition.date = date
 

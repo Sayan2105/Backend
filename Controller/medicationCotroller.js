@@ -3,15 +3,12 @@ import prisma from '../database/config.js'
 
 export const createMedication = async (req, res) => {
     try {
-        const caseId = +req.params.caseId
+        const opdId = req.params.opdId
         const { medicineId, date, time, note, dose } = await req.body
-
-        console.log({ caseId });
-
 
         await prisma.opdMedication.create({
             data: {
-                caseId,
+                opdId,
                 medicineId: +medicineId,
                 date,
                 time,
@@ -38,10 +35,10 @@ export const createMedication = async (req, res) => {
 export const getMedications = async (req, res) => {
     try {
 
-        const { caseId, date } = await req.query
+        const { opdId, date } = await req.query
         const condition = {}
 
-        if (caseId) condition.caseId = +caseId
+        if (opdId) condition.opdId = +opdId
 
         if (date) condition.date = date
 

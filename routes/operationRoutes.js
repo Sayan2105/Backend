@@ -5,7 +5,7 @@ const router = Router()
 
 
 
-router.post('/:patientId/:caseId', createOperation)
+router.post('/:patientId/:opdId', createOperation)
 router.get('/', getOperationsList)
 router.get('/:id', getOperationDetails)
 router.delete('/:id', deleteOperation)

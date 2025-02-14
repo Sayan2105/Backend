@@ -4,7 +4,7 @@ import { createPayment, deletePayment, updatePayment, getPaymentDetails, getPaym
 const router = Router()
 
 
-router.post('/:caseId', createPayment)
+router.post('/:opdId', createPayment)
 router.get('/', getPaymenstList)
 router.get('/:id', getPaymentDetails)
 router.put('/:id', updatePayment)

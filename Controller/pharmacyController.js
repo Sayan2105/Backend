@@ -3,16 +3,16 @@ import prisma from '../database/config.js'
 export const createMedicine = async (req, res) => {
     try {
 
-        const { name, category, company, composition, group, unit, min_level, reorder_level, quantity, vat, rack_no, note } = await req.body
+        const { name, categoryId, companyId, composition, groupId, unitId, min_level, reorder_level, quantity, vat, rack_no, note } = await req.body
 
         await prisma.medicine.create({
             data: {
                 name,
-                category,
-                company,
+                categoryId: +categoryId,
+                companyId: +companyId,
                 composition,
-                group,
-                unit,
+                groupId: +groupId,
+                unitId: +unitId,
                 min_level,
                 reorder_level,
                 quantity,
@@ -153,7 +153,13 @@ export const getMedicineDetails = async (req, res) => {
     try {
         const id = +req.params.id
         const data = await await prisma.medicine.findUnique({
-            where: { id }
+            where: { id },
+            include: {
+                category: true,
+                company: true,
+                unit: true,
+                group: true
+            }
         })
         return res.send(data)
     } catch (error) {

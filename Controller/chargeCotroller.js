@@ -4,13 +4,16 @@ import prisma from '../database/config.js'
 export const createCharge = async (req, res) => {
     try {
 
-        const caseId = await +req.params.caseId
+        const { opdId } = await req.params
+
+        console.log({ opdId });
+
 
         const { charge } = await req.body
 
-        const mappedCharges = charge.map((item) => {
+        const mappedCharges = charge.map((item) => {  // cause charge is an Array of objects (i and modifing each objects in array)
             const parsed = {
-                caseId: caseId,
+                opdId,
                 chargeTypeId: Number(item.chargeTypeId),
                 categoryId: Number(item.categoryId),
                 chargeNameId: Number(item.chargeNameId),
@@ -115,9 +118,9 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { caseId, date, page } = req.query
+        const { opdId, date, page } = req.query
 
-        const condition = { caseId: +caseId } // static
+        const condition = { opdId } // static
 
         if (date) condition.date = date
 
@@ -153,7 +156,7 @@ export const getChargesList = async (req, res) => {
             }),
 
             prisma.charge.count({
-                where : condition
+                where: condition
             })
 
         ])

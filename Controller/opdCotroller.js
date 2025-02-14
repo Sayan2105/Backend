@@ -1,15 +1,18 @@
 import prisma from '../database/config.js'
-import caseIdGenrator from '../helpers/passwordGenrator.js'
+import { uID } from '../helpers/uidGenerator.js'
+
+
+
 
 export const createOpd = async (req, res) => {
     try {
 
         const { appointmentId } = await req.query
-        const caseId = caseIdGenrator(4)
+        const opdId = uID('OPDN')
 
         await prisma.oPD.create({
             data: {
-                caseId,
+                opdId,
                 appointmentId
             }
         })
@@ -38,11 +41,14 @@ export const getOPDs = async (req, res) => {
         if (search) {
             !isNaN(search) ? (
                 condition.OR = [
-                    { caseId: +search }
+                    { patientId: +search }
                 ]
             )
                 :
                 condition.OR = [
+                    {
+                        id: search //id is string here
+                    },
                     {
                         appointment: {
                             doctor: {
@@ -115,12 +121,10 @@ export const getOPDs = async (req, res) => {
 export const getOPDdetails = async (req, res) => {
     try {
 
-        const caseId = await +req.params.caseId
+        const id = await req.params.id
 
         const data = await prisma.oPD.findUnique({
-            where: {
-                caseId
-            },
+            where: { id },
             include: {
                 appointment: {
                     select: {
@@ -150,7 +154,7 @@ export const getOPDdetails = async (req, res) => {
                         }
                     }
                 },
-                medication: {
+                medications: {
                     include: {
                         medicine: {
                             select: {
@@ -169,13 +173,17 @@ export const getOPDdetails = async (req, res) => {
                         date: 'asc'
                     }
                 },
-                Operation: {
+                Operations: {
                     select: {
                         id: true,
-                        name: true,
                         date: true,
-                        category: true,
                         ot_technician: true,
+                        operationName: {
+                            select: { name: true }
+                        },
+                        operationCategory: {
+                            select: { name: true }
+                        },
                         createdAt: false,
                         updatedAt: false,
                     },
@@ -183,7 +191,7 @@ export const getOPDdetails = async (req, res) => {
                         createdAt: 'desc'
                     }
                 },
-                timeline: {
+                timelines: {
                     select: {
                         id: true,
                         date: true,
@@ -211,7 +219,7 @@ export const getOPDdetails = async (req, res) => {
                         id: 'desc'
                     }
                 },
-                Payment: {
+                Payments: {
                     orderBy: {
                         createdAt: 'desc'
                     }

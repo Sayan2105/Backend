@@ -6,7 +6,7 @@ const router = Router()
 
 
 
-router.post('/:caseId', createCharge)
+router.post('/:opdId', createCharge)
 router.delete('/:id', deleteCharge)
 router.put('/:id', updateCharge)
 router.get('/:id', getChargeDEtails)

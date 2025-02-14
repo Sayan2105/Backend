@@ -8,19 +8,21 @@ export const createOperation = async (req, res) => {
 
     try {
 
-        const { patientId, caseId } = await req.params
+        const { patientId, opdId } = await req.params
 
-        const { name, category, doctorId, date, assistant_1, assistant_2, anesthetist, anesthesia_type, ot_technician, ot_assistant, note, result } = await req.body
+        const { oprNameId, categoryId, doctorId, date, assistant_1, assistant_2, anesthetist, anesthesia_type, ot_technician, ot_assistant, note, result } = await req.body
 
         const id = uID('OPRN')  // prefixing
+
+
 
         await prisma.operation.create({
             data: {
                 id,
+                opdId: opdId, // opd id is string
                 patientId: Number(patientId),
-                caseId: Number(caseId),
-                name,
-                category,
+                oprNameId: Number(oprNameId),
+                categoryId: Number(categoryId),
                 doctorId: Number(doctorId),
                 date,
                 assistant_1,
@@ -52,10 +54,9 @@ export const createOperation = async (req, res) => {
 export const getOperationsList = async (req, res) => {
     try {
 
-        const { search, doctorId, patientId, caseId } = await req.query
+        const { search, opdId, page } = await req.query
 
-        const condition = {}
-
+        const condition = { opdId: opdId };
 
         if (search) {
             condition.OR = [
@@ -69,30 +70,41 @@ export const getOperationsList = async (req, res) => {
         }
 
 
-        if (doctorId) condition.doctorId = +doctorId
-
-        if (patientId) condition.patientId = +patientId
-
-        if (caseId) condition.caseId = +caseId
+        const Limit = 50
+        const SKip = (page - 1) * Limit
 
 
-        const data = await prisma.operation.findMany({
-            where: condition,
-            select: {
-                id: true,
-                caseId: true,
-                name: true,
-                category: true,
-                date: true,
-                ot_technician: true
-            },
-            orderBy: {
-                createdAt: 'desc'
-            }
-        })
+        const [data, total_count] = await prisma.$transaction([
+            prisma.operation.findMany({
+                where: condition,
+                select: {
+                    id: true,
+                    opdId: true,
+                    date: true,
+                    ot_technician: true,
+                    operationName: {
+                        select: {
+                            name: true
+                        }
+                    },
+                    operationCategory: {
+                        select: {
+                            name: true
+                        }
+                    }
+                },
+                skip: SKip ? SKip : 0,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+            }),
+            prisma.operation.count()
+        ])
 
+        const total_pages = Math.ceil(total_count / Limit)
 
-        return res.send(data)
+        return res.send({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({
@@ -139,6 +151,16 @@ export const getOperationDetails = async (req, res) => {
             include: {
                 createdAt: false,
                 updatedAt: false,
+                operationName: {
+                    select: {
+                        name: true
+                    }
+                },
+                operationCategory: {
+                    select: {
+                        name: true
+                    }
+                },
                 patient: {
                     select: {
                         name: true,
@@ -169,16 +191,16 @@ export const getOperationDetails = async (req, res) => {
 export const updateOperation = async (req, res) => {
     try {
 
-        const id = await req.params.id
+        const id = await req.params.id  // in this id is string
 
-        const { name, category, doctorId, date, assistant_1, assistant_2, anesthetist, anesthesia_type, ot_technician, ot_assistant, note, result } = await req.body
+        const { oprNameId, categoryId, doctorId, date, assistant_1, assistant_2, anesthetist, anesthesia_type, ot_technician, ot_assistant, note, result } = await req.body
 
         await prisma.operation.update({
             where: { id },
             data: {
                 id,
-                name,
-                category,
+                oprNameId: Number(oprNameId), // separete model
+                categoryId: Number(categoryId),
                 doctorId: Number(doctorId),
                 date,
                 assistant_1,

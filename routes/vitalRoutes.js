@@ -3,7 +3,7 @@ import { createVital, getVitals, deleteVital } from '../Controller/vitalCotrolle
 
 const router = Router()
 
-router.post('/:patientId/:caseId', createVital)
+router.post('/:patientId/:opdId', createVital)
 router.get('/', getVitals)  // accepts query
 router.delete('/:id', deleteVital)
 

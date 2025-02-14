@@ -14,6 +14,9 @@ import timelineRoutes from './timelineRoutes.js'
 import chargeRoutes from './chargeRoutes.js'
 import paymentRoutes from './paymentRoutes.js'
 import hospital_chargeRoutes from '../routes/setupRoutes/hospita_charges/hospitalChargeRoutes.js'
+import setupOperationRoutes from './setupRoutes/operations/setupOperationRoutes.js'
+import setupFindingRoutes from './setupRoutes/findings/setupFindingRoutes.js'
+import setupPharmacyRoutes from './setupRoutes/pharmacy/pharmacyRoutes.js'
 
 
 
@@ -40,7 +43,9 @@ router.use('/api/payment', paymentRoutes)
 
 // for setups
 router.use('/api/hospitalCharge', hospital_chargeRoutes)
-
+router.use('/api/setupOperation', setupOperationRoutes)
+router.use('/api/setupFinding' , setupFindingRoutes)
+router.use('/api/setupPharmacy' , setupPharmacyRoutes)
 
 
 

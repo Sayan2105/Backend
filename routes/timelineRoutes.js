@@ -3,7 +3,7 @@ import { createTimeline, deleteTimeline, getTimeLineDetails, getTimeLines, updat
 
 const router = Router()
 
-router.post('/:patientId/:caseId', createTimeline)
+router.post('/:patientId/:opdId', createTimeline)
 router.get('/', getTimeLines)
 router.get('/:id', getTimeLineDetails)
 router.delete('/:id', deleteTimeline)

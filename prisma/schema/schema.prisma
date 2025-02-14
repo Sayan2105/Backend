@@ -36,9 +36,9 @@ model Patient {
   appointment    Appointment[]
   OPD            OPD[]
 
-  Vitals    Vitals[]
-  Operation Operation[]
-  timeline  Timeline[]
+  Vitals     Vitals[]
+  Operations Operation[]
+  timelines  Timeline[]
 }
 
 model Staff {
@@ -75,11 +75,11 @@ model Staff {
 }
 
 model Appointment {
-  id                     Int     @id @default(autoincrement())
+  id                     String   @id
   doctorId               Int
-  doctor                 Staff   @relation(fields: [doctorId], references: [id])
+  doctor                 Staff    @relation(fields: [doctorId], references: [id])
   patientId              Int
-  patient                Patient @relation(fields: [patientId], references: [id])
+  patient                Patient  @relation(fields: [patientId], references: [id])
   fees                   String
   shift                  String
   appointment_date       String
@@ -87,13 +87,14 @@ model Appointment {
   symptom_type           String
   symptom_description    String?
   payment_mode           String
-  status                 String  @default("pending")
+  status                 String   @default("pending")
   discount               String?
   alternative_address    String?
   reference              String?
   previous_medical_issue String?
   message                String?
   OPD                    OPD[]
+  createdAt              DateTime @default(now())
 }
 
 model Roster {
@@ -111,11 +112,15 @@ model Roster {
 model Medicine {
   id               Int                @id @default(autoincrement())
   name             String
-  category         String
-  company          String
+  categoryId       Int
+  category         Medicine_Category  @relation(fields: [categoryId], references: [id])
+  companyId        Int
+  company          Medicine_Company   @relation(fields: [companyId], references: [id])
   composition      String
-  group            String
-  unit             String
+  groupId          Int
+  group            Medicine_Group     @relation(fields: [groupId], references: [id])
+  unitId           Int
+  unit             Medicine_Unit      @relation(fields: [unitId], references: [id])
   min_level        String
   reorder_level    String
   quantity         Int                @default(0)
@@ -125,6 +130,7 @@ model Medicine {
   PurchaseMedicine PurchaseMedicine[]
   OpdMedication    OpdMedication[]
 }
+
 
 model PurchaseMedicine {
   id               Int      @id @default(autoincrement())
@@ -149,24 +155,25 @@ model PurchaseMedicine {
 }
 
 model OPD {
-  id            Int             @id @default(autoincrement())
+  id            String          @id
   patientId     Int
   patient       Patient         @relation(fields: [patientId], references: [id])
-  caseId        Int             @unique()
-  appointmentId Int
-  appointment   Appointment     @relation(fields: [appointmentId], references: [id])
-  medication    OpdMedication[]
+  appointmentId String
+  appointment   Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  medications   OpdMedication[]
   Vitals        Vitals[]
-  Operation     Operation[]
-  timeline      Timeline[]
+  Operations    Operation[]
+  timelines     Timeline[]
   charges       Charge[]
-  Payment       Payment[]
+  Payments      Payment[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 }
 
 model OpdMedication {
   id         Int      @id @default(autoincrement())
-  caseId     Int
-  opd        OPD      @relation(fields: [caseId], references: [caseId])
+  opdId      String
+  opd        OPD      @relation(fields: [opdId], references: [id])
   medicineId Int
   medicine   Medicine @relation(fields: [medicineId], references: [id])
   date       String
@@ -179,40 +186,42 @@ model Vitals {
   id        Int     @id @default(autoincrement())
   patientId Int
   patient   Patient @relation(fields: [patientId], references: [id])
-  caseId    Int
-  opd       OPD     @relation(fields: [caseId], references: [caseId])
+  opdId     String
+  opd       OPD     @relation(fields: [opdId], references: [id])
   name      String
   value     String
   date      String
 }
 
 model Operation {
-  id              String   @id
-  patientId       Int
-  patient         Patient  @relation(fields: [patientId], references: [id])
-  caseId          Int
-  opd             OPD      @relation(fields: [caseId], references: [caseId])
-  category        String
-  name            String
-  date            String
-  doctorId        Int
-  doctor          Staff    @relation(fields: [doctorId], references: [id])
-  assistant_1     String?
-  assistant_2     String?
-  anesthetist     String?
-  anesthesia_type String?
-  ot_technician   String?
-  ot_assistant    String?
-  note            String?
-  result          String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                String             @id
+  patientId         Int
+  patient           Patient            @relation(fields: [patientId], references: [id])
+  opdId             String
+  opd               OPD                @relation(fields: [opdId], references: [id])
+  categoryId        Int
+  operationCategory Operation_Category @relation(fields: [categoryId], references: [id])
+  oprNameId         Int
+  operationName     Operation_Name     @relation(fields: [oprNameId], references: [id])
+  date              String
+  doctorId          Int
+  doctor            Staff              @relation(fields: [doctorId], references: [id])
+  assistant_1       String?
+  assistant_2       String?
+  anesthetist       String?
+  anesthesia_type   String?
+  ot_technician     String?
+  ot_assistant      String?
+  note              String?
+  result            String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model Timeline {
   id          Int     @id @default(autoincrement())
-  caseId      Int
-  opd         OPD     @relation(fields: [caseId], references: [caseId])
+  opdId       String
+  opd         OPD     @relation(fields: [opdId], references: [id])
   patientId   Int
   patient     Patient @relation(fields: [patientId], references: [id])
   title       String
@@ -222,8 +231,8 @@ model Timeline {
 
 model Charge {
   id              Int             @id @default(autoincrement())
-  caseId          Int
-  opd             OPD             @relation(fields: [caseId], references: [caseId])
+  opdId           String
+  opd             OPD             @relation(fields: [opdId], references: [id])
   chargeTypeId    Int
   chargeType      Charge_Type     @relation(fields: [chargeTypeId], references: [id])
   categoryId      Int
@@ -241,8 +250,8 @@ model Charge {
 
 model Payment {
   id           String   @id
-  caseId       Int
-  opd          OPD      @relation(fields: [caseId], references: [caseId])
+  opdId        String
+  opd          OPD      @relation(fields: [opdId], references: [id])
   date         String
   amount       Int
   payment_mode String

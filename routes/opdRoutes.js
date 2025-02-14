@@ -6,7 +6,7 @@ const router = Router()
 
 router.post('/', createOpd)
 router.get('/', getOPDs)
-router.get('/:caseId', getOPDdetails)
+router.get('/:id', getOPDdetails)
 router.get('/patient/:id', getOPDsBYpatient)
 
 

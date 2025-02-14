@@ -50,3 +50,68 @@ model Charge_Name {
     description     String?
     charges         Charge[]
 }
+
+model Operation_Category {
+    id             Int              @id @default(autoincrement())
+    name           String
+    operationNames Operation_Name[]
+
+    Operations Operation[]
+}
+
+model Operation_Name {
+    id         Int                @id @default(autoincrement())
+    name       String
+    categoryId Int
+    category   Operation_Category @relation(fields: [categoryId], references: [id])
+
+    Operations Operation[]
+}
+
+model Finding_Category {
+    id           Int            @id @default(autoincrement())
+    name         String
+    findingNames Finding_Name[]
+}
+
+model Finding_Name {
+    id          Int              @id @default(autoincrement())
+    name        String
+    categoryId  Int
+    category    Finding_Category @relation(fields: [categoryId], references: [id])
+    description String
+}
+
+model Medicine_Group {
+    id        Int        @id @default(autoincrement())
+    name      String
+    medicines Medicine[]
+}
+
+model Medicine_Company {
+    id        Int        @id @default(autoincrement())
+    name      String
+    medicines Medicine[]
+}
+
+model Medicine_Unit {
+    id        Int        @id @default(autoincrement())
+    name      String
+    medicines Medicine[]
+}
+
+model Dose_Duration {
+    id       Int    @id @default(autoincrement())
+    duration String
+}
+
+model Dose_Interval {
+    id       Int    @id @default(autoincrement())
+    interval String
+}
+
+model Medicine_Category {
+    id        Int        @id @default(autoincrement())
+    name      String
+    medicines Medicine[]
+}

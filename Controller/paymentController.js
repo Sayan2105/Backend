@@ -5,13 +5,13 @@ import { uID } from '../helpers/uidGenerator.js'
 
 export const createPayment = async (req, res) => {
     try {
-        const caseId = +req.params.caseId
+        const { opdId } = req.params
         const { date, amount, payment_mode, note } = req.body
         const TID = uID('TRANID')
         await prisma.payment.create({
             data: {
                 id: TID,
-                caseId,
+                opdId,
                 date,
                 amount,
                 payment_mode,
@@ -106,8 +106,8 @@ export const getPaymentDetails = async (req, res) => {
 
 export const getPaymenstList = async (req, res) => {
     try {
-        const { caseId, search } = req.query
-        const condition = { caseId: +caseId }
+        const { opdId, search } = req.query
+        const condition = { opdId }
 
         if (search) condition.OR = [
             { id: { contains: search } },
@@ -115,9 +115,9 @@ export const getPaymenstList = async (req, res) => {
         ]
 
         const data = await prisma.payment.findMany({
-            where: condition ,
-            orderBy:{
-                createdAt : 'desc'
+            where: condition,
+            orderBy: {
+                createdAt: 'desc'
             }
         })
 

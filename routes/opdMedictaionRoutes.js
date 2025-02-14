@@ -3,7 +3,7 @@ import { createMedication, getMedications, deleteMedication } from '../Controlle
 
 const router = Router()
 
-router.post('/:caseId', createMedication)
+router.post('/:opdId', createMedication)
 router.get('/', getMedications)
 router.delete('/:id', deleteMedication)
 

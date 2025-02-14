@@ -1,5 +1,6 @@
 import prisma from '../database/config.js'
-import passwordGenerator from '../helpers/passwordGenrator.js'
+import { uID } from '../helpers/uidGenerator.js'
+
 
 
 export const createAppointment = async (req, res) => {
@@ -9,9 +10,11 @@ export const createAppointment = async (req, res) => {
         const { doctorId, patientId, fees, shift, appointment_date, appointment_priority, symptom_type, symptom_description, payment_mode, status, discount, alternative_address, reference, previous_medical_issue, message
         } = req.body;
 
+        const id = uID('APPN')
 
         const data = await prisma.appointment.create({
             data: {
+                id,
                 doctorId: +doctorId,
                 patientId: +patientId,
                 fees,
@@ -31,12 +34,11 @@ export const createAppointment = async (req, res) => {
 
 
         if (status && status === "approved") {
-            const caseId = +passwordGenerator(4)
-            console.log(caseId);
+            const id = uID('OPDN')
             await prisma.oPD.create({
                 data: {
-                    caseId,
-                    appointmentId: data.id,
+                    id,
+                    appointmentId: data.id, // appointment
                     patientId: data.patientId
                 }
             })
@@ -65,41 +67,30 @@ export const appointments = async (req, res) => {
 
         const { status, search } = req.query;
         const condition = {};
-        let id;
-
 
         if (status) {
-            condition.status = status;
-        } else {
-            condition.OR = [
-                { status: 'approved' },
-                { status: 'cancelled' }
-            ];
-        }
-
-
-        if (!isNaN(search)) {
-            id = parseInt(search)
+            condition.status = status
         }
 
 
         if (search) {
-
-            condition.OR = [
+            !isNaN(search) ? (condition.OR = [
                 {
+                    patientId: +search,
+                },
+                {
+                    doctorId: +search,
+                }
+            ])
+                :
+                ({
                     patient: { name: { contains: search } }
                 },
                 {
                     doctor: { name: { contains: search } }
-                },
-                {
-                    patientId: id,
-                },
-                {
-                    doctorId: id,
-                }
-            ];
+                })
         }
+
 
 
         const data = await prisma.appointment.findMany({
@@ -119,7 +110,7 @@ export const appointments = async (req, res) => {
                 }
             },
             orderBy: {
-                id: 'desc'
+                createdAt: 'desc'
             }
 
         });
@@ -142,7 +133,7 @@ export const appointmentDetails = async (req, res) => {
 
     try {
 
-        const id = +req.params.id
+        const id = req.params.id // id is string here
 
         const data = await prisma.appointment.findUnique({
             where: { id },
@@ -188,7 +179,10 @@ export const appointmentDetails = async (req, res) => {
 export const deleteAppointment = async (req, res) => {
     try {
 
-        const id = +req.params.id
+        const id = req.params.id
+
+        console.log({id});
+        
 
         await prisma.appointment.delete({
             where: { id }
@@ -214,7 +208,7 @@ export const deleteAppointment = async (req, res) => {
 export const updateStatus = async (req, res) => {
 
     try {
-        const id = await +req.params.id
+        const id = await req.params.id
         const { status } = await req.body
 
         const data = await prisma.appointment.update({
@@ -224,15 +218,16 @@ export const updateStatus = async (req, res) => {
 
 
         if (status && status === "approved") {
-            const caseId = +passwordGenerator(4)
+            const id = uID('OPDN')
             await prisma.oPD.create({
                 data: {
-                    caseId,
-                    appointmentId: data.id,
+                    id,
+                    appointmentId: data.id, // appointment
                     patientId: data.patientId
                 }
             })
         }
+
 
         return res.send({
             message: 'Status updated successfully'

@@ -3,14 +3,14 @@ import prisma from '../database/config.js'
 export const createTimeline = async (req, res) => {
     try {
 
-        const { patientId, caseId } = await req.params
+        const { patientId, opdId } = await req.params
 
         const { title, date, description } = await req.body
 
         await prisma.timeline.create({
             data: {
                 patientId: Number(patientId),
-                caseId: Number(caseId),
+                opdId,
                 title,
                 date,
                 description
@@ -35,10 +35,10 @@ export const createTimeline = async (req, res) => {
 export const getTimeLines = async (req, res) => {
     try {
 
-        const { caseId, patientId } = await req.query
+        const { opdId, patientId } = await req.query
         const condition = {}
 
-        if (caseId) condition.caseId = +caseId
+        if (opdId) condition.opdId = opdId
         if (patientId) condition.patientId = +patientId
 
         const data = await prisma.timeline.findMany({
