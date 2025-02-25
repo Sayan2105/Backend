@@ -69,17 +69,19 @@ model Operation_Name {
 }
 
 model Finding_Category {
-    id           Int            @id @default(autoincrement())
-    name         String
-    findingNames Finding_Name[]
+    id            Int            @id @default(autoincrement())
+    name          String
+    findingNames  Finding_Name[]
+    prescFindings PrescFinding[]
 }
 
 model Finding_Name {
-    id          Int              @id @default(autoincrement())
-    name        String
-    categoryId  Int
-    category    Finding_Category @relation(fields: [categoryId], references: [id])
-    description String
+    id            Int              @id @default(autoincrement())
+    name          String
+    categoryId    Int
+    category      Finding_Category @relation(fields: [categoryId], references: [id])
+    description   String
+    prescFindings PrescFinding[]
 }
 
 model Medicine_Group {
@@ -101,17 +103,31 @@ model Medicine_Unit {
 }
 
 model Dose_Duration {
-    id       Int    @id @default(autoincrement())
-    duration String
+    id            Int             @id @default(autoincrement())
+    duration      String
+    presMedicines PrescMedicine[]
 }
 
 model Dose_Interval {
-    id       Int    @id @default(autoincrement())
-    interval String
+    id            Int             @id @default(autoincrement())
+    interval      String
+    presMedicines PrescMedicine[]
 }
 
 model Medicine_Category {
-    id        Int        @id @default(autoincrement())
-    name      String
-    medicines Medicine[]
+    id             Int                @id @default(autoincrement())
+    name           String
+    medicines      Medicine[]
+    purchased      PurchaseMedicine[]
+    prescMedicines PrescMedicine[]
+    pharmacyBill   PharmacyBillItem[]
+}
+
+model Setup_Vital {
+    id     Int      @id @default(autoincrement())
+    name   String
+    from   String?
+    to     String?
+    unit   String?
+    vitals Vitals[]
 }

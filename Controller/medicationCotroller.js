@@ -31,17 +31,43 @@ export const createMedication = async (req, res) => {
 }
 
 
+export const updateMedication = async (req, res) => {
+    try {
+        const id = +req.params.id
+        const { medicineId, date, time, note, dose } = await req.body
+        await prisma.opdMedication.update({
+            where: { id },
+            data: {
+                medicineId: +medicineId,
+                date,
+                time,
+                dose,
+                note
+            }
+        })
+
+        return res.send({
+            message: 'Dose updated successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
 
 export const getMedications = async (req, res) => {
     try {
 
         const { opdId, date } = await req.query
-        const condition = {}
-
-        if (opdId) condition.opdId = +opdId
+        const condition = { opdId }
 
         if (date) condition.date = date
-
 
         const data = await prisma.opdMedication.findMany({
             where: condition,
@@ -84,6 +110,39 @@ export const deleteMedication = async (req, res) => {
         return res.send({
             message: 'Medication deleted successfully'
         })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+export const getMedicationDetails = async (req, res) => {
+    try {
+
+        const id = await +req.params.id
+
+        const data = await prisma.opdMedication.findUnique({
+            where: { id },
+            include: {
+                medicine: {
+                    select: {
+                        name: true,
+                        category: {
+                            select: {
+                                name: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+
+        return res.send(data)
 
     } catch (error) {
         return res.status(400).send({

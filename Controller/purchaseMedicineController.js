@@ -1,18 +1,76 @@
+import { skip } from "@prisma/client/runtime/library";
 import prisma from "../database/config.js";
+import { uID } from '../helpers/uidGenerator.js'
 
-export const createPurcahse = async (req, res) => {
+export const createMedicinePurcahse = async (req, res) => {
     try {
 
-        const { category, medicineId, supplier_name, batch_no, purchase_date, expiry_date, MRP, sale_price, packing_quantity, quantity, purchase_price, tax, discount, amount, total_amount, payment_mode, note,
+        const { categoryId, medicineId, supplier_name, batch_no, purchase_date, expiry_date, MRP, sale_price, packing_quantity, quantity, purchase_price, tax, discount, amount, total_amount, payment_mode, note,
         } = await req.body
 
+        const id = uID('PCHNO')
 
         await prisma.$transaction([
 
             prisma.purchaseMedicine.create({
                 data: {
+                    id,
                     medicineId: Number(medicineId),
-                    category,
+                    categoryId: Number(categoryId),
+                    supplier_name,
+                    batch_no,
+                    purchase_date,
+                    expiry_date,
+                    MRP,
+                    sale_price,
+                    packing_quantity,
+                    quantity,
+                    purchase_price,
+                    tax,
+                    discount,
+                    amount,
+                    total_amount,
+                    payment_mode,
+                    note,
+                    MedicineInventory: {
+                        create: {
+                            medicineId: Number(medicineId),
+                            expiryDate: new Date(expiry_date),
+                            quantity,
+                        }
+                    }
+                }
+            })
+        ])
+
+        return res.send({ message: "Purchase Successfull" })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const updateMedicinePurcahse = async (req, res) => {
+    try {
+
+        const id = req.params.id
+
+        const { categoryId, medicineId, supplier_name, batch_no, purchase_date, expiry_date, MRP, sale_price, packing_quantity, quantity, purchase_price, tax, discount, amount, total_amount, payment_mode, note,
+        } = await req.body
+
+        await prisma.$transaction([
+
+            prisma.purchaseMedicine.put({
+                where: { id },
+                data: {
+                    medicineId: Number(medicineId),
+                    categoryId: Number(categoryId),
                     supplier_name,
                     batch_no,
                     purchase_date,
@@ -28,17 +86,6 @@ export const createPurcahse = async (req, res) => {
                     total_amount,
                     payment_mode,
                     note
-                }
-            }),
-
-            prisma.medicine.update({
-                where: {
-                    id: Number(medicineId)
-                },
-                data: {
-                    quantity: {
-                        increment: quantity
-                    }
                 }
             })
         ])
@@ -57,30 +104,59 @@ export const createPurcahse = async (req, res) => {
 
 
 
-export const getPurchseList = async (req, res) => {
+export const getMedicinePurchases = async (req, res) => {
     try {
 
-        const data = await prisma.purchaseMedicine.findMany({
-            select: {
-                id: true,
-                purchase_date: true,
-                amount: true,
-                tax: true,
-                quantity: true,
-                supplier_name: true,
-                discount: true,
-                total_amount: true,
-                medicine: {
-                    select: {
-                        name: true,
-                        group: true
+        const { page, limit, search } = req.query
+        const condition = {}
+
+        if (search) condition.OR = [
+            { id: search },
+            { purchase_date: { contains: search } },
+            { expiry_date: { contains: search } },
+            { supplier_name: { contains: search } },
+            { medicine: { name: { contains: search } } },
+        ]
+
+        const Limit = limit ? +limit : 50
+        const SKIP = (page - 1) * Limit
+
+
+        await prisma.$transaction(async (tx) => {
+            const data = await tx.purchaseMedicine.findMany({
+                where: condition,
+                select: {
+                    id: true,
+                    purchase_date: true,
+                    expiry_date: true,
+                    amount: true,
+                    tax: true,
+                    quantity: true,
+                    supplier_name: true,
+                    discount: true,
+                    total_amount: true,
+                    medicine: {
+                        select: {
+                            name: true,
+                            group: true
+                        }
                     }
+                },
+                skip: SKIP ? SKIP : 0,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
                 }
-            }
+            })
+
+            const total_count = await tx.purchaseMedicine.count()
+
+            const total_pages = Math.ceil(total_count / Limit)
+
+            return res.send({ data, total_pages })
         })
 
 
-        return res.send(data)
 
     } catch (error) {
         return res.status(400).send({
@@ -93,14 +169,19 @@ export const getPurchseList = async (req, res) => {
 
 
 
-export const getPurchaseDetails = async (req, res) => {
+export const getMedicinePurchaseDetails = async (req, res) => {
     try {
 
-        const id = await +req.params.id
+        const id = await req.params.id
 
         const data = await prisma.purchaseMedicine.findFirst({
             where: { id },
             include: {
+                category: {
+                    select: {
+                        name: true
+                    }
+                },
                 medicine: {
                     select: {
                         name: true,
@@ -121,3 +202,40 @@ export const getPurchaseDetails = async (req, res) => {
     }
 }
 
+
+export const deleteMedicinePurchase = async (req, res) => {
+    try {
+
+        const id = req.params.id
+        const purcahse = await prisma.purchaseMedicine.findUnique({
+            where: { id },
+            select: {
+                medicineId: true,
+                quantity: true
+            }
+        })
+
+        await prisma.$transaction([
+            prisma.purchaseMedicine.delete({ where: { id } }),
+            prisma.medicine.update({
+                where: { id: purcahse.medicineId },
+                data: {
+                    quantity: {
+                        decrement: purcahse.quantity
+                    }
+                }
+            })
+        ])
+
+        return res.send({
+            message: 'Purchase deleted successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}

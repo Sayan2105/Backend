@@ -1,9 +1,11 @@
 import prisma from '../database/config.js'
 
+
+
 export const createMedicine = async (req, res) => {
     try {
 
-        const { name, categoryId, companyId, composition, groupId, unitId, min_level, reorder_level, quantity, vat, rack_no, note } = await req.body
+        const { name, categoryId, companyId, composition, groupId, unitId, min_level, reorder_level, vat, rack_no, note } = await req.body
 
         await prisma.medicine.create({
             data: {
@@ -15,7 +17,6 @@ export const createMedicine = async (req, res) => {
                 unitId: +unitId,
                 min_level,
                 reorder_level,
-                quantity,
                 vat,
                 rack_no,
                 note
@@ -48,11 +49,14 @@ export const getMedicines = async (req, res) => {
         const condition = {}
 
         if (search) {
-            condition.OR = [
-                { name: { contains: search } },
-                { category: { contains: search } },
-                { company: { contains: search } },
-            ]
+            !isNaN(search) ?
+                (condition.categoryId = +search)
+                :
+                condition.OR = [
+                    { name: { contains: search } },
+                    { category: { name: { contains: search } } },
+                    { company: { name: { contains: search } } },
+                ]
         }
 
         const data = await prisma.medicine.findMany({
@@ -64,14 +68,28 @@ export const getMedicines = async (req, res) => {
                 composition: true,
                 category: true,
                 group: true,
-                quantity: true,
+                MedicineInventories: {
+                    select: {
+                        quantity: true
+                    }
+                }
             },
             orderBy: {
                 id: 'desc'
             }
         })
 
-        return res.send(data)
+        console.time('Mapping')
+
+        // calculating total qty and maping
+        const mappedList = data.map((elem) => {
+            const quantity = elem.MedicineInventories.reduce((sum, inventory) => sum + (inventory.quantity || 0), 0)
+            return { ...elem, quantity } // ...elem (rest of data)
+        })
+
+        console.timeEnd('Mapping')
+
+        return res.json(mappedList)
     } catch (error) {
         return res.status(400).send(
             {
@@ -152,16 +170,27 @@ export const updateMedicine = async (req, res) => {
 export const getMedicineDetails = async (req, res) => {
     try {
         const id = +req.params.id
-        const data = await await prisma.medicine.findUnique({
+        const data = await prisma.medicine.findUnique({
             where: { id },
             include: {
                 category: true,
                 company: true,
                 unit: true,
-                group: true
+                group: true,
+                MedicineInventories: {
+                    select: {
+                        quantity: true,
+                    }
+                }
             }
         })
-        return res.send(data)
+
+        const quantity = data.MedicineInventories.reduce((sum, medicine) => sum + (medicine.quantity || 0), 0)
+
+        const response = { ...data, quantity }
+
+        return res.send(response)
+
     } catch (error) {
         return res.status(400).send(
             { message: error.message }
@@ -173,3 +202,62 @@ export const getMedicineDetails = async (req, res) => {
 
 
 
+export const getMedicineBatches = async (req, res) => {
+    try {
+        const medicineId = +req.params.medicineId
+        const data = await prisma.medicineInventory.findMany({
+            where: {
+                medicineId,
+                quantity: { gt: 0 },
+                expiryDate: { gt: new Date() }
+            },
+            include: {
+                quantity: false,
+                expiryDate: false,
+                medicineId: false,
+                purchaseMedicine: {
+                    select: {
+                        batch_no: true
+                    }
+                }
+            }
+        })
+
+        res.json(data)
+
+    } catch (error) {
+        return res.status(400).send(
+            { message: error.message }
+        )
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const getMedicineBatchDetails = async (req, res) => {
+    try {
+        const id = +req.params.id
+        const data = await prisma.medicineInventory.findUnique({
+            where: { id },
+            include: {
+                purchaseMedicine: {
+                    select: {
+                        tax: true,
+                        expiry_date: true,
+                        sale_price: true
+                    }
+                }
+            }
+        })
+
+        res.json(data)
+    } catch (error) {
+        return res.status(400).send(
+            { message: error.message }
+        )
+    } finally {
+        prisma.$disconnect()
+    }
+}

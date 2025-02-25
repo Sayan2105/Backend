@@ -1,0 +1,174 @@
+import prisma from '../../database/config.js'
+import { months } from '../../helpers/monthNames.js'
+
+
+
+export const getAdminDashIncExp = async (req, res) => {
+    try {
+        const [
+            { _sum: { amount: opdIncome } },
+            { _sum: { total_amount: purchasedMedicine } },
+            { _sum: { net_amount: pharmacyIncome } }] = await prisma.$transaction([
+
+                prisma.payment.aggregate({
+                    _sum: { amount: true }
+                }),
+
+                prisma.purchaseMedicine.aggregate({
+                    _sum: {
+                        total_amount: true
+                    }
+                }),
+
+                prisma.pharmacyBill.aggregate({
+                    _sum: {
+                        net_amount: true
+                    }
+                })
+            ])
+
+        const expenses = (purchasedMedicine) // for adding more
+
+        res.json({ opdIncome, pharmacyIncome, expenses })
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        })
+    } finally { await prisma.$disconnect() }
+}
+
+
+
+export const getAdminDash_MM_IncExp = async (req, res) => {
+    try {
+        const { year } = req.query;
+        const YEAR = year ? year : new Date().getFullYear();
+
+        const startDate = `${YEAR}-01-01`;
+        const endDate = `${YEAR}-12-31`;
+
+        // Writing the right key (income, expenses) is mandatory
+        const [paymentData, pharmacyData, purchaseMedicineData] = await prisma.$transaction([
+
+            // For OPD income (payment model) - returns all 12 months
+            prisma.$queryRaw`
+                SELECT 
+                    m.month,
+                    COALESCE(SUM(p.amount), 0) AS income
+                FROM (
+                    SELECT '01' AS month UNION ALL SELECT '02' UNION ALL SELECT '03'
+                    UNION ALL SELECT '04' UNION ALL SELECT '05' UNION ALL SELECT '06'
+                    UNION ALL SELECT '07' UNION ALL SELECT '08' UNION ALL SELECT '09'
+                    UNION ALL SELECT '10' UNION ALL SELECT '11' UNION ALL SELECT '12'
+                ) AS m
+                LEFT JOIN payment p
+                    ON m.month = DATE_FORMAT(p.date, '%m')
+                    AND p.date BETWEEN ${startDate} AND ${endDate}
+                GROUP BY m.month
+                ORDER BY m.month ASC;
+            `,
+
+            // Monthly income for pharmacy
+            prisma.$queryRaw`
+                SELECT
+                    DATE_FORMAT(date, '%m') AS month,
+                    SUM(net_amount) AS income
+                FROM pharmacyBill
+                WHERE date BETWEEN ${startDate} AND ${endDate}
+                GROUP BY month
+                ORDER BY month ASC;
+            `,
+
+            // For medicine expenses (purchaseMedicine model)
+            prisma.$queryRaw`
+                SELECT
+                    DATE_FORMAT(purchase_date, '%m') AS month,
+                    SUM(total_amount) AS expenses
+                FROM purchasemedicine
+                WHERE purchase_date BETWEEN ${startDate} AND ${endDate}
+                GROUP BY month
+                ORDER BY month ASC;
+            `
+        ]);
+
+        // Formatting income and expenses by month
+        const monthMap = new Map();
+        const mergedArray = [...paymentData, ...pharmacyData, ...purchaseMedicineData]; // Combine all arrays
+
+        // Complexity: O(n + m + o) - linear time
+        mergedArray.forEach((elem) => {
+            if (monthMap.has(elem.month)) {
+                const existingMonth = monthMap.get(elem.month); // (e.g., "01", "02")
+                existingMonth.Expenses += elem.expenses ? +elem.expenses : 0;
+                existingMonth.Income += elem.income ? +elem.income : 0;
+            } else {
+                // Add new month to the map
+                monthMap.set(elem.month, {
+                    month: months[elem.month], // (e.g., "January")
+                    Income: elem.income ? +elem.income : 0, // Income is a custom key
+                    Expenses: elem.expenses ? +elem.expenses : 0
+                });
+            }
+        });
+
+        // Convert the map values to an array and send the response
+        res.json([...monthMap.values()]);
+
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        });
+    } finally { await prisma.$disconnect() }
+};
+
+
+
+export const getAdminDashVisitors = async (req, res) => {
+    try {
+
+        const YEAR = new Date().getFullYear();
+        const startDate = `${YEAR}-01-01`;
+        const endDate = `${YEAR}-12-31`;
+
+        const [
+            { _count: opdVisitors },
+            { _count: pharmacyVisitors }] = await prisma.$transaction([
+
+                prisma.oPD.aggregate({
+                    where: {
+                        appointment: {
+                            AND: [
+                                { appointment_date: { gte: startDate } },
+                                { appointment_date: { lte: endDate } },
+                            ]
+                        }
+                    },
+                    _count: true
+                }),
+
+                prisma.pharmacyBill.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                })
+            ])
+
+        const visitorsData = [
+            { service: "OPD", visitors: opdVisitors, fill: "var(--color-chrome)" },
+            { service: "Pharmacy", visitors: pharmacyVisitors, fill: "var(--color-other)" },
+            // { service: "Ambulace", visitors: 0, fill: "var(--color-firefox)" },
+            // { service: "Pathylogy", visitors: 0, fill: "var(--color-edge)" },
+            // { service: "Radiology", visitors: 0, fill: "var(--color-safari)" }, // have to add when need
+        ]
+
+        res.json(visitorsData)
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        });
+    } finally { await prisma.$disconnect() }
+}

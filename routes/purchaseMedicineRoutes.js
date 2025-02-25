@@ -1,12 +1,13 @@
 import { Router } from 'express'
-import { createPurcahse, getPurchseList , getPurchaseDetails} from '../Controller/purchaseMedicineController.js'
+import { createMedicinePurcahse, getMedicinePurchaseDetails, getMedicinePurchases, updateMedicinePurcahse, deleteMedicinePurchase } from '../Controller/purchaseMedicineController.js'
 
 const router = Router()
 
 
-router.post('/', createPurcahse)
-router.get('/', getPurchseList)
-router.get('/:id', getPurchaseDetails)
+router.post('/', createMedicinePurcahse)
+router.get('/:id', getMedicinePurchaseDetails)
+router.get('/', getMedicinePurchases)
+router.delete('/:id', deleteMedicinePurchase)
 
 
 

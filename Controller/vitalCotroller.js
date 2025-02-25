@@ -5,14 +5,14 @@ export const createVital = async (req, res) => {
 
         const { patientId, opdId } = await req.params
 
-        const { date, name, value } = await req.body
+        const { date, setup_VitalId, value } = await req.body
 
         await prisma.vitals.create({
             data: {
                 opdId,
                 patientId: Number(patientId),
                 date,
-                name,
+                setup_VitalId,
                 value
             }
         })
@@ -42,7 +42,14 @@ export const getVitals = async (req, res) => {
         if (date) condition.date = date
 
         const data = await prisma.vitals.findMany({
-            where: condition
+            where: condition,
+            include: {
+                vital: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
         })
 
         return res.send(data)

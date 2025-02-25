@@ -94,12 +94,17 @@ export const getOPDs = async (req, res) => {
                                 name: true,
 
                             }
-                        }
+                        },
+                    }
+                },
+                prescriptions: {
+                    select: {
+                        id: true
                     }
                 }
             },
             orderBy: {
-                id: 'desc'
+                createdAt: 'desc'
             }
         })
 
@@ -169,6 +174,11 @@ export const getOPDdetails = async (req, res) => {
                     }
                 },
                 Vitals: {
+                    include: {
+                        vital: {
+                            select: { name: true }
+                        }
+                    },
                     orderBy: {
                         date: 'asc'
                     }

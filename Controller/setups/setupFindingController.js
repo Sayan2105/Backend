@@ -198,10 +198,10 @@ export const getFindingNames = async (req, res) => {
     try {
         const { categoryId } = req.query
         const condition = {}
-        if (categoryId) condition.categoryId = +categoryId
+        if (categoryId) condition.categoryId = Number(categoryId)
 
         const data = await prisma.finding_Name.findMany({
-            where: { categoryId },
+            where: condition,
             include: {
                 category: {
                     select: {

@@ -276,7 +276,7 @@ export const resetPassword = async (req, res) => {
 
 
 
-// this list is fetching by spicific date for book appointment 
+// this list is fetching by spicific date for book appointment  based on roster
 
 export const getDoctorsList = async (req, res) => {
     try {
@@ -318,7 +318,7 @@ export const getDoctorsList = async (req, res) => {
         })
 
 
-        return res.send(data)
+        return res.json(data)
 
     } catch (error) {
         return res.status(400).send({

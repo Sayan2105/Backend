@@ -36,9 +36,10 @@ model Patient {
   appointment    Appointment[]
   OPD            OPD[]
 
-  Vitals     Vitals[]
-  Operations Operation[]
-  timelines  Timeline[]
+  Vitals       Vitals[]
+  Operations   Operation[]
+  timelines    Timeline[]
+  PharmacyBill PharmacyBill[]
 }
 
 model Staff {
@@ -110,48 +111,93 @@ model Roster {
 }
 
 model Medicine {
-  id               Int                @id @default(autoincrement())
-  name             String
-  categoryId       Int
-  category         Medicine_Category  @relation(fields: [categoryId], references: [id])
-  companyId        Int
-  company          Medicine_Company   @relation(fields: [companyId], references: [id])
-  composition      String
-  groupId          Int
-  group            Medicine_Group     @relation(fields: [groupId], references: [id])
-  unitId           Int
-  unit             Medicine_Unit      @relation(fields: [unitId], references: [id])
-  min_level        String
-  reorder_level    String
-  quantity         Int                @default(0)
-  vat              String
-  rack_no          String
-  note             String
-  PurchaseMedicine PurchaseMedicine[]
-  OpdMedication    OpdMedication[]
+  id                  Int                 @id @default(autoincrement())
+  name                String
+  categoryId          Int
+  category            Medicine_Category   @relation(fields: [categoryId], references: [id])
+  companyId           Int
+  company             Medicine_Company    @relation(fields: [companyId], references: [id])
+  composition         String
+  groupId             Int
+  group               Medicine_Group      @relation(fields: [groupId], references: [id])
+  unitId              Int
+  unit                Medicine_Unit       @relation(fields: [unitId], references: [id])
+  min_level           String
+  reorder_level       String
+  vat                 String
+  rack_no             String
+  note                String
+  PurchaseMedicine    PurchaseMedicine[]
+  OpdMedication       OpdMedication[]
+  PrescMedicines      PrescMedicine[]
+  MedicineInventories MedicineInventory[]
+  PharmacyBillItem    PharmacyBillItem[]
 }
 
-
 model PurchaseMedicine {
-  id               Int      @id @default(autoincrement())
-  category         String
+  id                String             @id
+  categoryId        Int
+  category          Medicine_Category  @relation(fields: [categoryId], references: [id])
+  medicineId        Int
+  medicine          Medicine           @relation(fields: [medicineId], references: [id])
+  supplier_name     String
+  batch_no          String
+  purchase_date     String
+  expiry_date       String
+  MRP               String
+  sale_price        String?
+  packing_quantity  String?
+  quantity          Int
+  purchase_price    String
+  tax               String?
+  discount          String?
+  amount            Int?
+  total_amount      Int?
+  payment_mode      String
+  note              String?
+  MedicineInventory MedicineInventory?
+  createdAt         DateTime           @default(now())
+}
+
+model MedicineInventory {
+  id               Int                @id @default(autoincrement())
   medicineId       Int
-  medicine         Medicine @relation(fields: [medicineId], references: [id])
-  supplier_name    String
-  batch_no         String
-  purchase_date    String
-  expiry_date      String
-  MRP              String
-  sale_price       String?
-  packing_quantity String?
+  medicine         Medicine           @relation(fields: [medicineId], references: [id])
+  purchaseId       String             @unique // here we have not use optional (?)
+  purchaseMedicine PurchaseMedicine   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   quantity         Int
-  purchase_price   String
-  tax              String?
-  discount         String?
-  amount           Int?
-  total_amount     Int?
-  payment_mode     String
-  note             String?
+  expiryDate       DateTime
+  PharmacyBillItem PharmacyBillItem[]
+}
+
+model PharmacyBill {
+  id         String             @id
+  opdId      String?
+  patientId  Int
+  patient    Patient            @relation(fields: [patientId], references: [id])
+  doctor     String?
+  date       String
+  discount   Int                @default(0)
+  net_amount Int
+  note       String?
+  items      PharmacyBillItem[]
+  createdAt  DateTime           @default(now())
+}
+
+model PharmacyBillItem {
+  id             Int               @id @default(autoincrement())
+  categoryId     Int
+  category       Medicine_Category @relation(fields: [categoryId], references: [id])
+  medicineId     Int
+  medicine       Medicine          @relation(fields: [medicineId], references: [id])
+  batchId        Int
+  batch          MedicineInventory @relation(fields: [batchId], references: [id])
+  quantity       Int
+  salePrice      Int
+  tax            Int               @default(0)
+  amount         Int
+  pharmacyBill   PharmacyBill      @relation(fields: [pharmacyBillId], references: [id], onDelete: Cascade)
+  pharmacyBillId String
 }
 
 model OPD {
@@ -168,12 +214,14 @@ model OPD {
   Payments      Payment[]
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
+
+  prescriptions Prescription? // should be optional
 }
 
 model OpdMedication {
   id         Int      @id @default(autoincrement())
   opdId      String
-  opd        OPD      @relation(fields: [opdId], references: [id])
+  opd        OPD      @relation(fields: [opdId], references: [id], onDelete: Cascade)
   medicineId Int
   medicine   Medicine @relation(fields: [medicineId], references: [id])
   date       String
@@ -183,14 +231,15 @@ model OpdMedication {
 }
 
 model Vitals {
-  id        Int     @id @default(autoincrement())
-  patientId Int
-  patient   Patient @relation(fields: [patientId], references: [id])
-  opdId     String
-  opd       OPD     @relation(fields: [opdId], references: [id])
-  name      String
-  value     String
-  date      String
+  id            Int         @id @default(autoincrement())
+  patientId     Int
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  opdId         String
+  opd           OPD         @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  vital         Setup_Vital @relation(fields: [setup_VitalId], references: [id])
+  value         String
+  date          String
+  setup_VitalId Int
 }
 
 model Operation {
@@ -198,7 +247,7 @@ model Operation {
   patientId         Int
   patient           Patient            @relation(fields: [patientId], references: [id])
   opdId             String
-  opd               OPD                @relation(fields: [opdId], references: [id])
+  opd               OPD                @relation(fields: [opdId], references: [id], onDelete: Cascade)
   categoryId        Int
   operationCategory Operation_Category @relation(fields: [categoryId], references: [id])
   oprNameId         Int
@@ -221,7 +270,7 @@ model Operation {
 model Timeline {
   id          Int     @id @default(autoincrement())
   opdId       String
-  opd         OPD     @relation(fields: [opdId], references: [id])
+  opd         OPD     @relation(fields: [opdId], references: [id], onDelete: Cascade)
   patientId   Int
   patient     Patient @relation(fields: [patientId], references: [id])
   title       String
@@ -232,7 +281,7 @@ model Timeline {
 model Charge {
   id              Int             @id @default(autoincrement())
   opdId           String
-  opd             OPD             @relation(fields: [opdId], references: [id])
+  opd             OPD             @relation(fields: [opdId], references: [id], onDelete: Cascade)
   chargeTypeId    Int
   chargeType      Charge_Type     @relation(fields: [chargeTypeId], references: [id])
   categoryId      Int
@@ -251,10 +300,45 @@ model Charge {
 model Payment {
   id           String   @id
   opdId        String
-  opd          OPD      @relation(fields: [opdId], references: [id])
+  opd          OPD      @relation(fields: [opdId], references: [id], onDelete: Cascade)
   date         String
   amount       Int
   payment_mode String
   note         String?
   createdAt    DateTime @default(now())
+}
+
+model Prescription {
+  id             Int             @id @default(autoincrement())
+  header_note    String?
+  prescMedicines PrescMedicine[] // One-to-many relationship
+  prescFindings  PrescFinding[] // One-to-many relationship
+  opdId          String          @unique
+  opd            OPD             @relation(fields: [opdId], references: [id], onDelete: Cascade)
+}
+
+model PrescMedicine {
+  id             Int               @id @default(autoincrement())
+  categoryId     Int
+  category       Medicine_Category @relation(fields: [categoryId], references: [id])
+  medicineId     Int
+  medicine       Medicine          @relation(fields: [medicineId], references: [id])
+  doseIntervalId Int
+  doseInterval   Dose_Interval     @relation(fields: [doseIntervalId], references: [id])
+  doseDurationId Int
+  doseDuration   Dose_Duration     @relation(fields: [doseDurationId], references: [id])
+  instruction    String?
+  prescription   Prescription      @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  prescriptionId Int
+}
+
+model PrescFinding {
+  id                Int              @id @default(autoincrement())
+  findingCategoryId Int
+  findingCategory   Finding_Category @relation(fields: [findingCategoryId], references: [id])
+  findingNameId     Int
+  findingName       Finding_Name     @relation(fields: [findingNameId], references: [id])
+  description       String?
+  prescription      Prescription     @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  prescriptionId    Int
 }

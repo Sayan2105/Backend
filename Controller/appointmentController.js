@@ -15,8 +15,8 @@ export const createAppointment = async (req, res) => {
         const data = await prisma.appointment.create({
             data: {
                 id,
-                doctorId: +doctorId,
-                patientId: +patientId,
+                doctorId,
+                patientId,
                 fees,
                 shift,
                 appointment_date,
@@ -83,12 +83,14 @@ export const appointments = async (req, res) => {
                 }
             ])
                 :
-                ({
-                    patient: { name: { contains: search } }
-                },
-                {
-                    doctor: { name: { contains: search } }
-                })
+                (condition.OR = [
+                    {
+                        patient: { name: { contains: search } }
+                    },
+                    {
+                        doctor: { name: { contains: search } }
+                    }
+                ])
         }
 
 
@@ -181,8 +183,8 @@ export const deleteAppointment = async (req, res) => {
 
         const id = req.params.id
 
-        console.log({id});
-        
+        console.log({ id });
+
 
         await prisma.appointment.delete({
             where: { id }
