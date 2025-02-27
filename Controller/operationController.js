@@ -54,7 +54,7 @@ export const createOperation = async (req, res) => {
 export const getOperationsList = async (req, res) => {
     try {
 
-        const { search, opdId, page } = await req.query
+        const { search, opdId, page, limit } = await req.query
 
         const condition = { opdId: opdId };
 
@@ -69,9 +69,10 @@ export const getOperationsList = async (req, res) => {
             ]
         }
 
-
-        const Limit = 50
-        const SKip = (page - 1) * Limit
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const SKip = (Page - 1) * Limit
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -99,7 +100,7 @@ export const getOperationsList = async (req, res) => {
                     createdAt: 'desc'
                 }
             }),
-            prisma.operation.count()
+            prisma.operation.count({ where: { opdId } })  // have to only count respective opd operation
         ])
 
         const total_pages = Math.ceil(total_count / Limit)

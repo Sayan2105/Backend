@@ -65,7 +65,7 @@ export const createAppointment = async (req, res) => {
 export const appointments = async (req, res) => {
     try {
 
-        const { status, search } = req.query;
+        const { status, search, page, limit } = req.query;
         const condition = {};
 
         if (status) {
@@ -93,31 +93,42 @@ export const appointments = async (req, res) => {
                 ])
         }
 
+        // pagination
+        const LIMIT = +limit || 10
+        const Page = +page || 1
+        const Skip = (Page - 1) * LIMIT
 
-
-        const data = await prisma.appointment.findMany({
-            where: condition,
-            include: {
-                doctor: {
-                    select: {
-                        name: true
+        const [data, total_count] = await prisma.$transaction([
+            prisma.appointment.findMany({
+                where: condition,
+                include: {
+                    doctor: {
+                        select: {
+                            name: true
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            phone: true,
+                            gender: true
+                        }
                     }
                 },
-                patient: {
-                    select: {
-                        name: true,
-                        phone: true,
-                        gender: true
-                    }
+                skip: Skip,
+                take: LIMIT,
+                orderBy: {
+                    createdAt: 'desc'
                 }
-            },
-            orderBy: {
-                createdAt: 'desc'
-            }
 
-        });
+            }),
 
-        return res.send(data);
+            prisma.appointment.count()
+        ])
+
+        const total_pages = Math.ceil(total_count / LIMIT)
+
+        return res.send({ data, total_pages });
 
     } catch (error) {
         return res.status(400).send({

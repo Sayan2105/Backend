@@ -548,7 +548,7 @@ export const updateChargeName = async (req, res) => {
 export const getChargeNames = async (req, res) => {
     try {
 
-        const { page, search } = req.query
+        const { page, search, limit } = req.query
 
         const condition = {}
 
@@ -566,8 +566,10 @@ export const getChargeNames = async (req, res) => {
         }
 
 
-        const Limit = 50
-        const Skip = (page - 1) * Limit
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
 
 
         const [data, total_count] = await prisma.$transaction([

@@ -118,15 +118,17 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { opdId, date, page } = req.query
+        const { opdId, date, page, limit } = req.query
 
         const condition = { opdId } // static
 
         if (date) condition.date = date
 
         // for pagination
-        const limit = 50;
+        const Page = +page || 1
+        const Limit = +limit || 10;
         const Skip = (page - 1) * limit
+
 
         const [data, total_count] = await prisma.$transaction([
             prisma.charge.findMany({
@@ -149,19 +151,19 @@ export const getChargesList = async (req, res) => {
                     }
                 },
                 skip: Skip ? Skip : 0,
-                take: limit,
+                take: Limit,
                 orderBy: {
                     id: 'desc'
                 }
             }),
 
             prisma.charge.count({
-                where: condition
+                where: { opdId }
             })
 
         ])
 
-        const total_pages = Math.ceil(total_count / limit)
+        const total_pages = Math.ceil(total_count / Limit)
 
         return res.send({ data, total_pages })
 

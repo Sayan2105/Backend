@@ -35,7 +35,7 @@ export const createOpd = async (req, res) => {
 export const getOPDs = async (req, res) => {
     try {
 
-        const { search } = await req.query
+        const { search, page, limit } = await req.query
         const condition = {}
 
         if (search) {
@@ -69,46 +69,59 @@ export const getOPDs = async (req, res) => {
                 ]
         }
 
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
 
-        const data = await prisma.oPD.findMany({
-            where: condition,
-            include: {
-                appointment: {
-                    select: {
 
-                        appointment_date: true,
-                        symptom_type: true,
-                        previous_medical_issue: true,
-                        reference: true,
+        const [data, total_count] = await prisma.$transaction([
+            prisma.oPD.findMany({
+                where: condition,
+                include: {
+                    appointment: {
+                        select: {
+                            appointment_date: true,
+                            symptom_type: true,
+                            previous_medical_issue: true,
+                            reference: true,
 
-                        patient: {
-                            select: {
-                                id: true,
-                                name: true
-                            }
-                        },
+                            patient: {
+                                select: {
+                                    id: true,
+                                    name: true
+                                }
+                            },
 
-                        doctor: {
-                            select: {
-                                id: true,
-                                name: true,
+                            doctor: {
+                                select: {
+                                    id: true,
+                                    name: true,
 
-                            }
-                        },
+                                }
+                            },
+                        }
+                    },
+                    prescriptions: {
+                        select: {
+                            id: true
+                        }
                     }
                 },
-                prescriptions: {
-                    select: {
-                        id: true
-                    }
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
                 }
-            },
-            orderBy: {
-                createdAt: 'desc'
-            }
-        })
+            }),
 
-        return res.send(data)
+            prisma.oPD.count()
+        ])
+
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.json({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({

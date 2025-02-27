@@ -64,28 +64,41 @@ export const updateMedication = async (req, res) => {
 export const getMedications = async (req, res) => {
     try {
 
-        const { opdId, date } = await req.query
+        const { opdId, date, limit, page } = await req.query
         const condition = { opdId }
 
         if (date) condition.date = date
 
-        const data = await prisma.opdMedication.findMany({
-            where: condition,
-            include: {
-                medicine: {
-                    select: {
-                        name: true,
-                        category: true,
-                        unit: true
-                    }
-                }
-            },
-            orderBy: {
-                date: 'asc'
-            }
-        })
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
 
-        return res.send(data)
+        const [data, total_count] = await prisma.$transaction([
+            prisma.opdMedication.findMany({
+                where: condition,
+                include: {
+                    medicine: {
+                        select: {
+                            name: true,
+                            category: true,
+                            unit: true
+                        }
+                    }
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    date: 'asc'
+                }
+            }),
+            prisma.opdMedication.count({ where: { opdId } })
+        ])
+
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.json({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({
