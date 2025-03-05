@@ -1,3 +1,4 @@
+import { skip } from '@prisma/client/runtime/library';
 import prisma from '../database/config.js'
 import generateNumericPassword from '../helpers/passwordGenrator.js';
 
@@ -100,7 +101,7 @@ export const getStaffsList = async (req, res) => {
 
     try {
 
-        const { search } = await req.query
+        const { search, page, limit } = await req.query
         const condition = {}
 
         if (search) {
@@ -113,22 +114,38 @@ export const getStaffsList = async (req, res) => {
                 ]
         }
 
-        const data = await prisma.staff.findMany({
-            where: condition,
-            select: {
-                name: true,
-                id: true,
-                phone: true,
-                role: true,
-                image: true,
-                gender: true
-            },
-            orderBy: {
-                id: 'desc'
-            }
-        })
 
-        return res.send(data)
+        // Pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
+
+
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.staff.findMany({
+                where: condition,
+                select: {
+                    name: true,
+                    id: true,
+                    phone: true,
+                    role: true,
+                    image: true,
+                    gender: true
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    id: 'desc'
+                }
+            }),
+
+            prisma.staff.count({ where: condition })  // getting count based on search too
+        ])
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.send({ data, total_pages })
 
     } catch (error) {
 

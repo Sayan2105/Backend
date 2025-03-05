@@ -1,11 +1,12 @@
 import { Router } from 'express'
-import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicineBatchDetails } from '../Controller/pharmacyController.js'
+import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicinesBYcategory, getMedicineBatchDetails } from '../Controller/pharmacyController.js'
 import { createPharmacyBill, deletePharmacyBill, getPharmacyBillDetails, getPharmacyBills } from '../Controller/pharmacyBillController.js'
 
 const router = Router()
 
 router.post('/', createMedicine)
 router.get('/', getMedicines)
+router.get('/names/:categoryId', getMedicinesBYcategory)
 router.get('/:id', getMedicineDetails)
 router.put('/:id', updateMedicine)
 router.delete('/:id', deleteMedicine)

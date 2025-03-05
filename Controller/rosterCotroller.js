@@ -7,7 +7,7 @@ export const createRoster = async (req, res) => {
 
         await prisma.roster.create({
             data: {
-                staffId: +staffId,
+                staffId,
                 shiftStartTime,
                 shiftEndTime,
                 shiftStartDate,
@@ -52,7 +52,7 @@ export const updateRoster = async (req, res) => {
             }
         })
 
-        return res.send({
+        return res.json({
             message: 'Roster updated successfully'
         })
 
@@ -71,7 +71,7 @@ export const updateRoster = async (req, res) => {
 export const getRosterList = async (req, res) => {
     try {
 
-        const { credentials, date, startDate, endDate } = req.query
+        const { credentials, date, period, page, limit } = req.query
         const condition = {};
 
         if (credentials) {
@@ -89,30 +89,43 @@ export const getRosterList = async (req, res) => {
         }
 
 
-        if (startDate && endDate) {
+        if (period.startDate && period.endDate) {
             condition.shiftStartDate = {
-                gte: startDate,
-                lte: endDate,
+                gte: period.startDate,
+                lte: period.endDate,
             }
         }
 
+        // Pagination 
+        const Page = +page || 1
+        const Limit = +limit || 100
+        const Skip = (page - 1) * Limit
 
-        const data = await prisma.roster.findMany({
-            where: condition,
-            include: {
-                staff: {
-                    select: {
-                        name: true,
-                        department: true
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.roster.findMany({
+                where: condition,
+                include: {
+                    staff: {
+                        select: {
+                            name: true,
+                            department: true
+                        }
                     }
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    id: 'desc'
                 }
-            },
-            orderBy: {
-                id: 'desc'
-            }
-        })
+            }),
 
-        return res.send(data)
+            prisma.roster.count({ where: condition })
+        ])
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.send({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({

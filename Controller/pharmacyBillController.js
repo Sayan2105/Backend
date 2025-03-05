@@ -64,29 +64,65 @@ export const createPharmacyBill = async (req, res) => {
 export const updatePharmacyBill = () => { }
 
 
+
+
 export const getPharmacyBills = async (req, res) => {
     try {
-        const data = await prisma.pharmacyBill.findMany({
-            include: {
-                createdAt: false,
-                note: false,
-                patient: {
-                    select: {
-                        name: true
-                    }
-                }
-            },
-            orderBy: {
-                createdAt: 'desc'
+        const { search, page, limit } = req.query
+        const condition = {}
+
+        if (search) condition.OR = [
+            { id: { contains: search } },
+            { date: { contains: search } },
+            {
+                patient: { name: { contains: search } }
             }
-        })
-        res.json(data)
+        ]
+
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
+
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.pharmacyBill.findMany({
+                where: condition,
+                include: {
+                    createdAt: false,
+                    note: false,
+                    patient: {
+                        select: {
+                            name: true
+                        }
+                    }
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+            }),
+
+            prisma.pharmacyBill.count({ where: condition })
+        ])
+
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        res.json({ data, total_pages })
+
+
     } catch (error) {
         res.status(400).json({
             message: error.message
         })
     } finally { await prisma.$disconnect() }
 }
+
+
+
+
 
 
 export const getPharmacyBillDetails = async (req, res) => {

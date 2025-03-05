@@ -8,7 +8,7 @@ export const createAppointment = async (req, res) => {
     try {
 
         const { doctorId, patientId, fees, shift, appointment_date, appointment_priority, symptom_type, symptom_description, payment_mode, status, discount, alternative_address, reference, previous_medical_issue, message
-        } = req.body;
+            , net_amount } = req.body;
 
         const id = uID('APPN')
 
@@ -28,12 +28,13 @@ export const createAppointment = async (req, res) => {
                 alternative_address,
                 reference,
                 previous_medical_issue,
-                message
+                message,
+                net_amount
             }
         })
 
 
-        if (status && status === "approved") {
+        if (status && status === "Approved") {
             const id = uID('OPDN')
             await prisma.oPD.create({
                 data: {
@@ -123,7 +124,7 @@ export const appointments = async (req, res) => {
 
             }),
 
-            prisma.appointment.count()
+            prisma.appointment.count({ where: condition })
         ])
 
         const total_pages = Math.ceil(total_count / LIMIT)
@@ -230,7 +231,7 @@ export const updateStatus = async (req, res) => {
         })
 
 
-        if (status && status === "approved") {
+        if (status && status === "Approved") {
             const id = uID('OPDN')
             await prisma.oPD.create({
                 data: {

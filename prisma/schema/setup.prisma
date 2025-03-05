@@ -121,6 +121,7 @@ model Medicine_Category {
     purchased      PurchaseMedicine[]
     prescMedicines PrescMedicine[]
     pharmacyBill   PharmacyBillItem[]
+    medications    OpdMedication[]
 }
 
 model Setup_Vital {

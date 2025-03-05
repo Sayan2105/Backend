@@ -115,7 +115,7 @@ export const getOPDs = async (req, res) => {
                 }
             }),
 
-            prisma.oPD.count()
+            prisma.oPD.count({ where: condition }) // getting count conditionally too
         ])
 
 
@@ -174,10 +174,10 @@ export const getOPDdetails = async (req, res) => {
                 },
                 medications: {
                     include: {
+                        category: true,
                         medicine: {
                             select: {
                                 name: true,
-                                category: true,
                                 unit: true
                             }
                         }
@@ -315,6 +315,71 @@ export const getOPDsBYpatient = async (req, res) => {
 
     } catch (error) {
         return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+// getting charge details details to print
+
+export const getPrintBillDetails = async (req, res) => {
+    try {
+
+        const opdId = req.params.opdId
+
+        const data = await prisma.oPD.findUnique({
+            where: { id: opdId },
+            include: {
+                appointment: {
+                    select: {
+                        appointment_date: true,
+                        appointment_priority: true,
+                        shift: true,
+                        patient: {
+                            select: {
+                                name: true,
+                                age: true,
+                                blood_group: true
+                            }
+                        },
+                        doctor: {
+                            select: {
+                                name: true,
+                                department: true,
+                                specialist: true
+                            }
+                        }
+                    }
+                },
+                charges: {
+                    select: {
+                        chargeCategory: {
+                            select: {
+                                category: true
+                            }
+                        },
+                        chargeNames: {
+                            select: {
+                                name: true,
+                            }
+                        },
+                        total: true,
+                        discount: true,
+                        standard_charge: true,
+                        tax: true,
+                        tpa: true,
+                        net_amount: true
+                    }
+                }
+            }
+        })
+
+        res.json(data)
+    } catch (error) {
+        return res.status(400).json({
             message: error.message
         })
     } finally {

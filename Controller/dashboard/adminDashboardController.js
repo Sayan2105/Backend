@@ -8,7 +8,8 @@ export const getAdminDashIncExp = async (req, res) => {
         const [
             { _sum: { amount: opdIncome } },
             { _sum: { total_amount: purchasedMedicine } },
-            { _sum: { net_amount: pharmacyIncome } }] = await prisma.$transaction([
+            { _sum: { net_amount: pharmacyIncome } },
+            { _sum: { net_amount: appointmentIncome } }] = await prisma.$transaction([
 
                 prisma.payment.aggregate({
                     _sum: { amount: true }
@@ -24,12 +25,18 @@ export const getAdminDashIncExp = async (req, res) => {
                     _sum: {
                         net_amount: true
                     }
+                }),
+
+                prisma.appointment.aggregate({
+                    where: { status: "approved" },
+                    _sum: { net_amount: true }
                 })
+
             ])
 
         const expenses = (purchasedMedicine) // for adding more
 
-        res.json({ opdIncome, pharmacyIncome, expenses })
+        res.json({ opdIncome, appointmentIncome, pharmacyIncome, expenses })
     } catch (error) {
         res.status(400).json({
             message: error.message
@@ -132,7 +139,8 @@ export const getAdminDashVisitors = async (req, res) => {
 
         const [
             { _count: opdVisitors },
-            { _count: pharmacyVisitors }] = await prisma.$transaction([
+            { _count: pharmacyVisitors },
+            { _count: totalAppointments }] = await prisma.$transaction([
 
                 prisma.oPD.aggregate({
                     where: {
@@ -154,13 +162,23 @@ export const getAdminDashVisitors = async (req, res) => {
                         ]
                     },
                     _count: true
+                }),
+
+                prisma.appointment.aggregate({
+                    where: {
+                        AND: [
+                            { appointment_date: { gte: startDate } },
+                            { appointment_date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
                 })
             ])
 
         const visitorsData = [
             { service: "OPD", visitors: opdVisitors, fill: "var(--color-chrome)" },
             { service: "Pharmacy", visitors: pharmacyVisitors, fill: "var(--color-other)" },
-            // { service: "Ambulace", visitors: 0, fill: "var(--color-firefox)" },
+            { service: "Appointment", visitors: totalAppointments, fill: "var(--color-firefox)" },
             // { service: "Pathylogy", visitors: 0, fill: "var(--color-edge)" },
             // { service: "Radiology", visitors: 0, fill: "var(--color-safari)" }, // have to add when need
         ]

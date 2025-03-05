@@ -149,7 +149,7 @@ export const getMedicinePurchases = async (req, res) => {
                 }
             })
 
-            const total_count = await tx.purchaseMedicine.count()
+            const total_count = await tx.purchaseMedicine.count({ where: condition })
 
             const total_pages = Math.ceil(total_count / Limit)
 

@@ -4,18 +4,23 @@ import prisma from '../database/config.js'
 export const createMedication = async (req, res) => {
     try {
         const opdId = req.params.opdId
-        const { medicineId, date, time, note, dose } = await req.body
+        const { medicineId, categoryId, date, time, note, dose } = await req.body
+
+        console.log(opdId);
+
 
         await prisma.opdMedication.create({
             data: {
                 opdId,
-                medicineId: +medicineId,
+                categoryId,
+                medicineId,
                 date,
                 time,
                 dose,
                 note
             }
         })
+
 
         return res.send({
             message: 'Dose added successfully'
@@ -78,10 +83,15 @@ export const getMedications = async (req, res) => {
             prisma.opdMedication.findMany({
                 where: condition,
                 include: {
+                    category: {
+                        select: {
+                            id: true,
+                            name: true
+                        }
+                    },
                     medicine: {
                         select: {
                             name: true,
-                            category: true,
                             unit: true
                         }
                     }
@@ -89,10 +99,10 @@ export const getMedications = async (req, res) => {
                 skip: Skip,
                 take: Limit,
                 orderBy: {
-                    date: 'asc'
+                    date: 'desc'
                 }
             }),
-            prisma.opdMedication.count({ where: { opdId } })
+            prisma.opdMedication.count({ where: condition })
         ])
 
 
@@ -145,11 +155,6 @@ export const getMedicationDetails = async (req, res) => {
                 medicine: {
                     select: {
                         name: true,
-                        category: {
-                            select: {
-                                name: true
-                            }
-                        }
                     }
                 }
             }

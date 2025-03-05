@@ -106,7 +106,7 @@ export const getPaymentDetails = async (req, res) => {
 
 export const getPaymenstList = async (req, res) => {
     try {
-        const { opdId, search } = req.query
+        const { opdId, search, page, limit } = req.query
         const condition = { opdId }
 
         if (search) condition.OR = [
@@ -114,14 +114,28 @@ export const getPaymenstList = async (req, res) => {
             { date: { contains: search } }
         ]
 
-        const data = await prisma.payment.findMany({
-            where: condition,
-            orderBy: {
-                createdAt: 'desc'
-            }
-        })
+        // Pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
 
-        return res.send(data)
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.payment.findMany({
+                where: condition,
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+            }),
+
+            prisma.payment.count({ where: condition })
+        ])
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.send({ data, total_pages })
     } catch (error) {
         return res.status(400).send({
             message: error.message

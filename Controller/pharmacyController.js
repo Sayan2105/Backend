@@ -42,10 +42,47 @@ export const createMedicine = async (req, res) => {
 
 
 
+export const getMedicinesBYcategory = async (req, res) => {
+    try {
+        const categoryId = +req.params.categoryId
+        const data = await prisma.medicine.findMany({
+            where: { categoryId },
+            select: {
+                id: true,
+                name: true,
+                MedicineInventories: {
+                    select: {
+                        quantity: true
+                    }
+                }
+            }
+        })
+
+        const mappedMedicines = data.map((elem) => {
+            const quantity = elem.MedicineInventories.reduce((sum, inventory) => sum + (inventory.quantity || 0), 0)
+            return { ...elem, quantity }
+        })
+
+        res.json(mappedMedicines)
+    } catch (error) {
+        return res.status(400).send(
+            {
+                message: error.message
+            }
+        )
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+
+
 export const getMedicines = async (req, res) => {
     try {
 
-        const { search } = await req.query
+        const { search, page, limit } = await req.query
         const condition = {}
 
         if (search) {
@@ -59,27 +96,41 @@ export const getMedicines = async (req, res) => {
                 ]
         }
 
-        const data = await prisma.medicine.findMany({
-            where: condition,
-            select: {
-                id: true,
-                name: true,
-                company: true,
-                composition: true,
-                category: true,
-                group: true,
-                MedicineInventories: {
-                    select: {
-                        quantity: true
-                    }
-                }
-            },
-            orderBy: {
-                id: 'desc'
-            }
-        })
 
-        console.time('Mapping')
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
+
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.medicine.findMany({
+                where: condition,
+                select: {
+                    id: true,
+                    name: true,
+                    company: true,
+                    composition: true,
+                    category: true,
+                    group: true,
+                    MedicineInventories: {
+                        select: {
+                            quantity: true
+                        }
+                    }
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    id: 'desc'
+                }
+            }),
+
+            prisma.medicine.count({ where: condition })
+        ])
+
+
+        const total_pages = Math.ceil(total_count / Limit)
 
         // calculating total qty and maping
         const mappedList = data.map((elem) => {
@@ -87,9 +138,8 @@ export const getMedicines = async (req, res) => {
             return { ...elem, quantity } // ...elem (rest of data)
         })
 
-        console.timeEnd('Mapping')
 
-        return res.json(mappedList)
+        return res.json({ data: mappedList, total_pages })
     } catch (error) {
         return res.status(400).send(
             {

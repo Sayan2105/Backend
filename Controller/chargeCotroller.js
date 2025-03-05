@@ -157,9 +157,7 @@ export const getChargesList = async (req, res) => {
                 }
             }),
 
-            prisma.charge.count({
-                where: { opdId }
-            })
+            prisma.charge.count({ where: condition })
 
         ])
 
