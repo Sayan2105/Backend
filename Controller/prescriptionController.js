@@ -2,13 +2,17 @@ import prisma from '../database/config.js'
 
 export const createPrescription = async (req, res) => {
     try {
+
         const opdId = req.params.opdId;
+        const patientId = +req.params.patientId;
+
         const { header_note, medicine, finding } = req.body;
 
         await prisma.prescription.create({
             data: {
                 header_note,
                 opdId,
+                patientId,
                 prescMedicines: {  // Matches the updated relation name
                     create: medicine
                 },

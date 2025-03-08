@@ -40,6 +40,7 @@ model Patient {
   Operations   Operation[]
   timelines    Timeline[]
   PharmacyBill PharmacyBill[]
+  Prescriptions Prescription[]
 }
 
 model Staff {
@@ -87,8 +88,8 @@ model Appointment {
   appointment_priority   String
   symptom_type           String
   symptom_description    String?
-  payment_mode           String
-  status                 String   @default("pending")
+  payment_mode           String?  @default("offline")
+  status                 String   @default("Pending")
   discount               Int      @default(0)
   alternative_address    String?
   reference              String?
@@ -318,6 +319,8 @@ model Prescription {
   prescFindings  PrescFinding[] // One-to-many relationship
   opdId          String          @unique
   opd            OPD             @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  patientId      Int
+  patient        Patient         @relation(fields: [patientId], references: [id])
 }
 
 model PrescMedicine {

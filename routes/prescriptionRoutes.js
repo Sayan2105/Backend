@@ -4,7 +4,7 @@ import { createPrescription, updatePrescription, getPrescriptionDetails, deleteP
 const router = Router()
 
 
-router.post('/:opdId', createPrescription)
+router.post('/:opdId/:patientId', createPrescription)
 router.get('/:id', getPrescriptionDetails)
 router.put('/:id', updatePrescription)
 router.delete('/:id', deletePrescription)

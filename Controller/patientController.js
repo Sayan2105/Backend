@@ -165,13 +165,18 @@ export const getPatients = async (req, res) => {
 }
 
 
+
+
 export const getPatientDetails = async (req, res) => {
     try {
 
         const id = +req.params.id
 
         const data = await prisma.patient.findUnique({
-            where: { id }
+            where: { id },
+            include: {
+                password: false
+            }
         })
 
         return res.send(data)
@@ -212,34 +217,80 @@ export const deletePatient = async (req, res) => {
 
 
 
-
-// Appointments list retrival for patient page
-
-export const getAppointments = async (req, res) => {
+export const ResetPassword = async (req, res) => {
     try {
 
-        const id = +req.params.id
+        console.log('ijsadiod');
 
+
+        const id = +req.params.id
+        const { password } = req.body
+
+        console.log(id);
+        console.log(password);
+
+
+
+        await prisma.$transaction(async (tx) => {
+            const user = tx.patient.findUnique({ where: { id } })
+            if (!user) throw { message: "User not found", status: 404 }
+
+            // for encrypting password
+
+            // const salt = await bcrypt.genSalt(10)
+
+            // const hashedPassword = await bcrypt.hash(password, salt)
+
+            await tx.patient.update({
+                where: { id },
+                data: { password }
+            })
+        })
+
+        res.json({ message: "Password reset successfully" })
+
+    } catch (error) {
+        const status = error.status || 400
+        return res.status(status).json({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const getPatientCumulativeReport = async (req, res) => {
+    try {
+        const id = +req.params.id
         const data = await prisma.patient.findUnique({
             where: { id },
-            include: {
-                password: false,
-                appointment: {
-                    include: {
-                        doctor: {
-                            select: {
-                                name: true
-                            }
-                        }
+            select: {
+                name: true,
+                image: true,
+                gender: true,
+                blood_group: true,
+                phone: true,
+                email: true,
+                OPD: {
+                    select: {
+                        medications: true,
+                        Operations: true,
+                        Vitals: true,
+                        timelines: true,
+                        charges: true,
+                        Payments: true,
+                        prescriptions: true
                     }
                 }
             }
         })
 
-        return res.send(data)
-
+        res.json(data)
     } catch (error) {
-        return res.status(400).send({
+        const status = error.status || 400
+        return res.status(status).json({
             message: error.message
         })
     } finally {

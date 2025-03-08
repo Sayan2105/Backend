@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateStatus} from '../Controller/appointmentController.js'
+import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateStatus, getPatientAppointments } from '../Controller/appointmentController.js'
 
 const router = Router()
 
@@ -11,6 +11,9 @@ router.delete('/:id', deleteAppointment)
 
 router.put('/status/:id', updateStatus)
 
+
+// for patients
+router.get('/patient/:patientId', getPatientAppointments)
 
 
 
