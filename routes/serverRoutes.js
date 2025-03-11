@@ -16,6 +16,7 @@ import paymentRoutes from './paymentRoutes.js'
 import prescriptionRoutes from './prescriptionRoutes.js'
 import hospital_chargeRoutes from '../routes/setupRoutes/hospita_charges/hospitalChargeRoutes.js'
 import setupOperationRoutes from './setupRoutes/operations/setupOperationRoutes.js'
+import setupEventRoutes from './setupRoutes/events/eventRoutes.js'
 import setupFindingRoutes from './setupRoutes/findings/setupFindingRoutes.js'
 import setupPharmacyRoutes from './setupRoutes/pharmacy/pharmacyRoutes.js'
 import setupVitalRoutes from './setupRoutes/vitals/setupVitalRoutes.js'
@@ -52,6 +53,7 @@ router.use('/api/setupOperation', setupOperationRoutes)
 router.use('/api/setupFinding', setupFindingRoutes)
 router.use('/api/setupPharmacy', setupPharmacyRoutes)
 router.use('/api/setupVital', setupVitalRoutes)
+router.use('/api/setupEvent', setupEventRoutes)
 
 
 

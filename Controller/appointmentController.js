@@ -322,3 +322,72 @@ export const getPatientAppointments = async (req, res) => {
         prisma.$disconnect()
     }
 }
+
+
+
+
+
+
+// route for doctor section
+
+export const getDoctorAppointments = async (req, res) => {
+    try {
+        const doctorId = +req.params.doctorId
+        const condition = { doctorId }
+
+        const { page, limit, search } = req.query
+
+        if (search) condition.OR = [
+            { id: search },
+            { status: { contains: search } },
+            { shift: { contains: search } },
+            { appointment_date: { contains: search } },
+            { patient: { name: { contains: search } } }
+        ]
+
+
+        // pagination
+        const LIMIT = +limit || 10
+        const Page = +page || 1
+        const Skip = (Page - 1) * LIMIT
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.appointment.findMany({
+                where: condition,
+                include: {
+                    doctor: {
+                        select: {
+                            name: true
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            phone: true,
+                            gender: true
+                        }
+                    }
+                },
+                skip: Skip,
+                take: LIMIT,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+
+            }),
+
+            prisma.appointment.count({ where: condition })
+        ])
+
+        const total_pages = Math.ceil(total_count / LIMIT)
+
+        return res.send({ data, total_pages });
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        });
+    } finally {
+        prisma.$disconnect()
+    }
+}

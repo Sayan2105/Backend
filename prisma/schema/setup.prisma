@@ -132,3 +132,11 @@ model Setup_Vital {
     unit   String?
     vitals Vitals[]
 }
+
+model Events {
+    id     Int      @id @default(autoincrement())
+    title  String
+    start  DateTime
+    end    DateTime
+    allDay Boolean
+}

@@ -420,3 +420,91 @@ export const getPatientOpds = async (req, res) => {
         prisma.$disconnect()
     }
 }
+
+
+
+
+// route for doctor section
+
+export const getDoctorOpds = async (req, res) => {
+    try {
+        const doctorId = +req.params.doctorId
+        const { search, page, limit } = await req.query
+        const condition = { appointment: { doctorId } } // statics
+
+        if (search) {
+            condition.OR = [
+                {
+                    id: search //id is string here
+                },
+                {
+                    appointment: {
+                        patient: {
+                            name: { contains: search }  // cause doctor is not directly reffered
+                        }
+                    }
+                },
+                {
+                    appointment: {
+                        appointment_date: { contains: search }
+                    }
+                }
+            ]
+        }
+
+
+        // pagination
+        const Page = +page || 1
+        const Limit = +limit || 10
+        const Skip = (Page - 1) * Limit
+
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.oPD.findMany({
+                where: condition,
+                include: {
+                    appointment: {
+                        select: {
+                            appointment_date: true,
+                            symptom_type: true,
+                            previous_medical_issue: true,
+                            reference: true,
+
+                            patient: {
+                                select: {
+                                    id: true,
+                                    name: true,
+                                    gender: true
+                                }
+                            },
+                        }
+                    },
+                    prescriptions: {
+                        select: {
+                            id: true
+                        }
+                    }
+                },
+                skip: Skip,
+                take: Limit,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+            }),
+
+            prisma.oPD.count({ where: condition }) // getting count conditionally too
+        ])
+
+
+        const total_pages = Math.ceil(total_count / Limit)
+
+        return res.json({ data, total_pages })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
