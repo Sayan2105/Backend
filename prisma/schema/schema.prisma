@@ -36,10 +36,10 @@ model Patient {
   appointment    Appointment[]
   OPD            OPD[]
 
-  Vitals       Vitals[]
-  Operations   Operation[]
-  timelines    Timeline[]
-  PharmacyBill PharmacyBill[]
+  Vitals        Vitals[]
+  Operations    Operation[]
+  timelines     Timeline[]
+  PharmacyBill  PharmacyBill[]
   Prescriptions Prescription[]
 }
 
@@ -74,6 +74,7 @@ model Staff {
   appointment                    Appointment[]
   Roster                         Roster[]
   Operation                      Operation[]
+  OPD                            OPD[]
 }
 
 model Appointment {
@@ -206,6 +207,8 @@ model OPD {
   id            String          @id
   patientId     Int
   patient       Patient         @relation(fields: [patientId], references: [id])
+  doctorId      Int
+  doctor        Staff           @relation(fields: [doctorId], references: [id])
   appointmentId String          @unique
   appointment   Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
   medications   OpdMedication[]

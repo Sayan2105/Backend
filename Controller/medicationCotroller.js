@@ -1,13 +1,12 @@
 
 import prisma from '../database/config.js'
 
+
+
 export const createMedication = async (req, res) => {
     try {
         const opdId = req.params.opdId
         const { medicineId, categoryId, date, time, note, dose } = await req.body
-
-        console.log(opdId);
-
 
         await prisma.opdMedication.create({
             data: {
@@ -20,7 +19,6 @@ export const createMedication = async (req, res) => {
                 note
             }
         })
-
 
         return res.send({
             message: 'Dose added successfully'

@@ -1,6 +1,6 @@
 import prisma from '../../database/config.js'
 import { months } from '../../helpers/monthNames.js'
-
+import {statusFillColor} from '../../helpers/fill.js'
 
 
 export const getAdminDashIncExp = async (req, res) => {
@@ -31,7 +31,6 @@ export const getAdminDashIncExp = async (req, res) => {
                     where: { status: "approved" },
                     _sum: { net_amount: true }
                 })
-
             ])
 
         const expenses = (purchasedMedicine) // for adding more
@@ -184,6 +183,53 @@ export const getAdminDashVisitors = async (req, res) => {
         ]
 
         res.json(visitorsData)
+    } catch (error) {
+        res.status(400).json({
+            message: error.message
+        });
+    } finally { await prisma.$disconnect() }
+}
+
+
+
+export const getAdminDashAppmtReport = async (req, res) => {
+    try {
+        const { year } = req.query;
+        const YEAR = year ? year : new Date().getFullYear();
+
+        const startDate = `${YEAR}-01-01`;
+        const endDate = `${YEAR}-12-31`;
+
+        const [totalAppmts, status] = await prisma.$transaction([
+            prisma.appointment.count({
+                where: {
+                    AND: [
+                        { appointment_date: { gte: startDate } },
+                        { appointment_date: { lte: endDate } }
+                    ]
+                }
+            }),
+
+            prisma.appointment.groupBy({
+                where: {
+                    AND: [
+                        { appointment_date: { gte: startDate } },
+                        { appointment_date: { lte: endDate } }
+                    ]
+                },
+                by: ['status'],
+                _count: { id: true }
+            })
+        ])
+
+        const mappedData = status.map(item => ({
+            status: item.status,
+            count: item._count.id,
+            fill: statusFillColor[item.status]
+        }));
+
+        return res.json({ totalAppmts, status: mappedData })
+
     } catch (error) {
         res.status(400).json({
             message: error.message

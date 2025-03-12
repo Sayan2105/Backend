@@ -1,7 +1,7 @@
 import prisma from '../database/config.js'
 import { uID } from '../helpers/uidGenerator.js'
-
-
+import { roleBasedCondition } from '../utils/roleBasedCondition.js'
+import { getPagination } from '../helpers/pagination.js'
 
 
 export const createOpd = async (req, res) => {
@@ -36,9 +36,10 @@ export const getOPDs = async (req, res) => {
     try {
 
         const { search, page, limit } = await req.query
-        const condition = {}
 
-        if (search) {
+        const condition = roleBasedCondition(req) || {} // (if doctor {doctorId && search}) so it will not fetch any other doctor data
+
+        if (search) { // adding more conditions
             !isNaN(search) ? (
                 condition.OR = [
                     { patientId: +search }
@@ -46,33 +47,15 @@ export const getOPDs = async (req, res) => {
             )
                 :
                 condition.OR = [
-                    {
-                        id: search //id is string here
-                    },
-                    {
-                        appointment: {
-                            doctor: {
-                                name: { contains: search }  // cause doctor is not directly reffered
-                            }
-                        }
-                    },
-                    {
-                        patient: {
-                            name: { contains: search }
-                        }
-                    },
-                    {
-                        appointment: {
-                            appointment_date: { contains: search }
-                        }
-                    }
+                    { id: search },
+                    { appointment: { appointment_date: { contains: search } } },
+                    { doctor: { name: { contains: search } } },
+                    { patient: { name: { contains: search } } }
                 ]
         }
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -85,21 +68,19 @@ export const getOPDs = async (req, res) => {
                             symptom_type: true,
                             previous_medical_issue: true,
                             reference: true,
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            gender: true
+                        }
+                    },
 
-                            patient: {
-                                select: {
-                                    id: true,
-                                    name: true
-                                }
-                            },
-
-                            doctor: {
-                                select: {
-                                    id: true,
-                                    name: true,
-
-                                }
-                            },
+                    doctor: {
+                        select: {
+                            name: true,
+                            specialist: true
                         }
                     },
                     prescriptions: {
@@ -108,8 +89,8 @@ export const getOPDs = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
@@ -119,7 +100,7 @@ export const getOPDs = async (req, res) => {
         ])
 
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         return res.json({ data, total_pages })
 
@@ -141,8 +122,11 @@ export const getOPDdetails = async (req, res) => {
 
         const id = await req.params.id
 
+        const condition = roleBasedCondition(req)
+        condition.id = id
+
         const data = await prisma.oPD.findUnique({
-            where: { id },
+            where: condition,
             include: {
                 appointment: {
                     select: {
@@ -332,49 +316,16 @@ export const getPrintBillDetails = async (req, res) => {
 
 
 
-
-
-
-
-
-
-
-
-//  routes for patient
-
-export const getPatientOpds = async (req, res) => {
+export const getTreatmentHistory = async (req, res) => {
     try {
-
         const patientId = +req.params.patientId
-        const { search, page, limit } = await req.query
-        const condition = { patientId } // statics
+        const { page, limit, date } = req.query
 
-        if (search) {
-            condition.OR = [
-                {
-                    id: search //id is string here
-                },
-                {
-                    appointment: {
-                        doctor: {
-                            name: { contains: search }  // cause doctor is not directly reffered
-                        }
-                    }
-                },
-                {
-                    appointment: {
-                        appointment_date: { contains: search }
-                    }
-                }
-            ]
-        }
-
+        const condition = { patientId }
+        if (date) condition.appointment = { appointment_date: date }
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
-
+        const { take, skip } = getPagination(page, limit)
 
         const [data, total_count] = await prisma.$transaction([
             prisma.oPD.findMany({
@@ -384,21 +335,19 @@ export const getPatientOpds = async (req, res) => {
                         select: {
                             appointment_date: true,
                             symptom_type: true,
-                            previous_medical_issue: true,
                             reference: true,
 
                             doctor: {
                                 select: {
                                     id: true,
-                                    name: true,
-                                    specialist: true
+                                    name: true
                                 }
                             },
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
@@ -408,95 +357,7 @@ export const getPatientOpds = async (req, res) => {
         ])
 
 
-        const total_pages = Math.ceil(total_count / Limit)
-
-        return res.json({ data, total_pages })
-
-    } catch (error) {
-        return res.status(400).send({
-            message: error.message
-        })
-    } finally {
-        prisma.$disconnect()
-    }
-}
-
-
-
-
-// route for doctor section
-
-export const getDoctorOpds = async (req, res) => {
-    try {
-        const doctorId = +req.params.doctorId
-        const { search, page, limit } = await req.query
-        const condition = { appointment: { doctorId } } // statics
-
-        if (search) {
-            condition.OR = [
-                {
-                    id: search //id is string here
-                },
-                {
-                    appointment: {
-                        patient: {
-                            name: { contains: search }  // cause doctor is not directly reffered
-                        }
-                    }
-                },
-                {
-                    appointment: {
-                        appointment_date: { contains: search }
-                    }
-                }
-            ]
-        }
-
-
-        // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
-
-
-        const [data, total_count] = await prisma.$transaction([
-            prisma.oPD.findMany({
-                where: condition,
-                include: {
-                    appointment: {
-                        select: {
-                            appointment_date: true,
-                            symptom_type: true,
-                            previous_medical_issue: true,
-                            reference: true,
-
-                            patient: {
-                                select: {
-                                    id: true,
-                                    name: true,
-                                    gender: true
-                                }
-                            },
-                        }
-                    },
-                    prescriptions: {
-                        select: {
-                            id: true
-                        }
-                    }
-                },
-                skip: Skip,
-                take: Limit,
-                orderBy: {
-                    createdAt: 'desc'
-                }
-            }),
-
-            prisma.oPD.count({ where: condition }) // getting count conditionally too
-        ])
-
-
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         return res.json({ data, total_pages })
 

@@ -44,7 +44,6 @@ export const signInUser = async (req, res) => {
 
         const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
 
-
         return res.send({
             message: 'User sign in successfully',
             token,
@@ -60,7 +59,7 @@ export const signInUser = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    }finally{
+    } finally {
         prisma.$disconnect()
     }
 }

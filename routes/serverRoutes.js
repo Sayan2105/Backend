@@ -21,6 +21,7 @@ import setupFindingRoutes from './setupRoutes/findings/setupFindingRoutes.js'
 import setupPharmacyRoutes from './setupRoutes/pharmacy/pharmacyRoutes.js'
 import setupVitalRoutes from './setupRoutes/vitals/setupVitalRoutes.js'
 import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
+import { verifyToken } from '../middlewares/AuthMiddleware.js'
 
 
 
@@ -32,13 +33,13 @@ router.use('/api/patient', patientRoutes)
 router.use('/api/signin', signInRoutes)
 router.use('/api/staff', staffRoutes)
 router.use('/api/roster', rosterRoutes)
-router.use('/api/appointment', appointmentRoutes)
+router.use('/api/appointment', verifyToken, appointmentRoutes)
 router.use('/api/pharmacy', pharmacyRoutes)
 router.use('/api/purchaseMedicine', purcahseMedicineRoutes)
-router.use('/api/opd', opdRoutes)
-router.use('/api/medication', opdMedicationRoutes)
+router.use('/api/opd', verifyToken, opdRoutes)
+router.use('/api/medication', verifyToken, opdMedicationRoutes)
 router.use('/api/vital', vitalRoutes)
-router.use('/api/operation', operationRoutes)
+router.use('/api/operation', verifyToken, operationRoutes)
 router.use('/api/timeline', timelineRoutes)
 router.use('/api/charge', chargeRoutes)
 router.use('/api/payment', paymentRoutes)
@@ -53,7 +54,7 @@ router.use('/api/setupOperation', setupOperationRoutes)
 router.use('/api/setupFinding', setupFindingRoutes)
 router.use('/api/setupPharmacy', setupPharmacyRoutes)
 router.use('/api/setupVital', setupVitalRoutes)
-router.use('/api/setupEvent', setupEventRoutes)
+router.use('/api/setupEvent', verifyToken, setupEventRoutes)
 
 
 

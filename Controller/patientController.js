@@ -12,15 +12,12 @@ export const registerPatient = async (req, res) => {
         } = await req.body;
 
 
-        const patient = await prisma.patient.findUnique({
-            where: {
-                email: email
-            }
-        })
+        const patient = await prisma.patient.findUnique({ where: { email } })
+        const staff = await prisma.staff.findUnique({ where: { email } })
 
-        if (patient) {
-            return res.status(400).send({ message: 'Patient already exists' })
-        }
+        if (patient) return res.status(400).send({ message: 'Patient already exists' })
+
+        if (staff) return res.status(400).send({ message: 'This email already exists with different role' })
 
         // for encrypting password
 

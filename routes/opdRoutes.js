@@ -1,15 +1,18 @@
 import { Router } from 'express'
-import { createOpd, getOPDs, getOPDdetails, getPrintBillDetails , getPatientOpds, getDoctorOpds} from '../Controller/opdCotroller.js'
+import { createOpd, getOPDs, getOPDdetails, getPrintBillDetails, getTreatmentHistory } from '../Controller/opdCotroller.js'
+import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
+import { ROLES } from '../utils/roles.js'
 
 const router = Router()
 
 
 router.post('/', createOpd)
-router.get('/', getOPDs)
-router.get('/:id', getOPDdetails)
-router.get('/printbill/:opdId' , getPrintBillDetails)
-router.get('/patient/:patientId', getPatientOpds)
-router.get('/doctor/:doctorId', getDoctorOpds)
+router.get('/', authorizedRole([...ROLES.ADMIN_DOCTOR, 'patient']), getOPDs)
+router.get('/:id', authorizedRole([...ROLES.ALL_USERS]), getOPDdetails)
+router.get('/history/:patientId', getTreatmentHistory)
+
+router.get('/printbill/:opdId', authorizedRole(ROLES.ADMIN_RECEPTIONIST), getPrintBillDetails)
+
 
 
 
