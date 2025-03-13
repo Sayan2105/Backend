@@ -1,4 +1,5 @@
 import prisma from '../database/config.js'
+import { getPagination } from '../helpers/pagination.js'
 
 export const createRoster = async (req, res) => {
     try {
@@ -97,9 +98,7 @@ export const getRosterList = async (req, res) => {
         }
 
         // Pagination 
-        const Page = +page || 1
-        const Limit = +limit || 100
-        const Skip = (page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -113,8 +112,8 @@ export const getRosterList = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     id: 'desc'
                 }
@@ -123,7 +122,7 @@ export const getRosterList = async (req, res) => {
             prisma.roster.count({ where: condition })
         ])
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         return res.send({ data, total_pages })
 

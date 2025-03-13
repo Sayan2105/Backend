@@ -7,13 +7,12 @@ const router = Router()
 
 
 router.post('/', createOpd)
-router.get('/', authorizedRole([...ROLES.ADMIN_DOCTOR, 'patient']), getOPDs)
+router.get('/', authorizedRole([...ROLES.ADMIN_DOC_RECEP, 'patient']), getOPDs)
 router.get('/:id', authorizedRole([...ROLES.ALL_USERS]), getOPDdetails)
 router.get('/history/:patientId', getTreatmentHistory)
 
+
 router.get('/printbill/:opdId', authorizedRole(ROLES.ADMIN_RECEPTIONIST), getPrintBillDetails)
-
-
 
 
 export default router

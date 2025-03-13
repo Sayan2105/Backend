@@ -1,5 +1,7 @@
 import prisma from '../database/config.js'
+import { getPagination } from '../helpers/pagination.js'
 import { uID } from '../helpers/uidGenerator.js'
+import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 
 
 
@@ -69,7 +71,7 @@ export const updatePharmacyBill = () => { }
 export const getPharmacyBills = async (req, res) => {
     try {
         const { search, page, limit } = req.query
-        const condition = {}
+        const condition = roleBasedCondition(req) || {}
 
         if (search) condition.OR = [
             { id: { contains: search } },
@@ -80,9 +82,7 @@ export const getPharmacyBills = async (req, res) => {
         ]
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -97,8 +97,8 @@ export const getPharmacyBills = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
@@ -108,7 +108,7 @@ export const getPharmacyBills = async (req, res) => {
         ])
 
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         res.json({ data, total_pages })
 

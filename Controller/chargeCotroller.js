@@ -1,5 +1,5 @@
 import prisma from '../database/config.js'
-
+import { getPagination } from '../helpers/pagination.js'
 
 export const createCharge = async (req, res) => {
     try {
@@ -125,9 +125,7 @@ export const getChargesList = async (req, res) => {
         if (date) condition.date = date
 
         // for pagination
-        const Page = +page || 1
-        const Limit = +limit || 10;
-        const Skip = (page - 1) * limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -150,8 +148,8 @@ export const getChargesList = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip ? Skip : 0,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     id: 'desc'
                 }
@@ -161,7 +159,7 @@ export const getChargesList = async (req, res) => {
 
         ])
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         return res.send({ data, total_pages })
 

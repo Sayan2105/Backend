@@ -75,11 +75,12 @@ export const getStaffDetails = async (req, res) => {
     try {
 
         const id = +req.params.id
+        const { user } = req
+
+        // if ((user.id !== id && user.role !== 'admin')) return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const data = await prisma.staff.findUnique({
-            where: {
-                id
-            }
+            where: { id }
         })
 
         return res.send(data)
@@ -102,6 +103,7 @@ export const getStaffsList = async (req, res) => {
     try {
 
         const { search, page, limit } = await req.query
+
         const condition = {}
 
         if (search) {
@@ -162,11 +164,16 @@ export const getStaffsList = async (req, res) => {
 
 
 export const updateStaff = async (req, res) => {
+
     try {
 
         const { role, designation, department, specialist, name, father_name, mother_name, fees, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
 
         const id = +req.params.id
+
+        const user = req.user
+
+        if (user.id !== +id && user.role !== 'admin') return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const staff = await prisma.staff.findUnique({
             where: { id },
@@ -251,7 +258,13 @@ export const resetPassword = async (req, res) => {
     try {
 
         const { password } = await req.body
+
         const id = +req.params.id
+
+        const user = req.user
+
+
+        if ((user.id !== id && user.role !== 'admin')) return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
 
         const staff = await prisma.staff.findFirst({

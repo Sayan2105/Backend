@@ -1,6 +1,6 @@
 import prisma from '../database/config.js'
 import { uID } from '../helpers/uidGenerator.js'
-
+import { getPagination } from '../helpers/pagination.js'
 
 
 
@@ -56,7 +56,7 @@ export const getOperationsList = async (req, res) => {
 
         const { search, opdId, page, limit } = await req.query
 
-        const condition = { opdId: opdId };
+        const condition = { opdId }
 
         if (search) {
             condition.OR = [
@@ -70,9 +70,7 @@ export const getOperationsList = async (req, res) => {
         }
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const SKip = (Page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -94,8 +92,8 @@ export const getOperationsList = async (req, res) => {
                         }
                     }
                 },
-                skip: SKip ? SKip : 0,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
@@ -103,7 +101,7 @@ export const getOperationsList = async (req, res) => {
             prisma.operation.count({ where: { opdId } })  // have to only count respective opd operation
         ])
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         return res.send({ data, total_pages })
 

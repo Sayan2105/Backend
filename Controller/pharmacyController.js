@@ -1,5 +1,5 @@
 import prisma from '../database/config.js'
-
+import { getPagination } from '../helpers/pagination.js'
 
 
 export const createMedicine = async (req, res) => {
@@ -98,9 +98,7 @@ export const getMedicines = async (req, res) => {
 
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -119,8 +117,8 @@ export const getMedicines = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     id: 'desc'
                 }
@@ -130,7 +128,7 @@ export const getMedicines = async (req, res) => {
         ])
 
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take)
 
         // calculating total qty and maping
         const mappedList = data.map((elem) => {

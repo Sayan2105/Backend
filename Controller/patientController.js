@@ -65,6 +65,7 @@ export const updatePatient = async (req, res) => {
         const { name, guardian_name, gender, dob, age, blood_group, marital_status, image, phone, email, password, allergies, aadhar, address } = req.body;
         const id = +req.params.id;
 
+        if (user.id !== id && user.role !== 'admin') return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const patient = await prisma.patient.findUnique({
             where: { id }
@@ -216,17 +217,12 @@ export const deletePatient = async (req, res) => {
 
 export const ResetPassword = async (req, res) => {
     try {
-
-        console.log('ijsadiod');
-
-
         const id = +req.params.id
         const { password } = req.body
 
-        console.log(id);
-        console.log(password);
+        const { user } = req
 
-
+        if (user.id !== id && user.role !== 'admin') return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         await prisma.$transaction(async (tx) => {
             const user = tx.patient.findUnique({ where: { id } })
