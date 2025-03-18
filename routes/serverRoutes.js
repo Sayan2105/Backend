@@ -20,6 +20,8 @@ import setupEventRoutes from './setupRoutes/events/eventRoutes.js'
 import setupFindingRoutes from './setupRoutes/findings/setupFindingRoutes.js'
 import setupPharmacyRoutes from './setupRoutes/pharmacy/pharmacyRoutes.js'
 import setupVitalRoutes from './setupRoutes/vitals/setupVitalRoutes.js'
+import setupPatientRoutes from './setupRoutes/patients/patients.js'
+import setupAuthorizationRoutes from './setupRoutes/authorization/authorizationRoutes.js'
 import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
 import { verifyToken } from '../middlewares/AuthMiddleware.js'
 
@@ -55,6 +57,8 @@ router.use('/api/setupFinding', setupFindingRoutes)
 router.use('/api/setupPharmacy', setupPharmacyRoutes)
 router.use('/api/setupVital', setupVitalRoutes)
 router.use('/api/setupEvent', verifyToken, setupEventRoutes)
+router.use('/api/setupPatient', verifyToken, setupPatientRoutes)
+router.use('/api/setupAuthz', verifyToken, setupAuthorizationRoutes)
 
 
 

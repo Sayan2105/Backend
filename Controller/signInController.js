@@ -20,7 +20,12 @@ export const signInUser = async (req, res) => {
 
         if (!user) {
             user = await prisma.staff.findFirst({
-                where: { email }
+                where: { email },
+                include: {
+                    role: {
+                        select: { name: true }
+                    }
+                }
             })
         }
 
@@ -33,12 +38,13 @@ export const signInUser = async (req, res) => {
 
         if (!isPasswordCorrect) return res.status(400).send({ message: 'User or password is incorrect' })
 
+        const Role = user.role.name || user.role // both modal has separate role stretergy
 
         // Create the JWT payload
         const payload = {
             id: user.id,
             name: user.name,
-            role: user.role,
+            role: Role,
             email: user.email
         };
 
@@ -50,7 +56,7 @@ export const signInUser = async (req, res) => {
             user: {
                 id: user.id,
                 name: user.name,
-                role: user.role,
+                role: Role,
                 email: user.email
             }
         })

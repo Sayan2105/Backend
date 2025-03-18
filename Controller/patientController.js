@@ -65,6 +65,8 @@ export const updatePatient = async (req, res) => {
         const { name, guardian_name, gender, dob, age, blood_group, marital_status, image, phone, email, password, allergies, aadhar, address } = req.body;
         const id = +req.params.id;
 
+        const { user } = req
+
         if (user.id !== id && user.role !== 'admin') return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const patient = await prisma.patient.findUnique({
@@ -74,18 +76,6 @@ export const updatePatient = async (req, res) => {
         if (!patient) {
             return res.status(404).send({ message: 'Patient not found' });
         }
-
-
-        if (email && email !== patient.email) {
-            const emailExists = await prisma.patient.findUnique({
-                where: { email }
-            });
-
-            if (emailExists) {
-                return res.status(400).send({ message: 'Email already exists' });
-            }
-        }
-
 
 
         await prisma.patient.update({

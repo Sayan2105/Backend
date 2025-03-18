@@ -46,7 +46,6 @@ model Patient {
 model Staff {
   id                             Int           @id @default(autoincrement())
   name                           String
-  role                           String
   designation                    String
   department                     String
   specialist                     String
@@ -75,6 +74,8 @@ model Staff {
   Roster                         Roster[]
   Operation                      Operation[]
   OPD                            OPD[]
+  roleId                         Int
+  role                           Role          @relation(fields: [roleId], references: [id])
 }
 
 model Appointment {

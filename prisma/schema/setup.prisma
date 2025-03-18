@@ -140,3 +140,17 @@ model Events {
     end    DateTime
     allDay Boolean
 }
+
+model Role {
+    id          Int          @id @default(autoincrement())
+    name        String       @unique
+    staffs      Staff[]
+    permissions Permission[]
+}
+
+model Permission {
+    id     Int    @id @default(autoincrement())
+    name   String
+    roleId Int
+    role   Role   @relation(fields: [roleId], references: [id])
+}

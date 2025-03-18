@@ -27,7 +27,7 @@ export const createStaff = async (req, res) => {
         await prisma.staff.create({
             data: {
                 name,
-                role,
+                roleId: role,
                 designation,
                 department,
                 fees,
@@ -80,7 +80,10 @@ export const getStaffDetails = async (req, res) => {
         // if ((user.id !== id && user.role !== 'admin')) return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const data = await prisma.staff.findUnique({
-            where: { id }
+            where: { id },
+            include: {
+                role: true
+            }
         })
 
         return res.send(data)
@@ -111,7 +114,7 @@ export const getStaffsList = async (req, res) => {
                 :
                 condition.OR = [
                     { name: { contains: search } },
-                    { role: { contains: search } },
+                    { role: { name: { contains: search } } },
                     { specialist: { contains: search } }
                 ]
         }
@@ -133,7 +136,8 @@ export const getStaffsList = async (req, res) => {
                     phone: true,
                     role: true,
                     image: true,
-                    gender: true
+                    gender: true,
+                    role: true
                 },
                 skip: Skip,
                 take: Limit,
@@ -315,7 +319,7 @@ export const getDoctorsList = async (req, res) => {
 
         const condition = {
             staff: {
-                role: 'doctor'
+                role: {name:{contains : 'doctor'}}
             },
         }
 
