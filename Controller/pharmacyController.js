@@ -179,18 +179,17 @@ export const deleteMedicine = async (req, res) => {
 export const updateMedicine = async (req, res) => {
     try {
         const id = +req.params.id
-        const { name, category, company, composition, group, unit, min_level, reorder_level, vat, rack_no, note } = await req.body
-
+        const { name, categoryId, companyId, composition, groupId, unitId, min_level, reorder_level, vat, rack_no, note } = await req.body
 
         await prisma.medicine.update({
             where: { id },
             data: {
                 name,
-                category,
-                company,
+                categoryId: +categoryId,
+                companyId: +companyId,
                 composition,
-                group,
-                unit,
+                groupId: +groupId,
+                unitId: +unitId,
                 min_level,
                 reorder_level,
                 vat,

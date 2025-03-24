@@ -1,35 +1,42 @@
 import { Router } from 'express'
 import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicinesBYcategory, getMedicineBatchDetails } from '../Controller/pharmacyController.js'
 import { createPharmacyBill, deletePharmacyBill, getPharmacyBillDetails, getPharmacyBills, getPatientPharmacyBill } from '../Controller/pharmacyBillController.js'
-import { ROLES } from '../utils/roles.js'
-import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
+
 
 
 const router = Router()
 
 
-router.post('/', authorizedRole(ROLES.ADMIN_PHAR), createMedicine)
-router.get('/', authorizedRole(ROLES.ADMIN_PHAR), getMedicines)
-router.get('/names/:categoryId', authorizedRole(ROLES.ADMIN_PHAR_DOC), getMedicinesBYcategory)
-router.get('/:id', getMedicineDetails)
-router.put('/:id', authorizedRole(ROLES.ADMIN_PHAR), updateMedicine)
-router.delete('/:id', authorizedRole(ROLES.ADMIN_PHAR), deleteMedicine)
+// medicines
+router.route('/')
+    .post(createMedicine)
+    .get(getMedicines)
+
+router.route('/:id')
+    .get(getMedicineDetails)
+    .put(updateMedicine)
+    .delete(deleteMedicine)
+
+router.get('/names/:categoryId', getMedicinesBYcategory)
+
 
 
 // for batches
-router.get('/batch/:medicineId', authorizedRole(ROLES.ADMIN_PHAR), getMedicineBatches)
-router.get('/batch/details/:id', authorizedRole(ROLES.ADMIN_PHAR), getMedicineBatchDetails)
+router.get('/batch/:medicineId', getMedicineBatches)
+router.get('/batch/details/:id', getMedicineBatchDetails)
+
 
 
 // for bills 
-router.post('/bill', authorizedRole(ROLES.ADMIN_PHAR), createPharmacyBill)
-router.get('/bill/list', authorizedRole([...ROLES.ADMIN_PHAR, 'patient']), getPharmacyBills)
-router.get('/bill/details/:id', authorizedRole([...ROLES.ADMIN_PHAR, 'patient']), getPharmacyBillDetails)
-router.delete('/bill/:id', authorizedRole(ROLES.ADMIN_PHAR), deletePharmacyBill)
+router.post('/bill', createPharmacyBill)
+router.get('/bill/list', getPharmacyBills)
+router.get('/bill/details/:id', getPharmacyBillDetails)
+router.delete('/bill/:id', deletePharmacyBill)
+
 
 
 // for patient section
-router.get('/bill/list/patient/:patientId', authorizedRole([...ROLES.ADMIN_PHAR, 'patient']), getPatientPharmacyBill)
+router.get('/bill/list/patient/:patientId', getPatientPharmacyBill)
 
 
 

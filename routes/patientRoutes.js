@@ -9,7 +9,7 @@ const router = Router()
 
 router.post('/', registerPatient)
 
-router.get('/', verifyToken, authorizedRole('admin' , "receptionist"), getPatients)
+router.get('/', verifyToken, authorizedRole('admin', "receptionist", 'pharmacist'), getPatients)
 router.get('/:id', verifyToken, getPatientDetails)
 router.put('/:id', verifyToken, authorizedRole('admin', 'patient'), updatePatient)
 router.put('/reset/:id', verifyToken, authorizedRole('admin', 'patient'), ResetPassword)

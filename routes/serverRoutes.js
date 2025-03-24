@@ -46,7 +46,7 @@ router.use('/api/timeline', verifyToken, timelineRoutes)
 router.use('/api/charge', verifyToken, chargeRoutes)
 router.use('/api/payment', verifyToken, paymentRoutes)
 router.use('/api/prescription', verifyToken, prescriptionRoutes)
-router.use('/api/dashboard', dashboardRoutes)
+router.use('/api/dashboard', verifyToken, dashboardRoutes)
 
 
 

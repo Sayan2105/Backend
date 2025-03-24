@@ -1,6 +1,7 @@
 import { skip } from "@prisma/client/runtime/library";
 import prisma from "../database/config.js";
 import { uID } from '../helpers/uidGenerator.js'
+import { getPagination } from '../helpers/pagination.js'
 
 export const createMedicinePurcahse = async (req, res) => {
     try {
@@ -118,12 +119,10 @@ export const getMedicinePurchases = async (req, res) => {
             { medicine: { name: { contains: search } } },
         ]
 
-        const Limit = limit ? +limit : 50
-        const SKIP = (page - 1) * Limit
+        const { skip, take } = getPagination(page, limit)
 
-
-        await prisma.$transaction(async (tx) => {
-            const data = await tx.purchaseMedicine.findMany({
+        const [data, total_count] = await prisma.$transaction([
+            prisma.purchaseMedicine.findMany({
                 where: condition,
                 select: {
                     id: true,
@@ -142,21 +141,21 @@ export const getMedicinePurchases = async (req, res) => {
                         }
                     }
                 },
-                skip: SKIP ? SKIP : 0,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
-            })
+            }),
 
-            const total_count = await tx.purchaseMedicine.count({ where: condition })
-
-            const total_pages = Math.ceil(total_count / Limit)
-
-            return res.send({ data, total_pages })
-        })
+            prisma.purchaseMedicine.count({ where: condition })
 
 
+        ])
+
+        const total_pages = Math.ceil(total_count / take)
+
+        return res.send({ data, total_pages })
 
     } catch (error) {
         return res.status(400).send({
@@ -206,6 +205,7 @@ export const getMedicinePurchaseDetails = async (req, res) => {
 export const deleteMedicinePurchase = async (req, res) => {
     try {
 
+        // purchase id
         const id = req.params.id
         const purcahse = await prisma.purchaseMedicine.findUnique({
             where: { id },
@@ -216,16 +216,23 @@ export const deleteMedicinePurchase = async (req, res) => {
         })
 
         await prisma.$transaction([
-            prisma.purchaseMedicine.delete({ where: { id } }),
-            prisma.medicine.update({
-                where: { id: purcahse.medicineId },
+            prisma.medicineInventory.update({
+                where: {
+                    purchaseId: id,
+                    medicineId: purcahse.medicineId,
+                },
                 data: {
                     quantity: {
                         decrement: purcahse.quantity
                     }
                 }
-            })
+            }),
+
+            // should be after medicineInventary otherwaise purchaseId will be deleted before in inventry
+            prisma.purchaseMedicine.delete({ where: { id } })
         ])
+
+
 
         return res.send({
             message: 'Purchase deleted successfully'

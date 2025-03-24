@@ -1,18 +1,18 @@
 import { Router } from 'express'
 import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateStatus } from '../Controller/appointmentController.js'
-import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
-import { ROLES } from '../utils/roles.js'
 
 const router = Router()
 
+router.route('/')
+    .post(createAppointment)
+    .get(appointments)
 
-router.post('/', authorizedRole([...ROLES.ADMIN_RECEPTIONIST, 'patient']), createAppointment)
-router.get('/', authorizedRole([...ROLES.ALL_USERS]), appointments)
-router.get('/:id', authorizedRole(ROLES.ALL_USERS), appointmentDetails)
-router.delete('/:id', authorizedRole(ROLES.ADMIN_RECEPTIONIST), deleteAppointment)
-
+router.route('/:id')
+    .get(appointmentDetails)
+    .delete(deleteAppointment)
+  
 //updating status
-router.put('/status/:id', authorizedRole(ROLES.ADMIN_RECEPTIONIST), updateStatus)
+router.put('/status/:id', updateStatus)
 
 
 export default router

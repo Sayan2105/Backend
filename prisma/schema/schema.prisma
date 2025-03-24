@@ -166,7 +166,7 @@ model PurchaseMedicine {
 model MedicineInventory {
   id               Int                @id @default(autoincrement())
   medicineId       Int
-  medicine         Medicine           @relation(fields: [medicineId], references: [id])
+  medicine         Medicine           @relation(fields: [medicineId], references: [id], onDelete: Cascade)
   purchaseId       String             @unique // here we have not use optional (?)
   purchaseMedicine PurchaseMedicine   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   quantity         Int

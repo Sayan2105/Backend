@@ -1,15 +1,21 @@
 import prisma from '../../database/config.js'
 import { months } from '../../helpers/monthNames.js'
-import {statusFillColor} from '../../helpers/fill.js'
+import { statusFillColor } from '../../helpers/fill.js'
+import { roleBasedCondition } from '../../utils/roleBasedCondition.js'
 
 
-export const getAdminDashIncExp = async (req, res) => {
+export const getAdminDashTotalCount = async (req, res) => {
     try {
+
+        const condition = roleBasedCondition(req)
+
         const [
             { _sum: { amount: opdIncome } },
             { _sum: { total_amount: purchasedMedicine } },
             { _sum: { net_amount: pharmacyIncome } },
-            { _sum: { net_amount: appointmentIncome } }] = await prisma.$transaction([
+            { _sum: { net_amount: appointmentIncome } },
+            { _sum: { total_amount: pharmacyExpenses } },
+            pharmacyBills, purchases, medicines, opds] = await prisma.$transaction([
 
                 prisma.payment.aggregate({
                     _sum: { amount: true }
@@ -21,27 +27,38 @@ export const getAdminDashIncExp = async (req, res) => {
                     }
                 }),
 
-                prisma.pharmacyBill.aggregate({
-                    _sum: {
-                        net_amount: true
-                    }
-                }),
+                prisma.pharmacyBill.aggregate({ _sum: { net_amount: true } }),
 
                 prisma.appointment.aggregate({
                     where: { status: "approved" },
                     _sum: { net_amount: true }
-                })
+                }),
+
+                prisma.purchaseMedicine.aggregate({
+                    _sum: { total_amount: true }
+                }),
+
+                prisma.pharmacyBill.count(),
+
+                prisma.purchaseMedicine.count(),
+
+                prisma.medicine.count(),
+
+                prisma.oPD.count({ where: condition }),
+
             ])
 
         const expenses = (purchasedMedicine) // for adding more
 
-        res.json({ opdIncome, appointmentIncome, pharmacyIncome, expenses })
+        res.json({ opdIncome, appointmentIncome, pharmacyIncome, expenses, opds, pharmacyBills, purchases, pharmacyExpenses , medicines })
     } catch (error) {
         res.status(400).json({
             message: error.message
         })
     } finally { await prisma.$disconnect() }
 }
+
+
 
 
 
@@ -129,6 +146,7 @@ export const getAdminDash_MM_IncExp = async (req, res) => {
 
 
 
+
 export const getAdminDashVisitors = async (req, res) => {
     try {
 
@@ -200,23 +218,20 @@ export const getAdminDashAppmtReport = async (req, res) => {
         const startDate = `${YEAR}-01-01`;
         const endDate = `${YEAR}-12-31`;
 
+        const condition = roleBasedCondition(req) || {}
+
+        condition.AND = [
+            { appointment_date: { gte: startDate } },
+            { appointment_date: { lte: endDate } }
+        ]
+
         const [totalAppmts, status] = await prisma.$transaction([
             prisma.appointment.count({
-                where: {
-                    AND: [
-                        { appointment_date: { gte: startDate } },
-                        { appointment_date: { lte: endDate } }
-                    ]
-                }
+                where: condition
             }),
 
             prisma.appointment.groupBy({
-                where: {
-                    AND: [
-                        { appointment_date: { gte: startDate } },
-                        { appointment_date: { lte: endDate } }
-                    ]
-                },
+                where: condition,
                 by: ['status'],
                 _count: { id: true }
             })

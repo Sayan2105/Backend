@@ -5,7 +5,7 @@ import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
 
 const router = Router()
 
-router.use(authorizedRole(['admin']))
+// router.use(authorizedRole(['admin']))
 
 router.route('/')
     .get(getRosterList)
