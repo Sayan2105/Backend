@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicinesBYcategory, getMedicineBatchDetails } from '../Controller/pharmacyController.js'
 import { createPharmacyBill, deletePharmacyBill, getPharmacyBillDetails, getPharmacyBills, getPatientPharmacyBill } from '../Controller/pharmacyBillController.js'
+import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
 
@@ -9,13 +10,13 @@ const router = Router()
 
 // medicines
 router.route('/')
-    .post(createMedicine)
-    .get(getMedicines)
+    .post(CheckPermission('create:medicines'), createMedicine)
+    .get(CheckPermission('view:medicines'), getMedicines)
 
 router.route('/:id')
-    .get(getMedicineDetails)
-    .put(updateMedicine)
-    .delete(deleteMedicine)
+    .get(CheckPermission('view:medicines'), getMedicineDetails)
+    .put(CheckPermission('update:medicines'), updateMedicine)
+    .delete(CheckPermission('delete:medicines'), deleteMedicine)
 
 router.get('/names/:categoryId', getMedicinesBYcategory)
 
@@ -28,7 +29,7 @@ router.get('/batch/details/:id', getMedicineBatchDetails)
 
 
 // for bills 
-router.post('/bill', createPharmacyBill)
+router.post('/bill', CheckPermission('create:pharmacy_bill'), createPharmacyBill)
 router.get('/bill/list', getPharmacyBills)
 router.get('/bill/details/:id', getPharmacyBillDetails)
 router.delete('/bill/:id', deletePharmacyBill)

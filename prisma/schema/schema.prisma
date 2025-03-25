@@ -222,12 +222,15 @@ model OPD {
   updatedAt     DateTime        @updatedAt
 
   prescriptions Prescription? // should be optional
+  IPD           IPD[]
 }
 
 model OpdMedication {
   id         Int               @id @default(autoincrement())
-  opdId      String
-  opd        OPD               @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  opdId      String?
+  opd        OPD?              @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId      String?
+  ipd        IPD?              @relation(fields: [ipdId], references: [id])
   categoryId Int
   category   Medicine_Category @relation(fields: [categoryId], references: [id])
   medicineId Int
@@ -351,4 +354,11 @@ model PrescFinding {
   description       String?
   prescription      Prescription     @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
   prescriptionId    Int
+}
+
+model IPD {
+  id            String          @id
+  opdId         String
+  opd           OPD             @relation(fields: [opdId], references: [id])
+  OpdMedication OpdMedication[]
 }

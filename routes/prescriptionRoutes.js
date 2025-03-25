@@ -1,18 +1,17 @@
 import { Router } from 'express'
 import { createPrescription, updatePrescription, getPrescriptionDetails, deletePrescription } from '../Controller/prescriptionController.js'
-import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
-import { ROLES } from '../utils/roles.js'
+import { CheckPermission } from '../middlewares/checkPermission.js'
+
 
 const router = Router()
 
 
-router.post('/:opdId/:patientId', createPrescription)
+router.post('/:opdId/:patientId', CheckPermission('create:prescription'), createPrescription)
 
 router.route('/:id')
-    .get(getPrescriptionDetails)
-    .put(updatePrescription)
-    .delete(deletePrescription)
+    .get(CheckPermission('view:prescription'), getPrescriptionDetails)
+    .put(CheckPermission('update:prescription'), updatePrescription)
+    .delete(CheckPermission('delete:prescription'), deletePrescription)
 
-
-
+    
 export default router

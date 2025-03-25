@@ -193,7 +193,7 @@ export const updateStaff = async (req, res) => {
         await prisma.staff.update({
             where: { id },
             data: {
-                role,
+                roleId: role,
                 designation,
                 department,
                 specialist,
@@ -319,7 +319,7 @@ export const getDoctorsList = async (req, res) => {
 
         const condition = {
             staff: {
-                role: {name:{contains : 'doctor'}}
+                role: { name: { contains: 'doctor' } }
             },
         }
 

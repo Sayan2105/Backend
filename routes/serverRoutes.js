@@ -31,7 +31,7 @@ import { verifyToken } from '../middlewares/AuthMiddleware.js'
 const router = Router()
 
 
-router.use('/api/patient', patientRoutes)
+router.use('/api/patient',  patientRoutes)
 router.use('/api/signin', signInRoutes)
 router.use('/api/staff', verifyToken, staffRoutes)
 router.use('/api/roster', verifyToken, rosterRoutes)

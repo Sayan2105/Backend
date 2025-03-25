@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { createRoster, getRosterList, deleteRoster, getRosterDetails, updateRoster } from '../Controller/rosterCotroller.js'
-import { authorizedRole } from '../middlewares/AuthorizationMiddlware.js'
+import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
 const router = Router()
@@ -8,13 +8,12 @@ const router = Router()
 // router.use(authorizedRole(['admin']))
 
 router.route('/')
-    .get(getRosterList)
-    .post(createRoster)
+    .post(CheckPermission('create:duty_roster'), createRoster)
+    .get(CheckPermission('view:duty_roster'), getRosterList)
 
 router.route('/:id')
-    .get(getRosterDetails)
-    .put(updateRoster)
-    .get(getRosterDetails)
-    .delete(deleteRoster)
-
+    .get(CheckPermission('view:duty_roster'), getRosterDetails)
+    .put(CheckPermission('update:duty_roster'), updateRoster)
+    .delete(CheckPermission('delete:duty_roster'), deleteRoster)
+    
 export default router

@@ -321,7 +321,9 @@ export const getTreatmentHistory = async (req, res) => {
         const patientId = +req.params.patientId
         const { page, limit, date } = req.query
 
-        const condition = { patientId }
+        const condition = roleBasedCondition(req)
+        condition.patientId = patientId
+        
         if (date) condition.appointment = { appointment_date: date }
 
         // pagination

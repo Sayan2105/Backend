@@ -1,16 +1,18 @@
 import { Router } from 'express'
 import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateStatus } from '../Controller/appointmentController.js'
+import { CheckPermission } from '../middlewares/checkPermission.js'
+
 
 const router = Router()
 
 router.route('/')
     .post(createAppointment)
-    .get(appointments)
+    .get(CheckPermission('view:appointment'), appointments)
 
 router.route('/:id')
     .get(appointmentDetails)
-    .delete(deleteAppointment)
-  
+    .delete(CheckPermission('delete:appointment'), deleteAppointment)
+
 //updating status
 router.put('/status/:id', updateStatus)
 
