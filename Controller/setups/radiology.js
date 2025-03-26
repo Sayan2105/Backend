@@ -1,0 +1,230 @@
+import prisma from '../../database/config.js'
+
+
+
+//  radiology unit
+
+export const createRadiologyUnit = async (req, res) => {
+    try {
+
+        const { name } = req.body
+
+        await prisma.radiologyUnit.create({
+            data: { name }
+        })
+
+        return res.send({
+            message: 'Record saved successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const getRadiologyUnits = async (req, res) => {
+    try {
+
+        const data = await prisma.radiologyUnit.findMany()
+
+        return res.json(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const deleteRadiologyUnit = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+        await prisma.radiologyUnit.delete({ where: { id } })
+        return res.json({ message: 'Record deleted successfully' })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+
+//  radiology Parameter
+
+export const createRadiologyParameter = async (req, res) => {
+    try {
+
+        const { name, unitId, from, to, note } = req.body
+
+        await prisma.radiologyParameter.create({
+            data: { name, unitId, from, to, note }
+        })
+
+        return res.json({
+            message: 'Record saved successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const getRadiologyParameters = async (req, res) => {
+    try {
+
+        const data = await prisma.radiologyParameter.findMany({
+            include: {
+                unit: true
+            }
+        })
+
+        return res.json(data)
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const deleteRadiologyParameter = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+        await prisma.radiologyParameter.delete({ where: { id } })
+        return res.json({ message: 'Record deleted successfully' })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const updateRadiologyParameter = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+        const { name, unitId, from, to, note } = req.body
+
+        await prisma.radiologyParameter.update({
+            where: { id },
+            data: { name, unitId, from, to, note }
+        })
+
+        return res.json({
+            message: 'Record updated successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const getRadiologyParameterDetails = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+        const data = await prisma.radiologyParameter.findUnique({ where: { id } })
+
+        return res.json(data)
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+//  radiology category
+
+
+export const createRadiologyCategory = async (req, res) => {
+    try {
+
+        const { name } = req.body
+
+        await prisma.radiologyCategory.create({
+            data: { name }
+        })
+
+        return res.json({
+            message: 'Record saved successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+
+
+export const getRadiologyCategories = async (req, res) => {
+    try {
+
+        const data = await prisma.radiologyCategory.findMany()
+
+        return res.json(data)
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const deleteRadiologyCategory = async (req, res) => {
+    try {
+
+        const id = +req.params.id
+        await prisma.radiologyCategory.delete({ where: { id } })
+        return res.json({ message: 'Record deleted successfully' })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}

@@ -154,3 +154,25 @@ model Permission {
     roleId Int
     role   Role   @relation(fields: [roleId], references: [id])
 }
+
+model RadiologyUnit {
+    id                  Int                  @id @default(autoincrement())
+    name                String
+    RadiologyParameters RadiologyParameter[]
+}
+
+model RadiologyParameter {
+    id     Int           @id @default(autoincrement())
+    name   String
+    unitId Int
+    unit   RadiologyUnit @relation(fields: [unitId], references: [id])
+    from   String
+    to     String?
+    note   String
+}
+
+
+model RadiologyCategory {
+    id           Int              @id @default(autoincrement())
+    name         String
+}

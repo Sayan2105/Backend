@@ -22,8 +22,12 @@ import setupPharmacyRoutes from './setupRoutes/pharmacy/pharmacyRoutes.js'
 import setupVitalRoutes from './setupRoutes/vitals/setupVitalRoutes.js'
 import setupPatientRoutes from './setupRoutes/patients/patients.js'
 import setupAuthorizationRoutes from './setupRoutes/authorization/authorizationRoutes.js'
+import setupRadiologyRoutes from './setupRoutes/radiology/radiologyRoutes.js'
 import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
+
+
 import { verifyToken } from '../middlewares/AuthMiddleware.js'
+import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
 
@@ -31,7 +35,7 @@ import { verifyToken } from '../middlewares/AuthMiddleware.js'
 const router = Router()
 
 
-router.use('/api/patient',  patientRoutes)
+router.use('/api/patient', patientRoutes)
 router.use('/api/signin', signInRoutes)
 router.use('/api/staff', verifyToken, staffRoutes)
 router.use('/api/roster', verifyToken, rosterRoutes)
@@ -51,14 +55,17 @@ router.use('/api/dashboard', verifyToken, dashboardRoutes)
 
 
 // for setups
-router.use('/api/hospitalCharge', hospital_chargeRoutes)
-router.use('/api/setupOperation', setupOperationRoutes)
-router.use('/api/setupFinding', setupFindingRoutes)
-router.use('/api/setupPharmacy', setupPharmacyRoutes)
-router.use('/api/setupVital', setupVitalRoutes)
+router.use('/api/hospitalCharge', verifyToken, CheckPermission('view:setup_Hospital_Charges'), hospital_chargeRoutes)
+router.use('/api/setupOperation', verifyToken, CheckPermission('view:setupOperation'), setupOperationRoutes)
+router.use('/api/setupFinding', verifyToken, CheckPermission('view:setupFinding'), setupFindingRoutes)
+router.use('/api/setupPharmacy', verifyToken, CheckPermission('view:setupPharmacy'), setupPharmacyRoutes)
+router.use('/api/setupVital', verifyToken, CheckPermission('view:setupVital'), setupVitalRoutes)
+router.use('/api/setupPatient', verifyToken, CheckPermission('view:setupPatient'), setupPatientRoutes)
 router.use('/api/setupEvent', verifyToken, setupEventRoutes)
-router.use('/api/setupPatient', verifyToken, setupPatientRoutes)
 router.use('/api/setupAuthz', verifyToken, setupAuthorizationRoutes)
+
+router.use('/api/setupRadiology', verifyToken, setupRadiologyRoutes)
+
 
 
 
