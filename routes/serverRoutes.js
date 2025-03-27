@@ -64,7 +64,7 @@ router.use('/api/setupPatient', verifyToken, CheckPermission('view:setupPatient'
 router.use('/api/setupEvent', verifyToken, setupEventRoutes)
 router.use('/api/setupAuthz', verifyToken, setupAuthorizationRoutes)
 
-router.use('/api/setupRadiology', verifyToken, setupRadiologyRoutes)
+router.use('/api/setupRadiology', verifyToken, CheckPermission('view:setupRadiology'), setupRadiologyRoutes)
 
 
 
