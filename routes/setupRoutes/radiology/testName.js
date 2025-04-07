@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createRadiologyTestName, deleteRadiologyTestName, getRadiologyTestNameDetails, getRadiologyTestNames, updateRadiologyTestName } from '../../../Controller/setups/radiology.js';
+import { createRadiologyTestName, deleteRadiologyTestName, getRadiologyTestNameDetails, getRadiologyTestNames, getRadioTestParameters, updateRadiologyTestName } from '../../../Controller/setups/radiology.js';
 
 const router = Router();
 
@@ -11,6 +11,9 @@ router.route('/:id')
     .get(getRadiologyTestNameDetails)
     .put(updateRadiologyTestName)
     .delete(deleteRadiologyTestName)
+
+
+router.get('/parameters/:testId', getRadioTestParameters)
 
 
 export default router;

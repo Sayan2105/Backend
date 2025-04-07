@@ -16,7 +16,9 @@ export const getAdminDashTotalCount = async (req, res) => {
             { _sum: { net_amount: pharmacyIncome } },
             { _sum: { net_amount: appointmentIncome } },
             { _sum: { total_amount: pharmacyExpenses } },
-            pharmacyBills, purchases, medicines, opds] = await prisma.$transaction([
+            { _sum: { net_amount: radiologyIncome } },
+            { _sum: { net_amount: pathologyIncome } },
+            pathologyBills, radiologyBills, pharmacyBills, purchases, medicines, opds] = await prisma.$transaction([
 
                 prisma.payment.aggregate({
                     _sum: { amount: true }
@@ -39,6 +41,18 @@ export const getAdminDashTotalCount = async (req, res) => {
                     _sum: { total_amount: true }
                 }),
 
+                prisma.radiologyBill.aggregate({
+                    _sum: { net_amount: true }
+                }),
+
+                prisma.pathologyBill.aggregate({
+                    _sum: { net_amount: true }
+                }),
+
+                prisma.pathologyBill.count(),
+
+                prisma.radiologyBill.count(),
+
                 prisma.pharmacyBill.count(),
 
                 prisma.purchaseMedicine.count(),
@@ -51,7 +65,7 @@ export const getAdminDashTotalCount = async (req, res) => {
 
         const expenses = (purchasedMedicine) // for adding more
 
-        res.json({ opdIncome, appointmentIncome, pharmacyIncome, expenses, opds, pharmacyBills, purchases, pharmacyExpenses , medicines })
+        res.json({ opdIncome, appointmentIncome, pharmacyIncome, radiologyIncome, pathologyIncome, pathologyBills, expenses, opds, radiologyBills, pharmacyBills, purchases, pharmacyExpenses, medicines })
     } catch (error) {
         res.status(400).json({
             message: error.message
@@ -158,7 +172,9 @@ export const getAdminDashVisitors = async (req, res) => {
         const [
             { _count: opdVisitors },
             { _count: pharmacyVisitors },
-            { _count: totalAppointments }] = await prisma.$transaction([
+            { _count: totalAppointments },
+            { _count: radiologyVisitors },
+            { _count: pathologyVisitors }] = await prisma.$transaction([
 
                 prisma.oPD.aggregate({
                     where: {
@@ -190,15 +206,37 @@ export const getAdminDashVisitors = async (req, res) => {
                         ]
                     },
                     _count: true
-                })
+                }),
+
+                prisma.radiologyBill.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                }),
+
+
+                prisma.pathologyBill.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                }),
+
             ])
 
         const visitorsData = [
             { service: "OPD", visitors: opdVisitors, fill: "var(--color-chrome)" },
             { service: "Pharmacy", visitors: pharmacyVisitors, fill: "var(--color-other)" },
             { service: "Appointment", visitors: totalAppointments, fill: "var(--color-firefox)" },
-            // { service: "Pathylogy", visitors: 0, fill: "var(--color-edge)" },
-            // { service: "Radiology", visitors: 0, fill: "var(--color-safari)" }, // have to add when need
+            { service: "Radiology", visitors: radiologyVisitors, fill: "var(--color-safari)" },
+            { service: "Pathylogy", visitors: pathologyVisitors, fill: "var(--color-edge)" },
         ]
 
         res.json(visitorsData)

@@ -300,7 +300,6 @@ export const getChargeTypes = async (req, res) => {
         const { module } = req.query
         const condition = {}
         if (module) condition[module] = true // like ({opd : true})
-        console.log(condition);
 
         const data = await prisma.charge_Type.findMany({
             where: condition
@@ -374,7 +373,7 @@ export const createChargeCategory = async (req, res) => {
             message: "Categroy created successfully"
         })
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -399,7 +398,7 @@ export const updateCategory = async (req, res) => {
             message: "Categroy updated successfully"
         })
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -420,7 +419,7 @@ export const deleteCategory = async (req, res) => {
             message: "Categroy deleted successfully"
         })
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -449,7 +448,7 @@ export const getChargeCategories = async (req, res) => {
         })
         return res.send(data)
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -467,7 +466,7 @@ export const getChargeCtaegoryDetails = async (req, res) => {
         })
         return res.send(data)
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -486,10 +485,10 @@ export const createChargeName = async (req, res) => {
 
         await prisma.charge_Name.create({
             data: {
-                categoryId: Number(categoryId),
+                categoryId,
                 name,
-                unitId: Number(unitId),
-                taxId: Number(taxId),
+                unitId,
+                taxId,
                 tax_percentage,
                 standard_charge,
                 tpa,
@@ -502,7 +501,7 @@ export const createChargeName = async (req, res) => {
         });
 
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -519,10 +518,10 @@ export const updateChargeName = async (req, res) => {
         await prisma.charge_Name.update({
             where: { id },
             data: {
-                categoryId: Number(categoryId),
+                categoryId,
                 name,
-                unitId: Number(unitId),
-                taxId: Number(taxId),
+                unitId,
+                taxId,
                 tax_percentage,
                 standard_charge,
                 tpa,
@@ -535,7 +534,7 @@ export const updateChargeName = async (req, res) => {
         })
 
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -605,7 +604,7 @@ export const getChargeNames = async (req, res) => {
         return res.send({ data, total_pages })
 
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -642,7 +641,7 @@ export const getChargeNameDetails = async (req, res) => {
         return res.send(data)
 
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {
@@ -665,7 +664,7 @@ export const deleteChargeName = async (req, res) => {
         })
 
     } catch (error) {
-        return res.send({
+        return res.status(400).json({
             message: error.message
         })
     } finally {

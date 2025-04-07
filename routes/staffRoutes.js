@@ -7,7 +7,7 @@ const router = Router()
 
 router.route('/')
     .post(CheckPermission('create:human_resource'), createStaff)
-    .get(CheckPermission('view:human_resource'), getStaffsList)
+    .get(getStaffsList)
 
 router.route('/:id')
     .get(getStaffDetails)

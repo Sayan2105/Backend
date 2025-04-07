@@ -17,13 +17,14 @@ model Charge_Type {
     charge_type        String
     opd                Boolean             @default(false)
     appointment        Boolean             @default(false)
-    pathylogy          Boolean             @default(false)
+    pathology          Boolean             @default(false)
     radiology          Boolean             @default(false)
     blood_bank         Boolean             @default(false)
     ambulance          Boolean             @default(false)
     Charge_Category    Charge_Category[]
     charges            Charge[]
     RadiologyTestNames RadiologyTestName[]
+    PathylogyTestName  PathylogyTestName[]
 }
 
 model Charge_Category {
@@ -35,6 +36,7 @@ model Charge_Category {
     chargerNames      Charge_Name[]
     charges           Charge[]
     RadiologyTestName RadiologyTestName[]
+    PathylogyTestName PathylogyTestName[]
 }
 
 model Charge_Name {
@@ -52,6 +54,7 @@ model Charge_Name {
     description       String?
     charges           Charge[]
     RadiologyTestName RadiologyTestName[]
+    PathylogyTestName PathylogyTestName[]
 }
 
 model Operation_Category {
@@ -173,6 +176,7 @@ model RadiologyParameter {
     to                     String?
     note                   String
     RadioTestNameParameter RadioTestNameParameter[]
+    RadioReportValues      RadioReportValues[]
 }
 
 model RadiologyCategory {
@@ -200,14 +204,67 @@ model RadiologyTestName {
     tax                    Int
     amount                 Int
     RadioTestNameParameter RadioTestNameParameter[]
+    RadiologyBillItem      RadiologyBillItem[]
 }
 
 model RadioTestNameParameter {
     id            Int                @id @default(autoincrement())
-    RadioTestId   Int
-    radioTestName RadiologyTestName  @relation(fields: [RadioTestId], references: [id], onDelete: Cascade)
+    radioTestId   Int
+    radioTestName RadiologyTestName  @relation(fields: [radioTestId], references: [id], onDelete: Cascade)
     parameterId   Int
     parameter     RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
-    unit          String
-    range         String
+}
+
+model PathologyUnit {
+    id                 Int                  @id @default(autoincrement())
+    name               String
+    PathologyParameter PathologyParameter[]
+}
+
+model PathologyParameter {
+    id                    Int                     @id @default(autoincrement())
+    name                  String
+    unitId                Int
+    unit                  PathologyUnit           @relation(fields: [unitId], references: [id])
+    from                  String
+    to                    String?
+    note                  String
+    PathTestNameParameter PathTestNameParameter[]
+    PathReportValues      PathReportValues[]
+}
+
+model PathologyCategory {
+    id                Int                 @id @default(autoincrement())
+    name              String
+    PathylogyTestName PathylogyTestName[]
+}
+
+model PathylogyTestName {
+    id                    Int                     @id @default(autoincrement())
+    name                  String
+    shortName             String
+    testType              String
+    categoryId            Int
+    category              PathologyCategory       @relation(fields: [categoryId], references: [id])
+    reportDays            Int
+    method                String?
+    chargeTypeId          Int
+    chargeType            Charge_Type             @relation(fields: [chargeTypeId], references: [id])
+    chargeCategoryId      Int
+    chargeCategory        Charge_Category         @relation(fields: [chargeCategoryId], references: [id])
+    chargeNameId          Int
+    chargeName            Charge_Name             @relation(fields: [chargeNameId], references: [id])
+    standardCharge        Int
+    tax                   Int
+    amount                Int
+    PathTestNameParameter PathTestNameParameter[]
+    PathologyBillItems    PathologyBillItem[]
+}
+
+model PathTestNameParameter {
+    id           Int                @id @default(autoincrement())
+    pathTestId   Int
+    pathTestName PathylogyTestName  @relation(fields: [pathTestId], references: [id], onDelete: Cascade)
+    parameterId  Int
+    parameter    PathologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
 }

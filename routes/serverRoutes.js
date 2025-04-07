@@ -23,7 +23,11 @@ import setupVitalRoutes from './setupRoutes/vitals/setupVitalRoutes.js'
 import setupPatientRoutes from './setupRoutes/patients/patients.js'
 import setupAuthorizationRoutes from './setupRoutes/authorization/authorizationRoutes.js'
 import setupRadiologyRoutes from './setupRoutes/radiology/radiologyRoutes.js'
+import setupPathologyRoutes from './setupRoutes/pathology/pathologyRoutes.js'
 import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
+import radiologyBillRoutes from './radiologyBillRoutes.js'
+import pathologyBillRoutes from './pathologyBillRoutes.js'
+
 
 
 import { verifyToken } from '../middlewares/AuthMiddleware.js'
@@ -51,7 +55,8 @@ router.use('/api/charge', verifyToken, chargeRoutes)
 router.use('/api/payment', verifyToken, paymentRoutes)
 router.use('/api/prescription', verifyToken, prescriptionRoutes)
 router.use('/api/dashboard', verifyToken, dashboardRoutes)
-
+router.use('/api/radiologyBill', verifyToken, radiologyBillRoutes)
+router.use('/api/pathologyBill', verifyToken, pathologyBillRoutes)
 
 
 // for setups
@@ -64,7 +69,9 @@ router.use('/api/setupPatient', verifyToken, CheckPermission('view:setupPatient'
 router.use('/api/setupEvent', verifyToken, setupEventRoutes)
 router.use('/api/setupAuthz', verifyToken, setupAuthorizationRoutes)
 
+
 router.use('/api/setupRadiology', verifyToken, CheckPermission('view:setupRadiology'), setupRadiologyRoutes)
+router.use('/api/setupPathology', verifyToken, CheckPermission('view:setupPathology'), setupPathologyRoutes)
 
 
 

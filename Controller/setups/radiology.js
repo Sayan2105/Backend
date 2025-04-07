@@ -292,7 +292,7 @@ export const getRadiologyTestNames = async (req, res) => {
 
         const { skip, take } = getPagination(page, limit)
 
-        
+
         const [data, total_count] = await prisma.$transaction([
             prisma.radiologyTestName.findMany({
                 where: condition,
@@ -405,6 +405,43 @@ export const updateRadiologyTestName = async (req, res) => {
         return res.json({
             message: 'Record updated successfully'
         })
+
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+
+// Radiology test name parameter (getting this to bind with radiology report)
+
+export const getRadioTestParameters = async (req, res) => {
+    try {
+
+        const testId = +req.params.testId
+
+        const data = await prisma.radioTestNameParameter.findMany({
+            where: { radioTestId: testId },
+            include: {
+                parameter: {
+                    select: {
+                        name: true,
+                        note: true,
+                        from: true,
+                        to: true,
+                        unit: {
+                            select: { name: true }
+                        },
+                    }
+                },
+            }
+        })
+
+        return res.json(data)
 
     } catch (error) {
         return res.status(400).json({

@@ -1,10 +1,6 @@
 export const roleBasedCondition = (req) => {
     const { id, role } = req.user
     // condition 
-    return (
-        ['admin' , 'receptionist','pharmacist'].includes(role) ? {}
-            : role === "patient"
-                ? { patientId: id }
-                : { doctorId: id }
-    )
+    return role === 'patient' ? { patientId: id } : role === 'doctor' ? { doctorId: id } : {}  // admins can see all
+
 }
