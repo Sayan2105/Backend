@@ -9,11 +9,6 @@ export const CheckPermission = (permission) => {
         //bypassing admin
         if (user.role === 'admin') return next()
 
-        console.log(Permissions);
-        console.log(permission);
-        console.log(isPermitted);
-
-
         if (!isPermitted) {
             return res.status(401).json({
                 message: `Access Denied. Your role (${user.role}) does not have permission to access this resource`,

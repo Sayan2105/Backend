@@ -11,7 +11,7 @@ const router = Router()
 // medicines
 router.route('/')
     .post(CheckPermission('create:medicines'), createMedicine)
-    .get(CheckPermission('view:medicines'), getMedicines)
+    .get(getMedicines)
 
 router.route('/:id')
     .get(CheckPermission('view:medicines'), getMedicineDetails)
@@ -19,7 +19,6 @@ router.route('/:id')
     .delete(CheckPermission('delete:medicines'), deleteMedicine)
 
 router.get('/names/:categoryId', getMedicinesBYcategory)
-
 
 
 // for batches

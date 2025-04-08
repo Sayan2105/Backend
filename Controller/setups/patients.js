@@ -6,9 +6,6 @@ export const getSetupPatients = async (req, res) => {
 
     try {
 
-        console.log('iidid');
-
-
         const { page, limit, search } = await req.query
 
         const condition = {};
