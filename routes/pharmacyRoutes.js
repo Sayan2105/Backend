@@ -14,7 +14,7 @@ router.route('/')
     .get(getMedicines)
 
 router.route('/:id')
-    .get(CheckPermission('view:medicines'), getMedicineDetails)
+    .get( getMedicineDetails)
     .put(CheckPermission('update:medicines'), updateMedicine)
     .delete(CheckPermission('delete:medicines'), deleteMedicine)
 
@@ -27,11 +27,11 @@ router.get('/batch/details/:id', getMedicineBatchDetails)
 
 
 
-// for bills 
+// for bills
 router.post('/bill', CheckPermission('create:pharmacy_bill'), createPharmacyBill)
-router.get('/bill/list', getPharmacyBills)
-router.get('/bill/details/:id', getPharmacyBillDetails)
-router.delete('/bill/:id', deletePharmacyBill)
+router.get('/bill/list', CheckPermission('view:pharmacy_bill'), getPharmacyBills)
+router.get('/bill/details/:id', CheckPermission('view:pharmacy_bill'), getPharmacyBillDetails)
+router.delete('/bill/:id', CheckPermission('delete:pharmacy_bill'), deletePharmacyBill)
 
 
 

@@ -8,7 +8,7 @@ const router = Router()
 
 
 router.post('/:patientId/:opdId', CheckPermission('create:operation'), createOperation)
-router.get('/', CheckPermission('view:operation'), getOperationsList)
+router.get('/', getOperationsList)
 
 router.route('/:id')
     .get(CheckPermission('view:operation'), getOperationDetails)

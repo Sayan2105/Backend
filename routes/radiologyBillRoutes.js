@@ -18,17 +18,17 @@ router.route('/:id')
 // Radiology Sample Collection
 
 router.route('/sample-collection/:itemId')
-    .post(createRadiologySampleCollection)
+    .post(CheckPermission('create:sample_collection'), createRadiologySampleCollection)
     .get(getRadioSampleCollectionDetails)  // itemId is also unique
-    .put(updateRadiologySampleCollection)
+    .put(CheckPermission('update:sample_collection'), updateRadiologySampleCollection)
 
 
 // Radiology Report
 
 router.route('/report/:itemId')
-    .post(createRadiologyReport)
+    .post(CheckPermission('create:radiology_report'), createRadiologyReport)
     .get(getRadiologyReportDetails)
-    .put(updateRadiologyReport)
+    .put(CheckPermission('update:radiology_report'), updateRadiologyReport)
 
 
 

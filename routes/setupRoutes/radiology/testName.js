@@ -10,7 +10,7 @@ router.route('/')
     .get(getRadiologyTestNames)
 
 router.route('/:id')
-    .get(CheckPermission('view:setupRadiology'), getRadiologyTestNameDetails)
+    .get(getRadiologyTestNameDetails)
     .put(CheckPermission('update:setupRadiology'), updateRadiologyTestName)
     .delete(CheckPermission('delete:setupRadiology'), deleteRadiologyTestName)
 

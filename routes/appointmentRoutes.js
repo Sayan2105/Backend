@@ -7,14 +7,14 @@ const router = Router()
 
 router.route('/')
     .post(createAppointment)
-    .get(CheckPermission('view:appointment'), appointments)
+    .get(appointments)
 
 router.route('/:id')
     .get(appointmentDetails)
     .delete(CheckPermission('delete:appointment'), deleteAppointment)
 
 //updating status
-router.put('/status/:id', updateStatus)
+router.put('/status/:id', CheckPermission('update:appointment'), updateStatus)
 
 
 export default router

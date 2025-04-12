@@ -93,7 +93,7 @@ export const getRadiologyBills = async (req, res) => {
 
         const { page, limit, search } = req.query
 
-        const condition = roleBasedCondition(req) || {}
+        const condition = roleBasedCondition(req, true)
 
         if (search) {
             !isNaN(search) ? condition.patientId = +search

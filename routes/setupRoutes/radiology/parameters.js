@@ -12,7 +12,7 @@ router.route('/')
 
 router.route('/:id')
     .delete(CheckPermission('delete:radiology_parameter'), deleteRadiologyParameter)
-    .get(CheckPermission('view:radiology_parameter'), getRadiologyParameterDetails)
+    .get(getRadiologyParameterDetails)
     .put(CheckPermission('update:radiology_parameter'), updateRadiologyParameter)
 
 

@@ -268,3 +268,33 @@ model PathTestNameParameter {
     parameterId  Int
     parameter    PathologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
 }
+
+model SetupFloor {
+    id            Int             @id @default(autoincrement())
+    name          String
+    description   String?
+    SetupBedGroup SetupBedGroup[]
+}
+
+model SetupBedGroup {
+    id          Int        @id @default(autoincrement())
+    name        String
+    floorId     Int
+    floor       SetupFloor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+    description String?
+    SetupBed    SetupBed[]
+}
+
+model SetupBed {
+    id      Int            @id @default(autoincrement())
+    name    String
+    groupId Int
+    group   SetupBedGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    status  SetupBedStatus @default(Active)
+}
+
+enum SetupBedStatus {
+    Active
+    Alloted
+    Deactivated
+}

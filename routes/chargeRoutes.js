@@ -8,10 +8,13 @@ const router = Router()
 router.post('/:opdId', CheckPermission('create:charges'), createCharge)
 
 router.route('/:id')
-    .delete(deleteCharge)
-    .put(updateCharge)
+    .delete(CheckPermission('delete:charges'), deleteCharge)
+    .put(CheckPermission('update:charges'), updateCharge)
     .get(getChargeDEtails)
 
-router.get('/', CheckPermission('view:charges'), getChargesList)
+
+router.get('/', getChargesList)
+
+
 
 export default router

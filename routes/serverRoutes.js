@@ -25,8 +25,11 @@ import setupAuthorizationRoutes from './setupRoutes/authorization/authorizationR
 import setupRadiologyRoutes from './setupRoutes/radiology/radiologyRoutes.js'
 import setupPathologyRoutes from './setupRoutes/pathology/pathologyRoutes.js'
 import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
+import setupBedRoutes from './setupRoutes/bed/setupBedRoutes.js'
 import radiologyBillRoutes from './radiologyBillRoutes.js'
 import pathologyBillRoutes from './pathologyBillRoutes.js'
+
+
 
 
 // middleware
@@ -72,6 +75,8 @@ router.use('/api/setupAuthz', verifyToken, setupAuthorizationRoutes)
 router.use('/api/setupRadiology', verifyToken, setupRadiologyRoutes)
 router.use('/api/setupPathology', verifyToken, setupPathologyRoutes)
 
+
+router.use('/api/setupBed', verifyToken, setupBedRoutes)
 
 
 

@@ -10,7 +10,7 @@ const router = Router()
 // Common routes
 router.route('/')
     .post(CheckPermission('create:purchase_medicine'), createMedicinePurcahse)
-    .get(CheckPermission('view:purchase_medicine'), getMedicinePurchases);
+    .get(getMedicinePurchases);
 
 
 router.route('/:id')

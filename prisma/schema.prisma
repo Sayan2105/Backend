@@ -4,20 +4,25 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
+
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["prismaSchemaFolder"]
+  // output          = "../generator/output"
 }
+
 
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
+
+
 model Patient {
-  id             Int           @id @default(autoincrement())
+  id             Int              @id @default(autoincrement())
   name           String
-  role           String        @default("patient")
+  role           String           @default("patient")
   guardian_name  String
   gender         String
   dob            String
@@ -26,13 +31,13 @@ model Patient {
   marital_status String
   image          String?
   phone          String
-  email          String        @unique()
+  email          String           @unique()
   password       String
   alergies       String?
   aadhar         String?
   address        String
-  createdAt      DateTime      @default(now())
-  updateAt       DateTime      @updatedAt
+  createdAt      DateTime         @default(now())
+  updateAt       DateTime         @updatedAt
   appointment    Appointment[]
   OPD            OPD[]
 
@@ -46,7 +51,7 @@ model Patient {
 }
 
 model Staff {
-  id                             Int                     @id @default(autoincrement())
+  id                             Int                      @id @default(autoincrement())
   name                           String
   designation                    String
   department                     String
@@ -61,7 +66,7 @@ model Staff {
   date_of_joining                String?
   phone                          String?
   emergency_contact              String?
-  email                          String                  @unique()
+  email                          String                   @unique()
   password                       String
   image                          String?
   current_address                String?
@@ -85,7 +90,7 @@ model Staff {
 }
 
 model Appointment {
-  id                     String   @id
+  id                     String    @id
   doctorId               Int
   doctor                 Staff    @relation(fields: [doctorId], references: [id])
   patientId              Int
@@ -96,20 +101,20 @@ model Appointment {
   appointment_priority   String
   symptom_type           String
   symptom_description    String?
-  payment_mode           String?  @default("offline")
-  status                 String   @default("Pending")
-  discount               Int      @default(0)
+  payment_mode           String?   @default("offline")
+  status                 String    @default("Pending")
+  discount               Int       @default(0)
   alternative_address    String?
   reference              String?
   previous_medical_issue String?
   message                String?
   net_amount             Int
   OPD                    OPD?
-  createdAt              DateTime @default(now())
+  createdAt              DateTime  @default(now())
 }
 
 model Roster {
-  id             Int     @id @default(autoincrement())
+  id             Int      @id @default(autoincrement())
   staffId        Int
   staff          Staff   @relation(fields: [staffId], references: [id])
   shiftStartTime String
@@ -121,7 +126,7 @@ model Roster {
 }
 
 model Medicine {
-  id                  Int                 @id @default(autoincrement())
+  id                  Int                  @id @default(autoincrement())
   name                String
   categoryId          Int
   category            Medicine_Category   @relation(fields: [categoryId], references: [id])
@@ -145,7 +150,7 @@ model Medicine {
 }
 
 model PurchaseMedicine {
-  id                String             @id
+  id                String              @id
   categoryId        Int
   category          Medicine_Category  @relation(fields: [categoryId], references: [id])
   medicineId        Int
@@ -166,14 +171,14 @@ model PurchaseMedicine {
   payment_mode      String
   note              String?
   MedicineInventory MedicineInventory?
-  createdAt         DateTime           @default(now())
+  createdAt         DateTime            @default(now())
 }
 
 model MedicineInventory {
-  id               Int                @id @default(autoincrement())
+  id               Int                 @id @default(autoincrement())
   medicineId       Int
   medicine         Medicine           @relation(fields: [medicineId], references: [id], onDelete: Cascade)
-  purchaseId       String             @unique // here we have not use optional (?)
+  purchaseId       String              @unique // here we have not use optional (?)
   purchaseMedicine PurchaseMedicine   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
   quantity         Int
   expiryDate       DateTime
@@ -181,21 +186,21 @@ model MedicineInventory {
 }
 
 model PharmacyBill {
-  id         String             @id
+  id         String              @id
   opdId      String?
   patientId  Int
   patient    Patient            @relation(fields: [patientId], references: [id])
   doctor     String?
   date       String
-  discount   Int                @default(0)
+  discount   Int                 @default(0)
   net_amount Int
   note       String?
   items      PharmacyBillItem[]
-  createdAt  DateTime           @default(now())
+  createdAt  DateTime            @default(now())
 }
 
 model PharmacyBillItem {
-  id             Int               @id @default(autoincrement())
+  id             Int                @id @default(autoincrement())
   categoryId     Int
   category       Medicine_Category @relation(fields: [categoryId], references: [id])
   medicineId     Int
@@ -204,35 +209,35 @@ model PharmacyBillItem {
   batch          MedicineInventory @relation(fields: [batchId], references: [id])
   quantity       Int
   salePrice      Int
-  tax            Int               @default(0)
+  tax            Int                @default(0)
   amount         Int
   pharmacyBill   PharmacyBill      @relation(fields: [pharmacyBillId], references: [id], onDelete: Cascade)
   pharmacyBillId String
 }
 
 model OPD {
-  id            String          @id
-  patientId     Int
-  patient       Patient         @relation(fields: [patientId], references: [id])
-  doctorId      Int
-  doctor        Staff           @relation(fields: [doctorId], references: [id])
-  appointmentId String          @unique
-  appointment   Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  medications   OpdMedication[]
-  Vitals        Vitals[]
-  Operations    Operation[]
-  timelines     Timeline[]
-  charges       Charge[]
-  Payments      Payment[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id                                                String           @id
+  patientId                                         Int
+  patient                                           Patient         @relation(fields: [patientId], references: [id])
+  doctorId                                          Int
+  doctor                                            Staff           @relation(fields: [doctorId], references: [id])
+  appointmentId                                     String           @unique
+  appointment                                       Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  medications                                       OpdMedication[]
+  Vitals                                            Vitals[]
+  Operations                                        Operation[]
+  timelines                                         Timeline[]
+  charges                                           Charge[]
+  Payments                                          Payment[]
+  createdAt                                         DateTime         @default(now())
+  updatedAt                                         DateTime         @updatedAt
 
   prescriptions Prescription? // should be optional
-  IPD           IPD[]
+  IPD                                               IPD[]
 }
 
 model OpdMedication {
-  id         Int               @id @default(autoincrement())
+  id         Int                @id @default(autoincrement())
   opdId      String?
   opd        OPD?              @relation(fields: [opdId], references: [id], onDelete: Cascade)
   ipdId      String?
@@ -248,7 +253,7 @@ model OpdMedication {
 }
 
 model Vitals {
-  id            Int         @id @default(autoincrement())
+  id            Int          @id @default(autoincrement())
   patientId     Int
   patient       Patient     @relation(fields: [patientId], references: [id])
   opdId         String
@@ -260,7 +265,7 @@ model Vitals {
 }
 
 model Operation {
-  id                String             @id
+  id                String              @id
   patientId         Int
   patient           Patient            @relation(fields: [patientId], references: [id])
   opdId             String
@@ -280,12 +285,12 @@ model Operation {
   ot_assistant      String?
   note              String?
   result            String?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
 }
 
 model Timeline {
-  id          Int     @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
   opdId       String
   opd         OPD     @relation(fields: [opdId], references: [id], onDelete: Cascade)
   patientId   Int
@@ -296,7 +301,7 @@ model Timeline {
 }
 
 model Charge {
-  id              Int             @id @default(autoincrement())
+  id              Int              @id @default(autoincrement())
   opdId           String
   opd             OPD             @relation(fields: [opdId], references: [id], onDelete: Cascade)
   chargeTypeId    Int
@@ -306,7 +311,7 @@ model Charge {
   chargeNameId    Int
   chargeNames     Charge_Name     @relation(fields: [chargeNameId], references: [id])
   standard_charge Int
-  tpa             Int             @default(0)
+  tpa             Int              @default(0)
   date            String
   total           Int
   tax             Int
@@ -315,29 +320,29 @@ model Charge {
 }
 
 model Payment {
-  id           String   @id
+  id           String    @id
   opdId        String
   opd          OPD      @relation(fields: [opdId], references: [id], onDelete: Cascade)
   date         String
   amount       Int
   payment_mode String
   note         String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
 }
 
 model Prescription {
-  id             Int             @id @default(autoincrement())
-  header_note    String?
+  id                                                         Int      @id @default(autoincrement())
+  header_note                                                String?
   prescMedicines PrescMedicine[] // One-to-many relationship
   prescFindings  PrescFinding[] // One-to-many relationship
-  opdId          String          @unique
-  opd            OPD             @relation(fields: [opdId], references: [id], onDelete: Cascade)
-  patientId      Int
-  patient        Patient         @relation(fields: [patientId], references: [id])
+  opdId                                                      String   @unique
+  opd                                                        OPD     @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  patientId                                                  Int
+  patient                                                    Patient @relation(fields: [patientId], references: [id])
 }
 
 model PrescMedicine {
-  id             Int               @id @default(autoincrement())
+  id             Int                @id @default(autoincrement())
   categoryId     Int
   category       Medicine_Category @relation(fields: [categoryId], references: [id])
   medicineId     Int
@@ -352,7 +357,7 @@ model PrescMedicine {
 }
 
 model PrescFinding {
-  id                Int              @id @default(autoincrement())
+  id                Int               @id @default(autoincrement())
   findingCategoryId Int
   findingCategory   Finding_Category @relation(fields: [findingCategoryId], references: [id])
   findingNameId     Int
@@ -363,31 +368,31 @@ model PrescFinding {
 }
 
 model IPD {
-  id            String          @id
+  id            String           @id
   opdId         String
   opd           OPD             @relation(fields: [opdId], references: [id])
   OpdMedication OpdMedication[]
 }
 
 model RadiologyBill {
-  id                  String              @id
+  id                  String               @id
   doctor              String?
   opdId               String?
   patientId           Int
   patient             Patient             @relation(fields: [patientId], references: [id])
   date                String
   previousReportValue String?
-  additionalTax       Int?                @default(0)
-  discount            Int?                @default(0)
+  additionalTax       Int?                 @default(0)
+  discount            Int?                 @default(0)
   net_amount          Int
   payment_mode        String
   note                String?
-  createdAt           DateTime            @default(now())
+  createdAt           DateTime             @default(now())
   RadiologyBillItems  RadiologyBillItem[]
 }
 
 model RadiologyBillItem {
-  id                    Int                    @id @default(autoincrement())
+  id                    Int                     @id @default(autoincrement())
   billId                String
   bill                  RadiologyBill          @relation(fields: [billId], references: [id], onDelete: Cascade)
   testNameId            Int
@@ -401,8 +406,8 @@ model RadiologyBillItem {
 }
 
 model RadioSampleCollection {
-  id      Int               @id @default(autoincrement())
-  itemId  Int               @unique
+  id      Int                @id @default(autoincrement())
+  itemId  Int                @unique
   item    RadiologyBillItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
   staffId Int
   staff   Staff             @relation(fields: [staffId], references: [id])
@@ -411,8 +416,8 @@ model RadioSampleCollection {
 }
 
 model RadiologyReport {
-  id           Int                 @id @default(autoincrement())
-  itemId       Int                 @unique
+  id           Int                  @id @default(autoincrement())
+  itemId       Int                  @unique
   item         RadiologyBillItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
   staffId      Int
   staff        Staff               @relation(fields: [staffId], references: [id])
@@ -422,33 +427,33 @@ model RadiologyReport {
 }
 
 model RadioReportValues {
-  id                Int                @id @default(autoincrement())
-  reportId          Int
-  report            RadiologyReport    @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  parameterId       Int
-  parameter         RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
-  reportValue       String
+  id          Int                 @id @default(autoincrement())
+  reportId    Int
+  report      RadiologyReport    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  parameterId Int
+  parameter   RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
+  reportValue String
 }
 
 model PathologyBill {
-  id                  String              @id
+  id                  String               @id
   doctor              String?
   opdId               String?
   patientId           Int
   patient             Patient             @relation(fields: [patientId], references: [id])
   date                String
   previousReportValue String?
-  additionalTax       Int?                @default(0)
-  discount            Int?                @default(0)
+  additionalTax       Int?                 @default(0)
+  discount            Int?                 @default(0)
   net_amount          Int
   payment_mode        String
   note                String?
-  createdAt           DateTime            @default(now())
+  createdAt           DateTime             @default(now())
   PathologyBillItems  PathologyBillItem[]
 }
 
 model PathologyBillItem {
-  id                   Int                   @id @default(autoincrement())
+  id                   Int                    @id @default(autoincrement())
   billId               String
   bill                 PathologyBill         @relation(fields: [billId], references: [id], onDelete: Cascade)
   testNameId           Int
@@ -462,8 +467,8 @@ model PathologyBillItem {
 }
 
 model PathSampleCollection {
-  id      Int               @id @default(autoincrement())
-  itemId  Int               @unique
+  id      Int                @id @default(autoincrement())
+  itemId  Int                @unique
   item    PathologyBillItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
   staffId Int
   staff   Staff             @relation(fields: [staffId], references: [id])
@@ -472,18 +477,18 @@ model PathSampleCollection {
 }
 
 model PathologyReport {
-  id               Int                 @id @default(autoincrement())
-  itemId           Int                 @unique
-  item             PathologyBillItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  staffId          Int
-  staff            Staff               @relation(fields: [staffId], references: [id])
-  date             String
-  result           String?
+  id           Int                 @id @default(autoincrement())
+  itemId       Int                 @unique
+  item         PathologyBillItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  staffId      Int
+  staff        Staff              @relation(fields: [staffId], references: [id])
+  date         String
+  result       String?
   reportValues PathReportValues[]
 }
 
 model PathReportValues {
-  id          Int                @id @default(autoincrement())
+  id          Int                 @id @default(autoincrement())
   reportId    Int
   report      PathologyReport    @relation(fields: [reportId], references: [id], onDelete: Cascade)
   parameterId Int

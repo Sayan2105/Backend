@@ -9,11 +9,11 @@ const router = Router()
 
 router.route('/')
     .post(CheckPermission('create:duty_roster'), createRoster)
-    .get(CheckPermission('view:duty_roster'), getRosterList)
+    .get(getRosterList)
 
 router.route('/:id')
-    .get(CheckPermission('view:duty_roster'), getRosterDetails)
+    .get(getRosterDetails)
     .put(CheckPermission('update:duty_roster'), updateRoster)
     .delete(CheckPermission('delete:duty_roster'), deleteRoster)
-    
+
 export default router

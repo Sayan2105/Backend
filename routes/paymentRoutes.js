@@ -7,10 +7,10 @@ const router = Router()
 
 
 router.post('/:opdId', CheckPermission('create:payments'), createPayment)
-router.get('/', CheckPermission('view:payments'), getPaymenstList)
+router.get('/', getPaymenstList)
 
 router.route('/:id')
-    .get(CheckPermission('view:payments'), getPaymentDetails)
+    .get(getPaymentDetails)
     .put(CheckPermission('update:payments'), updatePayment)
     .delete(CheckPermission('delete:payments'), deletePayment)
 

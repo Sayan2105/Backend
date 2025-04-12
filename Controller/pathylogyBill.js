@@ -93,7 +93,7 @@ export const getPathologyBills = async (req, res) => {
 
         const { page, limit, search } = req.query
 
-        const condition = roleBasedCondition(req) || {}
+        const condition = roleBasedCondition(req , true) || {}
 
         if (search) {
             !isNaN(search) ? condition.patientId = +search
@@ -308,7 +308,7 @@ export const createPathologyReport = async (req, res) => {
         const itemId = +req.params.itemId
 
         console.log('is Working' , itemId);
-        
+
 
         const { staffId, date, result, report } = req.body
 
