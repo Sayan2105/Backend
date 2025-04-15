@@ -1,4 +1,7 @@
+import { SetupBedStatus } from "@prisma/client";
 import prisma from "../../database/config.js";
+import { getPagination } from "../../helpers/pagination.js"
+
 
 export const createBedFloor = async (req, res) => {
   try {
@@ -221,33 +224,53 @@ export const deleteSetupBed = async (req, res) => {
 };
 
 
-export const getSetupBedDetails = async (req, res) => {
-  try {
-    const id = +req.params.id;
-    const data = await prisma.setupBed.findUnique({ where: { id } });
-    return res.json(data);
-  } catch (error) {
-    return res.status(400).send({
-      message: error.message,
-    });
-  }
-};
 
 export const getSetupBeds = async (req, res) => {
   try {
 
-    const data = await prisma.setupBed.findMany({
-      include: {
-        group: {
-          select: {
-            name: true,
-            floor: { select: { id: true, name: true } }
-          }
+    const { page, limit, search } = req.query;
+
+    const conditions = {};
+
+    if (search) {
+      !isNaN(search) ? (conditions.AND = [
+        { groupId: +search },
+        { status: SetupBedStatus['Active'] }
+      ])
+        :
+        (conditions = {
+          OR: [
+            { status: SetupBedStatus[search] },
+            { name: { contains: search } },
+            { group: { name: { contains: search } } },
+            { group: { floor: { name: { contains: search } } } }
+          ]
+        })
+    }
+
+    const { take, skip } = getPagination(page, limit);
+
+    const [data, total_count] = await prisma.$transaction([
+      prisma.setupBed.findMany({
+        where: conditions,
+        include: {
+          group: {
+            select: {
+              name: true,
+              floor: { select: { id: true, name: true } }
+            }
+          },
         },
-      },
-      orderBy: { id: "desc" },
-    });
-    return res.json(data);
+        skip,
+        take,
+        orderBy: { id: "desc" },
+      }),
+      prisma.setupBed.count({ where: conditions })
+    ])
+
+    const total_pages = Math.ceil(total_count / take) || 1;
+
+    return res.json({ data, total_pages });
   } catch (error) {
     return res.status(400).send({
       message: error.message,

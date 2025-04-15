@@ -11,20 +11,17 @@
     "start": "supervisor index.js"
   },
   "dependencies": {
+    "@prisma/client": "6.3.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.12.0",
+    "prisma": "6.3.0",
     "supervisor": "^0.12.0"
   },
   "devDependencies": {
-    "@prisma/client": "^5.22.0",
-    "@types/node": "^22.14.0",
-    "prisma": "^5.22.0"
-  },
-  "prisma": {
-    "schema": "./prisma"
+    "@types/node": "^22.14.0"
   }
 }

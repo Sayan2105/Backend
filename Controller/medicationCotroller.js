@@ -1,15 +1,18 @@
 
 import prisma from '../database/config.js'
-
+import { getPagination } from '../helpers/pagination.js'
+import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 
 
 export const createMedication = async (req, res) => {
     try {
-        const opdId = req.params.opdId
+
+        const { opdId, ipdId } = req.query
         const { medicineId, categoryId, date, time, note, dose } = await req.body
 
         await prisma.opdMedication.create({
             data: {
+                ipdId,
                 opdId,
                 categoryId,
                 medicineId,
@@ -37,11 +40,12 @@ export const createMedication = async (req, res) => {
 export const updateMedication = async (req, res) => {
     try {
         const id = +req.params.id
-        const { medicineId, date, time, note, dose } = await req.body
+        const { medicineId, categoryId, date, time, note, dose } = await req.body
         await prisma.opdMedication.update({
             where: { id },
             data: {
                 medicineId: +medicineId,
+                categoryId,
                 date,
                 time,
                 dose,
@@ -67,15 +71,15 @@ export const updateMedication = async (req, res) => {
 export const getMedications = async (req, res) => {
     try {
 
-        const { opdId, date, limit, page } = await req.query
-        const condition = { opdId }
+        const { opdId, ipdId, search, limit, page } = await req.query
 
-        if (date) condition.date = date
+        const condition = { opdId, ipdId }
+
+        if (search) condition.date = search
 
         // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+
+        const { take, skip } = getPagination(page, limit)
 
         const [data, total_count] = await prisma.$transaction([
             prisma.opdMedication.findMany({
@@ -94,17 +98,17 @@ export const getMedications = async (req, res) => {
                         }
                     }
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
-                    date: 'desc'
+                    id: 'desc'
                 }
             }),
             prisma.opdMedication.count({ where: condition })
         ])
 
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.json({ data, total_pages })
 

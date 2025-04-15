@@ -8,22 +8,21 @@ export const createOperation = async (req, res) => {
 
     try {
 
-        const { patientId, opdId } = await req.params
+        const { ipdId, opdId } = await req.query
 
         const { oprNameId, categoryId, doctorId, date, assistant_1, assistant_2, anesthetist, anesthesia_type, ot_technician, ot_assistant, note, result } = await req.body
 
         const id = uID('OPRN')  // prefixing
 
 
-
         await prisma.operation.create({
             data: {
                 id,
-                opdId: opdId, // opd id is string
-                patientId: Number(patientId),
-                oprNameId: Number(oprNameId),
-                categoryId: Number(categoryId),
-                doctorId: Number(doctorId),
+                opdId,
+                ipdId,
+                oprNameId,
+                categoryId,
+                doctorId,
                 date,
                 assistant_1,
                 assistant_2,
@@ -54,18 +53,15 @@ export const createOperation = async (req, res) => {
 export const getOperationsList = async (req, res) => {
     try {
 
-        const { search, opdId, page, limit } = await req.query
+        const { search, opdId, ipdId, page, limit } = await req.query
 
-        const condition = { opdId }
+        const condition = { opdId, ipdId }
 
         if (search) {
             condition.OR = [
                 { id: search },   // here id is also string
-                {
-                    patient: {
-                        name: { contains: search }
-                    }
-                }
+                { operationName: { name: { contains: search } } },
+                { doctor: { name: { contains: search } } }
             ]
         }
 
@@ -101,7 +97,7 @@ export const getOperationsList = async (req, res) => {
             prisma.operation.count({ where: { opdId } })  // have to only count respective opd operation
         ])
 
-        const total_pages = Math.ceil(total_count / take)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.send({ data, total_pages })
 
@@ -158,11 +154,6 @@ export const getOperationDetails = async (req, res) => {
                 operationCategory: {
                     select: {
                         name: true
-                    }
-                },
-                patient: {
-                    select: {
-                        name: true,
                     }
                 },
                 doctor: {

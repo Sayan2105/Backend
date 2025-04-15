@@ -3,14 +3,14 @@ import prisma from '../database/config.js'
 export const createVital = async (req, res) => {
     try {
 
-        const { patientId, opdId } = await req.params
+        const { ipdId, opdId } = await req.query
 
         const { date, setup_VitalId, value } = await req.body
 
         await prisma.vitals.create({
             data: {
+                ipdId,
                 opdId,
-                patientId: Number(patientId),
                 date,
                 setup_VitalId,
                 value
@@ -34,12 +34,11 @@ export const createVital = async (req, res) => {
 export const getVitals = async (req, res) => {
     try {
 
-        const { opdId, date } = await req.query
-        const condition = {}
+        const { opdId, ipdId, search } = await req.query
 
-        if (opdId) condition.opdId = opdId // opdid is string
+        const condition = { ipdId, opdId }
 
-        if (date) condition.date = date
+        if (search) condition.date = search
 
         const data = await prisma.vitals.findMany({
             where: condition,
@@ -52,7 +51,7 @@ export const getVitals = async (req, res) => {
             }
         })
 
-        return res.send(data)
+        return res.json(data)
 
     } catch (error) {
         return res.status(400).send({

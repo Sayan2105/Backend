@@ -6,7 +6,7 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/:patientId/:opdId', CheckPermission('create:vitals'), createVital)
+router.post('/', CheckPermission('create:vitals'), createVital)
 router.get('/', getVitals)  // accepts query
 router.delete('/:id', CheckPermission('delete:vitals'), deleteVital)
 

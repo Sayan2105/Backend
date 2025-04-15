@@ -283,6 +283,7 @@ model SetupBedGroup {
     floor       SetupFloor @relation(fields: [floorId], references: [id], onDelete: Cascade)
     description String?
     SetupBed    SetupBed[]
+    IPD         IPD[]
 }
 
 model SetupBed {
@@ -291,6 +292,7 @@ model SetupBed {
     groupId Int
     group   SetupBedGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
     status  SetupBedStatus @default(Active)
+    IPD     IPD[]
 }
 
 enum SetupBedStatus {

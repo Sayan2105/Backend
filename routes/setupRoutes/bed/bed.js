@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createSetupBed, getSetupBedDetails, getSetupBeds, deleteSetupBed, updateSetupBed } from "../../../Controller/setups/bed.js";
+import { createSetupBed, getSetupBeds, deleteSetupBed, updateSetupBed } from "../../../Controller/setups/bed.js";
 import { CheckPermission } from "../../../middlewares/checkPermission.js";
 
 const router = Router();
@@ -13,7 +13,6 @@ router.route("/")
 router.route("/:id")
     .put(CheckPermission('update:setupBed'), updateSetupBed)
     .delete(CheckPermission('delete:setupBed'), deleteSetupBed)
-    .get(getSetupBedDetails);
 
 
 export default router;

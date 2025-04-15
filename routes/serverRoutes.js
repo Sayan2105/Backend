@@ -7,6 +7,7 @@ import rosterRoutes from './rosterRoutes.js'
 import pharmacyRoutes from './pharmacyRoutes.js'
 import purcahseMedicineRoutes from './purchaseMedicineRoutes.js'
 import opdRoutes from './opdRoutes.js'
+import ipdRoutes from './ipd-routes.js'
 import opdMedicationRoutes from './opdMedictaionRoutes.js'
 import vitalRoutes from './vitalRoutes.js'
 import operationRoutes from './operationRoutes.js'
@@ -49,6 +50,7 @@ router.use('/api/appointment', verifyToken, appointmentRoutes)
 router.use('/api/pharmacy', verifyToken, pharmacyRoutes)
 router.use('/api/purchaseMedicine', verifyToken, purcahseMedicineRoutes)
 router.use('/api/opd', verifyToken, opdRoutes)
+router.use('/api/ipd', verifyToken, ipdRoutes)
 router.use('/api/medication', verifyToken, opdMedicationRoutes)
 router.use('/api/vital', verifyToken, vitalRoutes)
 router.use('/api/operation', verifyToken, operationRoutes)

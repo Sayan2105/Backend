@@ -3,14 +3,14 @@ import prisma from '../database/config.js'
 export const createTimeline = async (req, res) => {
     try {
 
-        const { patientId, opdId } = await req.params
+        const { ipdId, opdId } = await req.query
 
         const { title, date, description } = await req.body
 
         await prisma.timeline.create({
             data: {
-                patientId: Number(patientId),
                 opdId,
+                ipdId,
                 title,
                 date,
                 description
@@ -35,11 +35,8 @@ export const createTimeline = async (req, res) => {
 export const getTimeLines = async (req, res) => {
     try {
 
-        const { opdId, patientId } = await req.query
-        const condition = {}
-
-        if (opdId) condition.opdId = opdId
-        if (patientId) condition.patientId = +patientId
+        const { opdId, ipdId } = await req.query
+        const condition = { opdId, ipdId }
 
         const data = await prisma.timeline.findMany({
             where: condition,
@@ -110,34 +107,6 @@ export const updateTimeline = async (req, res) => {
         return res.send({
             message: "Timeline updated successfully"
         })
-
-    } catch (error) {
-        return res.status(400).send({
-            message: error.message
-        })
-    } finally {
-        await prisma.$disconnect()
-    }
-}
-
-
-
-export const getTimeLineDetails = async (req, res) => {
-    try {
-
-        const id = +req.params.id
-
-        const data = await prisma.timeline.findFirst({
-            where: { id },
-            select: {
-                id: true,
-                date: true,
-                title: true,
-                description: true
-            },
-        })
-
-        res.send(data)
 
     } catch (error) {
         return res.status(400).send({

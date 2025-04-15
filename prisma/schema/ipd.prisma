@@ -1,0 +1,25 @@
+model IPD {
+    id                     String          @id
+    patientId              Int
+    patient                Patient         @relation(fields: [patientId], references: [id])
+    date                   String
+    opdId                  String?
+    casualty               String?
+    old_patient            String?
+    reference              String?
+    doctorId               Int
+    doctor                 Staff           @relation(fields: [doctorId], references: [id])
+    bedGroupId             Int
+    bedGroup               SetupBedGroup   @relation(fields: [bedGroupId], references: [id])
+    bedId                  Int
+    bed                    SetupBed        @relation(fields: [bedId], references: [id])
+    symptom_type           String?
+    symptom_description    String?
+    previous_medical_issue String?
+    note                   String?
+    createdAt              DateTime        @default(now())
+    medications            OpdMedication[]
+    Operation              Operation[]
+    Vitals                 Vitals[]
+    Timeline               Timeline[]
+}

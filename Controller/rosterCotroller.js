@@ -75,6 +75,9 @@ export const getRosterList = async (req, res) => {
         const { credentials, date, period, page, limit } = req.query
         const condition = {};
 
+        console.log('hey i am running');
+
+
         if (credentials) {
             !isNaN(credentials)
                 ? (condition.staffId = +credentials)  // if condition is numaric then assign id
@@ -90,14 +93,14 @@ export const getRosterList = async (req, res) => {
         }
 
 
-        if (period.startDate && period.endDate) {
+        if (period && period.startDate && period.endDate) {
             condition.shiftStartDate = {
                 gte: period.startDate,
                 lte: period.endDate,
             }
         }
 
-        // Pagination 
+        // Pagination
         const { skip, take } = getPagination(page, limit)
 
 
@@ -135,37 +138,6 @@ export const getRosterList = async (req, res) => {
     }
 }
 
-
-
-// it is for filling data into form (for edit mode)
-
-export const getRosterDetails = async (req, res) => {
-    try {
-
-        const id = +req.params.id
-
-        const data = await prisma.roster.findUnique({
-            where: { id },
-            include: {
-                staff: {
-                    select: {
-                        name: true,
-                        role: true,
-                    }
-                }
-            }
-        })
-
-        return res.send(data)
-
-    } catch (error) {
-        return res.status(400).send({
-            message: error.message
-        })
-    } finally {
-        prisma.$disconnect()
-    }
-}
 
 
 export const deleteRoster = async (req, res) => {

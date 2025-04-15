@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createRoster, getRosterList, deleteRoster, getRosterDetails, updateRoster } from '../Controller/rosterCotroller.js'
+import { createRoster, getRosterList, deleteRoster, updateRoster } from '../Controller/rosterCotroller.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
@@ -12,7 +12,6 @@ router.route('/')
     .get(getRosterList)
 
 router.route('/:id')
-    .get(getRosterDetails)
     .put(CheckPermission('update:duty_roster'), updateRoster)
     .delete(CheckPermission('delete:duty_roster'), deleteRoster)
 
