@@ -5,7 +5,7 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/:opdId', CheckPermission('create:charges'), createCharge)
+router.post('/', CheckPermission('create:charges'), createCharge)
 
 router.route('/:id')
     .delete(CheckPermission('delete:charges'), deleteCharge)

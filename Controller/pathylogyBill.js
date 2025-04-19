@@ -9,7 +9,7 @@ import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 export const createPathologyBill = async (req, res) => {
     try {
 
-        const { doctor, opdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
 
         const id = uID('PBNO')
 
@@ -17,7 +17,7 @@ export const createPathologyBill = async (req, res) => {
             data: {
                 id,
                 doctor,
-                opdId,
+                ipdId,
                 patientId,
                 date,
                 previousReportValue,
@@ -51,13 +51,13 @@ export const updatePathologyBill = async (req, res) => {
     try {
 
         const id = req.params.id
-        const { doctor, opdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
 
         await prisma.pathologyBill.update({
             where: { id },
             data: {
                 doctor,
-                opdId,
+                ipdId,
                 patientId,
                 date,
                 previousReportValue,
@@ -93,13 +93,13 @@ export const getPathologyBills = async (req, res) => {
 
         const { page, limit, search } = req.query
 
-        const condition = roleBasedCondition(req , true) || {}
+        const condition = roleBasedCondition(req, true) || {}
 
         if (search) {
             !isNaN(search) ? condition.patientId = +search
                 : condition.OR = [
                     { date: { contains: search } },
-                    { opdId: search },
+                    { ipdId: search },
                     { doctor: { contains: search } },
                     { patient: { name: { contains: search } } },
                 ]
@@ -113,7 +113,7 @@ export const getPathologyBills = async (req, res) => {
                 select: {
                     id: true,
                     doctor: true,
-                    opdId: true,
+                    ipdId: true,
                     patientId: true,
                     patient: {
                         select: { name: true }
@@ -202,6 +202,60 @@ export const getPathologyBillDetails = async (req, res) => {
     }
 }
 
+
+
+export const getRadiologyBillItems = async (req, res) => {
+    try {
+        const ipdId = req.params.ipdId
+
+        const { search } = req.query
+        const condition = { ipdId }
+
+
+        if (search) condition.OR = [
+            { PathologyBillItems: { some: { testName: { name: { contains: search } } } } },
+            { PathologyBillItems: { some: { reportDate: { contains: search } } } },
+        ]
+
+
+        const data = await prisma.pathologyBill.findMany({
+            where: condition,
+            select: {
+                PathologyBillItems: {
+                    select: {
+                        id: true,
+                        reportDays: true,
+                        reportDate: true,
+                        testName: { select: { name: true } },
+                        PathSampleCollection: {
+                            include: {
+                                itemId: false,
+                                staffId: false,
+                                staff: { select: { name: true } }
+                            }
+                        },
+                        PathologyReport: {
+                            select: {
+                                id: true,
+                                date: true,
+                                staff: { select: { name: true } },
+                            }
+                        }
+                    }
+                }
+            },
+            orderBy: { id: 'desc' }
+        })
+
+        return res.json(data)
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
 
 
 
@@ -307,7 +361,7 @@ export const createPathologyReport = async (req, res) => {
 
         const itemId = +req.params.itemId
 
-        console.log('is Working' , itemId);
+        console.log('is Working', itemId);
 
 
         const { staffId, date, result, report } = req.body

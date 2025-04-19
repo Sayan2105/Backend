@@ -1,18 +1,21 @@
 import prisma from '../database/config.js'
+import { getPagination } from '../helpers/pagination.js'
+
 
 export const createPrescription = async (req, res) => {
     try {
 
-        const opdId = req.params.opdId;
-        const patientId = +req.params.patientId;
-
+        const { opdId, ipdId } = req.query
         const { header_note, medicine, finding } = req.body;
+
+        console.log({ opdId, ipdId });
+
 
         await prisma.prescription.create({
             data: {
+                opdId: opdId || null,
+                ipdId: ipdId || null,
                 header_note,
-                opdId,
-                patientId,
                 prescMedicines: {  // Matches the updated relation name
                     create: medicine
                 },
@@ -152,7 +155,6 @@ export const getPrescriptionDetails = async (req, res) => {
                     select: {
                         appointment: {
                             select: {
-                                appointment_date: true,
                                 patient: {
                                     select: {
                                         name: true
@@ -166,10 +168,66 @@ export const getPrescriptionDetails = async (req, res) => {
                             }
                         }
                     }
+                },
+
+                ipd: {
+                    select: {
+                        date: true,
+                        patient: {
+                            select: {
+                                name: true
+                            }
+                        },
+                        doctor: {
+                            select: {
+                                name: true
+                            }
+                        }
+                    }
                 }
-            }
+            },
+
+
+
         })
         res.json(data)
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    } finally {
+        await prisma.$disconnect();
+    }
+}
+
+
+
+
+export const getPrescriptions = async (req, res) => {
+    try {
+
+        const { opdId, ipdId } = req.query
+
+        const condition = { opdId, ipdId }
+
+        const data = await prisma.prescription.findMany({
+            where: condition,
+            select: {
+                id: true,
+                ipdId: true,
+                opdId: true,
+                prescFindings: {
+                    select: {
+                        findingName: { select: { name: true } },
+                        description: true
+                    }
+                }
+            },
+            orderBy: {
+                id: 'desc'
+            }
+        })
+
+        return res.json(data)
+
     } catch (error) {
         res.status(400).json({ message: error.message });
     } finally {

@@ -1,5 +1,13 @@
 import { Router } from 'express'
-import { createIpd, deleteIpd, updateIpd, getIPDs, getIpdById } from '../Controller/IpdController.js'
+import {
+    createIpd,
+    deleteIpd,
+    updateIpd,
+    getIPDs,
+    getIpdById,
+    getIpdTreatmentHistory,
+    getIpdOverview
+} from '../Controller/IpdController.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
@@ -16,6 +24,8 @@ router.route('/:id')
     .delete(CheckPermission('delete:ipd'), deleteIpd)
     .get(getIpdById);
 
+router.get('/t/history', getIpdTreatmentHistory)
 
+router.get('/overview/:ipdId' , getIpdOverview)
 
 export default router

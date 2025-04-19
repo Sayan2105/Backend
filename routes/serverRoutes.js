@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import {Router} from 'express'
 import patientRoutes from './patientRoutes.js'
 import signInRoutes from './signinRoutes.js'
 import staffRoutes from './staffRoutes.js'
@@ -8,6 +8,7 @@ import pharmacyRoutes from './pharmacyRoutes.js'
 import purcahseMedicineRoutes from './purchaseMedicineRoutes.js'
 import opdRoutes from './opdRoutes.js'
 import ipdRoutes from './ipd-routes.js'
+import consultantRegRoutes from './consultan-reg-routes.js'
 import opdMedicationRoutes from './opdMedictaionRoutes.js'
 import vitalRoutes from './vitalRoutes.js'
 import operationRoutes from './operationRoutes.js'
@@ -29,14 +30,11 @@ import dashboardRoutes from './dashboardRoutes/dashboardRoutes.js'
 import setupBedRoutes from './setupRoutes/bed/setupBedRoutes.js'
 import radiologyBillRoutes from './radiologyBillRoutes.js'
 import pathologyBillRoutes from './pathologyBillRoutes.js'
-
-
+import dischargeRoutes from './dischargeRoutes.js'
 
 
 // middleware
-import { verifyToken } from '../middlewares/AuthMiddleware.js'
-
-
+import {verifyToken} from '../middlewares/AuthMiddleware.js'
 
 
 const router = Router()
@@ -63,6 +61,10 @@ router.use('/api/radiologyBill', verifyToken, radiologyBillRoutes)
 router.use('/api/pathologyBill', verifyToken, pathologyBillRoutes)
 
 
+router.use('/api/consultantReg', verifyToken, consultantRegRoutes)
+router.use('/api/discharge', verifyToken, dischargeRoutes)
+
+
 // for setups
 router.use('/api/hospitalCharge', verifyToken, hospital_chargeRoutes)
 router.use('/api/setupOperation', verifyToken, setupOperationRoutes)
@@ -79,7 +81,6 @@ router.use('/api/setupPathology', verifyToken, setupPathologyRoutes)
 
 
 router.use('/api/setupBed', verifyToken, setupBedRoutes)
-
 
 
 export default router

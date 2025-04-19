@@ -318,12 +318,26 @@ export const getPrintBillDetails = async (req, res) => {
 
 export const getTreatmentHistory = async (req, res) => {
     try {
-        const patientId = +req.params.patientId
-        const { page, limit, date } = req.query
+        const { page, limit, date, opdId } = req.query
 
-        const condition = roleBasedCondition(req)
-        condition.patientId = patientId
-        
+        const condition = {}
+
+
+        if (opdId) {
+
+            let user = await prisma.oPD.findUnique({
+                where: { id: opdId },
+                select: { doctorId: true, patientId: true }
+            })
+
+            req.user.role === 'doctor' ?
+                (condition.AND = [{ doctorId: user.doctorId }, { patientId: user.patientId }])
+                :
+                (condition.patientId = user.patientId)
+        }
+
+
+
         if (date) condition.appointment = { appointment_date: date }
 
         // pagination
@@ -333,18 +347,17 @@ export const getTreatmentHistory = async (req, res) => {
             prisma.oPD.findMany({
                 where: condition,
                 include: {
+                    doctor: {
+                        select: {
+                            id: true,
+                            name: true
+                        }
+                    },
                     appointment: {
                         select: {
                             appointment_date: true,
                             symptom_type: true,
                             reference: true,
-
-                            doctor: {
-                                select: {
-                                    id: true,
-                                    name: true
-                                }
-                            },
                         }
                     }
                 },
@@ -359,7 +372,7 @@ export const getTreatmentHistory = async (req, res) => {
         ])
 
 
-        const total_pages = Math.ceil(total_count / take)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.json({ data, total_pages })
 

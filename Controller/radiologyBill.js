@@ -9,15 +9,15 @@ import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 export const createRadiologyBill = async (req, res) => {
     try {
 
-        const { doctor, opdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
 
         const id = uID('RBNO')
 
         await prisma.radiologyBill.create({
             data: {
                 id,
+                ipdId,
                 doctor,
-                opdId,
                 patientId,
                 date,
                 previousReportValue,
@@ -51,13 +51,13 @@ export const updateRadiologyBill = async (req, res) => {
     try {
 
         const id = req.params.id
-        const { doctor, opdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
 
         await prisma.radiologyBill.update({
             where: { id },
             data: {
                 doctor,
-                opdId,
+                ipdId,
                 patientId,
                 date,
                 previousReportValue,
@@ -99,7 +99,7 @@ export const getRadiologyBills = async (req, res) => {
             !isNaN(search) ? condition.patientId = +search
                 : condition.OR = [
                     { date: { contains: search } },
-                    { opdId: search },
+                    { ipdId: search },
                     { doctor: { contains: search } },
                     { patient: { name: { contains: search } } },
                 ]
@@ -113,7 +113,7 @@ export const getRadiologyBills = async (req, res) => {
                 select: {
                     id: true,
                     doctor: true,
-                    opdId: true,
+                    ipdId: true,
                     patientId: true,
                     patient: {
                         select: { name: true }
@@ -182,7 +182,7 @@ export const getRadiologyBillDetails = async (req, res) => {
                         tax: true,
                         amount: true,
                         testName: { select: { name: true } },
-                        RadioSampleCollection: true,
+                        RadioSampleCollection: {},
                         RadiologyReport: {
                             select: { id: true }
                         }
@@ -202,6 +202,57 @@ export const getRadiologyBillDetails = async (req, res) => {
     }
 }
 
+
+export const getRadiologyBillItems = async (req, res) => {
+    try {
+
+        const ipdId = req.params.ipdId
+        const { search } = req.query
+        const condition = { ipdId }
+
+        if (search) condition.OR = [
+            { RadiologyBillItems: { some: { testName: { name: { contains: search } } } } },
+            { RadiologyBillItems: { some: { reportDate: { contains: search } } } },
+        ]
+
+        const data = await prisma.radiologyBill.findMany({
+            where: condition,
+            select: {
+                RadiologyBillItems: {
+                    select: {
+                        id: true,
+                        reportDays: true,
+                        reportDate: true,
+                        testName: { select: { name: true } },
+                        RadioSampleCollection: {
+                            include: {
+                                itemId: false,
+                                staffId: false,
+                                staff: { select: { name: true } }
+                            }
+                        },
+                        RadiologyReport: {
+                            select: {
+                                id: true,
+                                date: true,
+                                staff: { select: { name: true } },
+                            }
+                        }
+                    }
+                }
+            },
+            orderBy: { id: 'desc' }
+        })
+
+        return res.json(data)
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
 
 
 

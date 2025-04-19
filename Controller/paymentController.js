@@ -1,16 +1,18 @@
 import prisma from '../database/config.js'
 import { uID } from '../helpers/uidGenerator.js'
+import { getPagination } from '../helpers/pagination.js'
 
 
 
 export const createPayment = async (req, res) => {
     try {
-        const { opdId } = req.params
+        const { opdId, ipdId } = req.query
         const { date, amount, payment_mode, note } = req.body
         const TID = uID('TRANID')
         await prisma.payment.create({
             data: {
                 id: TID,
+                ipdId,
                 opdId,
                 date,
                 amount,
@@ -85,29 +87,11 @@ export const deletePayment = async (req, res) => {
 
 
 
-export const getPaymentDetails = async (req, res) => {
-    try {
-        const id = req.params.id
-        const data = await prisma.payment.findUnique({
-            where: { id }
-        })
-        return res.send(data)
-    } catch (error) {
-        return res.status(400).send({
-            message: error.message
-        })
-    } finally {
-        await prisma.$disconnect()
-    }
-}
-
-
-
 
 export const getPaymenstList = async (req, res) => {
     try {
-        const { opdId, search, page, limit } = req.query
-        const condition = { opdId }
+        const { opdId, ipdId, search, page, limit } = req.query
+        const condition = { opdId, ipdId }
 
         if (search) condition.OR = [
             { id: { contains: search } },
@@ -115,16 +99,15 @@ export const getPaymenstList = async (req, res) => {
         ]
 
         // Pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+
+        const { take, skip } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
             prisma.payment.findMany({
                 where: condition,
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     createdAt: 'desc'
                 }
@@ -133,7 +116,7 @@ export const getPaymenstList = async (req, res) => {
             prisma.payment.count({ where: condition })
         ])
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.send({ data, total_pages })
     } catch (error) {

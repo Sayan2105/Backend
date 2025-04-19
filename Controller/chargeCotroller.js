@@ -4,30 +4,12 @@ import { getPagination } from '../helpers/pagination.js'
 export const createCharge = async (req, res) => {
     try {
 
-        const { opdId } = await req.params
-
-        console.log({ opdId });
-
+        const { opdId, ipdId } = await req.query
 
         const { charge } = await req.body
 
-        const mappedCharges = charge.map((item) => {  // cause charge is an Array of objects (i and modifing each objects in array)
-            const parsed = {
-                opdId,
-                chargeTypeId: Number(item.chargeTypeId),
-                categoryId: Number(item.categoryId),
-                chargeNameId: Number(item.chargeNameId),
-                standard_charge: item.standard_charge,
-                tpa: item.tpa,
-                date: item.date,
-                total: item.total,
-                tax: item.tax,
-                discount: item.discount,
-                net_amount: item.net_amount
-            }
-            return parsed
-        })
-
+        // cause charge is an Array of objects (i adding opdId and ipdId)
+        const mappedCharges = charge.map(item => ({ ...item, opdId, ipdId, }))
 
         await prisma.charge.createMany({
             data: mappedCharges
@@ -86,18 +68,7 @@ export const updateCharge = async (req, res) => {
 
         await prisma.charge.update({
             where: { id },
-            data: {
-                chargeTypeId: Number(extractedObj.chargeTypeId),
-                categoryId: Number(extractedObj.categoryId),
-                chargeNameId: Number(extractedObj.chargeNameId),
-                standard_charge: extractedObj.standard_charge,
-                tpa: extractedObj.tpa,
-                date: extractedObj.date,
-                total: extractedObj.total,
-                tax: extractedObj.tax,
-                discount: extractedObj.discount,
-                net_amount: extractedObj.net_amount
-            }
+            data: extractedObj
         })
 
         return res.send({
@@ -118,11 +89,11 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { opdId, date, page, limit } = req.query
+        const { opdId, ipdId, search, page, limit } = req.query
 
-        const condition = { opdId } // static
+        const condition = { opdId, ipdId } // static
 
-        if (date) condition.date = date
+        if (search) condition.date = search
 
         // for pagination
         const { skip, take } = getPagination(page, limit)
@@ -159,7 +130,7 @@ export const getChargesList = async (req, res) => {
 
         ])
 
-        const total_pages = Math.ceil(total_count / take)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.send({ data, total_pages })
 

@@ -16,6 +16,7 @@ model Charge_Type {
     id                 Int                 @id @default(autoincrement())
     charge_type        String
     opd                Boolean             @default(false)
+    ipd                Boolean             @default(false)
     appointment        Boolean             @default(false)
     pathology          Boolean             @default(false)
     radiology          Boolean             @default(false)
@@ -292,7 +293,7 @@ model SetupBed {
     groupId Int
     group   SetupBedGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
     status  SetupBedStatus @default(Active)
-    IPD     IPD[]
+    IPD     IPD?
 }
 
 enum SetupBedStatus {

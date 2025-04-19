@@ -9,7 +9,7 @@ router.route('/')
     .get(CheckPermission('view:opd'), getOPDs)
 
 router.get('/:id', CheckPermission('view:opd'), getOPDdetails)
-router.get('/history/:patientId', getTreatmentHistory)
+router.get('/t/history', getTreatmentHistory)
 
 router.get('/printbill/:opdId', getPrintBillDetails)
 

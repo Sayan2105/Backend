@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, updateRadiologyBill, deleteRadiologyBill, createRadiologySampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection, createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport } from "../Controller/radiologyBill.js";
+import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, getRadiologyBillItems, updateRadiologyBill, deleteRadiologyBill, createRadiologySampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection, createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport } from "../Controller/radiologyBill.js";
 import { CheckPermission } from "../middlewares/checkPermission.js";
 
 
@@ -14,6 +14,8 @@ router.route('/:id')
     .put(CheckPermission('update:radiology_bill'), updateRadiologyBill)
     .delete(CheckPermission('delete:radiology_bill'), deleteRadiologyBill)
 
+router.route('/items/:ipdId')
+    .get(getRadiologyBillItems)
 
 // Radiology Sample Collection
 

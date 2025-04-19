@@ -1,25 +1,56 @@
 model IPD {
-    id                     String          @id
-    patientId              Int
-    patient                Patient         @relation(fields: [patientId], references: [id])
-    date                   String
-    opdId                  String?
-    casualty               String?
-    old_patient            String?
-    reference              String?
-    doctorId               Int
-    doctor                 Staff           @relation(fields: [doctorId], references: [id])
-    bedGroupId             Int
-    bedGroup               SetupBedGroup   @relation(fields: [bedGroupId], references: [id])
-    bedId                  Int
-    bed                    SetupBed        @relation(fields: [bedId], references: [id])
-    symptom_type           String?
-    symptom_description    String?
-    previous_medical_issue String?
-    note                   String?
-    createdAt              DateTime        @default(now())
-    medications            OpdMedication[]
-    Operation              Operation[]
-    Vitals                 Vitals[]
-    Timeline               Timeline[]
+  id                     String                  @id
+  patientId              Int
+  patient                Patient                 @relation(fields: [patientId], references: [id])
+  date                   String
+  opdId                  String?
+  casualty               String?
+  old_patient            String?
+  reference              String?
+  doctorId               Int
+  doctor                 Staff                   @relation(fields: [doctorId], references: [id])
+  bedGroupId             Int
+  bedGroup               SetupBedGroup           @relation(fields: [bedGroupId], references: [id])
+  bedId                  Int                     @unique
+  bed                    SetupBed                @relation(fields: [bedId], references: [id])
+  symptom_type           String?
+  symptom_description    String?
+  previous_medical_issue String?
+  note                   String?
+  createdAt              DateTime                @default(now())
+  medications            OpdMedication[]
+  Operation              Operation[]
+  Vitals                 Vitals[]
+  Timeline               Timeline[]
+  Charge                 Charge[]
+  Payment                Payment[]
+  IpdConsultantRegister  IpdConsultantRegister[]
+  Prescription           Prescription?
+  Discharge              Discharge?
+}
+
+model IpdConsultantRegister {
+  id              Int      @id @default(autoincrement())
+  ipdId           String
+  ipd             IPD      @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  doctorId        Int
+  doctor          Staff    @relation(fields: [doctorId], references: [id])
+  applied_date    String
+  consultant_date String
+  instructions    String
+  createdAt       DateTime @default(now())
+}
+
+model Discharge {
+  id             Int      @id @default(autoincrement())
+  opdId          String?  @unique
+  opd            OPD?     @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId          String?  @unique
+  ipd            IPD?     @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  doctor         String?
+  discharge_date String
+  discharge_type String
+  discharge_note String
+  billingStatus  String
+  createdAt      DateTime @default(now())
 }

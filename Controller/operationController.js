@@ -75,6 +75,7 @@ export const getOperationsList = async (req, res) => {
                 select: {
                     id: true,
                     opdId: true,
+                    ipdId: true,
                     date: true,
                     ot_technician: true,
                     operationName: {
@@ -94,7 +95,7 @@ export const getOperationsList = async (req, res) => {
                     createdAt: 'desc'
                 }
             }),
-            prisma.operation.count({ where: { opdId } })  // have to only count respective opd operation
+            prisma.operation.count({ where: condition })  // have to only count respective opd operation
         ])
 
         const total_pages = Math.ceil(total_count / take) || 0
