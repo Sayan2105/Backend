@@ -6,12 +6,12 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 const router = Router()
 
 
-router.post('/', CheckPermission('create:payments'), createPayment)
+router.post('/', CheckPermission('create:Payments'), createPayment)
 router.get('/', getPaymenstList)
 
 router.route('/:id')
-    .put(CheckPermission('update:payments'), updatePayment)
-    .delete(CheckPermission('delete:payments'), deletePayment)
+    .put(CheckPermission('update:Payments'), updatePayment)
+    .delete(CheckPermission('delete:Payments'), deletePayment)
 
 
 

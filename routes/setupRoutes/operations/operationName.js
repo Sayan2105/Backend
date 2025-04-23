@@ -5,9 +5,9 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/', CheckPermission('create:setupOperation'), createOperationName)
-router.put('/:id', CheckPermission('update:setupOperation'), updateOperationName)
-router.delete('/:id', CheckPermission('delete:setupOperation'), deleteOperationName)
+router.post('/', CheckPermission('create:Setup Operation'), createOperationName)
+router.put('/:id', CheckPermission('update:Setup Operation'), updateOperationName)
+router.delete('/:id', CheckPermission('delete:Setup Operation'), deleteOperationName)
 router.get('/:id', getOperationNameDetails)
 router.get('/', getOperationNames)
 

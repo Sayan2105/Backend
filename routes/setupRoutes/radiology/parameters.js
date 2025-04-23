@@ -6,14 +6,14 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js';
 const router = express.Router();
 
 router.route('/')
-    .post(CheckPermission('create:radiology_parameter'), createRadiologyParameter)
+    .post(CheckPermission('create:Radiology Parameter'), createRadiologyParameter)
     .get(getRadiologyParameters)
 
 
 router.route('/:id')
-    .delete(CheckPermission('delete:radiology_parameter'), deleteRadiologyParameter)
+    .delete(CheckPermission('delete:Radiology Parameter'), deleteRadiologyParameter)
     .get(getRadiologyParameterDetails)
-    .put(CheckPermission('update:radiology_parameter'), updateRadiologyParameter)
+    .put(CheckPermission('update:Radiology Parameter'), updateRadiologyParameter)
 
 
 

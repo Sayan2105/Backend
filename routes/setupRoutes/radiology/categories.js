@@ -6,11 +6,11 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js';
 const router = Router();
 
 router.route('/')
-    .post(CheckPermission('create:radiology_category'), createRadiologyCategory)
+    .post(CheckPermission('create:Radiology Category'), createRadiologyCategory)
     .get(getRadiologyCategories)
 
 router.route('/:id')
-    .delete(CheckPermission('delete:radiology_category'), deleteRadiologyCategory)
+    .delete(CheckPermission('delete:Radiology Category'), deleteRadiologyCategory)
 
 
 

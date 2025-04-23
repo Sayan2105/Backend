@@ -7,13 +7,13 @@ import { createPathologyBill, createPathologyReport, createPathSampleCollection,
 const router = Router();
 
 router.route('/')
-    .post(CheckPermission('create:pathology_bill'), createPathologyBill)
-    .get(CheckPermission('view:pathology_bill'), getPathologyBills)
+    .post(CheckPermission('create:Pathology Bill'), createPathologyBill)
+    .get(CheckPermission('view:Pathology Bill'), getPathologyBills)
 
 router.route('/:id')
-    .get(CheckPermission('view:pathology_bill'), getPathologyBillDetails)
-    .put(CheckPermission('update:pathology_bill'), updatePathologyBill)
-    .delete(CheckPermission('delete:pathology_bill'), deletePathologyBill)
+    .get(CheckPermission('view:Pathology Bill'), getPathologyBillDetails)
+    .put(CheckPermission('update:Pathology Bill'), updatePathologyBill)
+    .delete(CheckPermission('delete:Pathology Bill'), deletePathologyBill)
 
 router.route('/items/:ipdId')
     .get(getRadiologyBillItems)
@@ -22,17 +22,17 @@ router.route('/items/:ipdId')
 // // Radiology Sample Collection
 
 router.route('/sample-collection/:itemId')
-    .post(CheckPermission('create:sample_collection'), createPathSampleCollection)
+    .post(CheckPermission('create:Sample Collection'), createPathSampleCollection)
     .get(getPathSampleCollectionDetails)  // itemId is also unique
-    .put(CheckPermission('update:sample_collection'), updatePathSampleCollection)
+    .put(CheckPermission('update:Sample Collection'), updatePathSampleCollection)
 
 
 // // Radiology Report
 
 router.route('/report/:itemId')
-    .post(CheckPermission('create:pathology_report'), createPathologyReport)
+    .post(CheckPermission('create:Pathology Report'), createPathologyReport)
     .get(getPathologyReportDetails)
-    .put(CheckPermission('update:pathology_report'), updatePathologyReport)
+    .put(CheckPermission('update:Pathology Report'), updatePathologyReport)
 
 
 

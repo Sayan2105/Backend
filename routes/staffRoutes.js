@@ -6,13 +6,13 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 const router = Router()
 
 router.route('/')
-    .post(CheckPermission('create:human_resource'), createStaff)
+    .post(CheckPermission('create:Human Resource'), createStaff)
     .get(getStaffsList)
 
 router.route('/:id')
     .get(getStaffDetails)
-    .put(CheckPermission('update:human_resource'), updateStaff)
-    .delete(CheckPermission('delete:human_resource'), deleteStaff)
+    .put(CheckPermission('update:Human Resource'), updateStaff)
+    .delete(CheckPermission('delete:Human Resource'), deleteStaff)
 
 router.put('/reset/:id', resetPassword)
 

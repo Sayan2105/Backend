@@ -6,13 +6,13 @@ const router = Router();
 
 
 router.route("/")
-    .post(CheckPermission('create:setupBed'), createSetupBed)
+    .post(CheckPermission('create:Setup Bed'), createSetupBed)
     .get(getSetupBeds);
 
 
 router.route("/:id")
-    .put(CheckPermission('update:setupBed'), updateSetupBed)
-    .delete(CheckPermission('delete:setupBed'), deleteSetupBed)
+    .put(CheckPermission('update:Setup Bed'), updateSetupBed)
+    .delete(CheckPermission('delete:Setup Bed'), deleteSetupBed)
 
 
 export default router;

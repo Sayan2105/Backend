@@ -7,14 +7,14 @@ const router = Router()
 
 
 router.route('/')
-    .post(CheckPermission('create:prescription'), createPrescription)
+    .post(CheckPermission('create:Prescription'), createPrescription)
     .get(getPrescriptions)
 
 
 router.route('/:id')
-    .get(CheckPermission('view:prescription'), getPrescriptionDetails)
-    .put(CheckPermission('update:prescription'), updatePrescription)
-    .delete(CheckPermission('delete:prescription'), deletePrescription)
+    .get(CheckPermission('view:Prescription'), getPrescriptionDetails)
+    .put(CheckPermission('update:Prescription'), updatePrescription)
+    .delete(CheckPermission('delete:Prescription'), deletePrescription)
 
 
 export default router

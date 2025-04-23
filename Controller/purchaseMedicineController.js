@@ -130,6 +130,7 @@ export const getMedicinePurchases = async (req, res) => {
                     expiry_date: true,
                     amount: true,
                     tax: true,
+                    purchase_price:true,
                     quantity: true,
                     supplier_name: true,
                     discount: true,

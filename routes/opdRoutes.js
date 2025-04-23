@@ -6,9 +6,9 @@ const router = Router()
 
 router.route('/')
     .post(createOpd)
-    .get(CheckPermission('view:opd'), getOPDs)
+    .get(CheckPermission('view:Opd'), getOPDs)
 
-router.get('/:id', CheckPermission('view:opd'), getOPDdetails)
+router.get('/:id', CheckPermission('view:Opd'), getOPDdetails)
 router.get('/t/history', getTreatmentHistory)
 
 router.get('/printbill/:opdId', getPrintBillDetails)

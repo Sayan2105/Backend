@@ -6,13 +6,13 @@ const router = Router();
 
 
 router.route("/")
-    .post(CheckPermission('create:bed_group'), createBedGroup)
+    .post(CheckPermission('create:Bed Group'), createBedGroup)
     .get(getBedGroups);
 
 
 router.route("/:id")
-    .put(CheckPermission('update:bed_group'), updateBedGroup)
-    .delete(CheckPermission('delete:bed_group'), deleteBedGroup)
+    .put(CheckPermission('update:Bed Group'), updateBedGroup)
+    .delete(CheckPermission('delete:Bed Group'), deleteBedGroup)
     .get(getBedGroupDetails);
 
 

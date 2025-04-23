@@ -8,12 +8,12 @@ const router = Router()
 
 
 router.route('/')
-    .post(CheckPermission('create:ConsultantReg'), createConsultantReg)
+    .post(CheckPermission('create:Consultant Reg'), createConsultantReg)
     .get(getConsultantRegs);
 
 router.route('/:id')
-    .put(CheckPermission('update:ConsultantReg'), updateConsulatntReg)
-    .delete(CheckPermission('delete:ConsultantReg'), deleteConsultantReg)
+    .put(CheckPermission('update:Consultant Reg'), updateConsulatntReg)
+    .delete(CheckPermission('delete:Consultant Reg'), deleteConsultantReg)
 
 
 

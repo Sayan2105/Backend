@@ -6,13 +6,13 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js';
 const router = Router();
 
 router.route('/')
-    .post(CheckPermission('create:setupRadiology'), createRadiologyTestName)
+    .post(CheckPermission('create:Setup Radiology'), createRadiologyTestName)
     .get(getRadiologyTestNames)
 
 router.route('/:id')
     .get(getRadiologyTestNameDetails)
-    .put(CheckPermission('update:setupRadiology'), updateRadiologyTestName)
-    .delete(CheckPermission('delete:setupRadiology'), deleteRadiologyTestName)
+    .put(CheckPermission('update:Setup Radiology'), updateRadiologyTestName)
+    .delete(CheckPermission('delete:Setup Radiology'), deleteRadiologyTestName)
 
 
 router.get('/parameters/:testId', getRadioTestParameters)

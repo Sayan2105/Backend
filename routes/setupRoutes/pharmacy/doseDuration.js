@@ -5,9 +5,9 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js'
 const router = Router()
 
 
-router.post('/', CheckPermission('create:dose_duration'), createDoseDuration)
+router.post('/', CheckPermission('create:Dose Duration'), createDoseDuration)
 router.get('/', getDoseDurations)
-router.delete('/:id', CheckPermission('delete:dose_duration'), deleteDoseDuration)
+router.delete('/:id', CheckPermission('delete:Dose Duration'), deleteDoseDuration)
 
 
 

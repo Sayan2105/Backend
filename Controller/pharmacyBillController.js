@@ -94,7 +94,7 @@ export const getPharmacyBills = async (req, res) => {
                     note: false,
                     patient: {
                         select: {
-                            name: true
+                            name: true,
                         }
                     }
                 },
@@ -134,7 +134,12 @@ export const getPharmacyBillDetails = async (req, res) => {
             where: { id },
             include: {
                 patient: {
-                    select: { name: true }
+                    select: {
+                        name: true,
+                        address: true,
+                        phone: true,
+                        email: true,
+                    }
                 },
                 items: {
                     select: {

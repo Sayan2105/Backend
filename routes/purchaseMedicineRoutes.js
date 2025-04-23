@@ -9,14 +9,14 @@ const router = Router()
 
 // Common routes
 router.route('/')
-    .post(CheckPermission('create:purchase_medicine'), createMedicinePurcahse)
+    .post(CheckPermission('create:Purchase Medicine'), createMedicinePurcahse)
     .get(getMedicinePurchases);
 
 
 router.route('/:id')
-    .get(CheckPermission('view:purchase_medicine'), getMedicinePurchaseDetails)
-    .delete(CheckPermission('delete:purchase_medicine'), deleteMedicinePurchase)
-    .put(CheckPermission('update:purchase_medicine'), updateMedicinePurcahse)
+    .get(CheckPermission('view:Purchase Medicine'), getMedicinePurchaseDetails)
+    .delete(CheckPermission('delete:Purchase Medicine'), deleteMedicinePurchase)
+    .put(CheckPermission('update:Purchase Medicine'), updateMedicinePurcahse)
 
 
 export default router

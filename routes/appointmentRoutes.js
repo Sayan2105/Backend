@@ -11,10 +11,10 @@ router.route('/')
 
 router.route('/:id')
     .get(appointmentDetails)
-    .delete(CheckPermission('delete:appointment'), deleteAppointment)
+    .delete(CheckPermission('delete:Appointment'), deleteAppointment)
 
 //updating status
-router.put('/status/:id', CheckPermission('update:appointment'), updateStatus)
+router.put('/status/:id', CheckPermission('update:Appointment'), updateStatus)
 
 
 export default router

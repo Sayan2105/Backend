@@ -16,12 +16,12 @@ const router = Router()
 
 
 router.route('/')
-    .post(CheckPermission('create:ipd'), createIpd)
+    .post(CheckPermission('create:Ipd'), createIpd)
     .get(getIPDs);
 
 router.route('/:id')
-    .put(CheckPermission('update:ipd'), updateIpd)
-    .delete(CheckPermission('delete:ipd'), deleteIpd)
+    .put(CheckPermission('update:Ipd'), updateIpd)
+    .delete(CheckPermission('delete:Ipd'), deleteIpd)
     .get(getIpdById);
 
 router.get('/t/history', getIpdTreatmentHistory)

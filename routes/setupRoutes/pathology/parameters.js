@@ -6,14 +6,14 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js';
 const router = express.Router();
 
 router.route('/')
-    .post(CheckPermission('create:pathology_parameter'), createPathologyParameter)
+    .post(CheckPermission('create:Pathology Parameter'), createPathologyParameter)
     .get(getPathologyParameters)
 
 
 router.route('/:id')
-    .delete(CheckPermission('delete:pathology_parameter'), deletePathologyParameter)
+    .delete(CheckPermission('delete:Pathology Parameter'), deletePathologyParameter)
     .get(getPathologyParameterDetails)
-    .put(CheckPermission('update:pathology_parameter'), updatePathologyParameter)
+    .put(CheckPermission('update:Pathology Parameter'), updatePathologyParameter)
 
 
 

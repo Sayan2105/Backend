@@ -101,7 +101,9 @@ export const appointments = async (req, res) => {
                         select: {
                             name: true,
                             phone: true,
-                            gender: true
+                            gender: true,
+                            address: true,
+                            email: true,
                         }
                     }
                 },
@@ -116,7 +118,7 @@ export const appointments = async (req, res) => {
             prisma.appointment.count({ where: condition })
         ])
 
-        const total_pages = Math.ceil(total_count / take)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.send({ data, total_pages });
 

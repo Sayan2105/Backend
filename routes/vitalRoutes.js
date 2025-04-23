@@ -6,9 +6,9 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/', CheckPermission('create:vitals'), createVital)
+router.post('/', CheckPermission('create:Vitals'), createVital)
 router.get('/', getVitals)  // accepts query
-router.delete('/:id', CheckPermission('delete:vitals'), deleteVital)
+router.delete('/:id', CheckPermission('delete:Vitals'), deleteVital)
 
 
 export default router

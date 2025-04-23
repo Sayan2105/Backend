@@ -6,12 +6,12 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js'
 const router = Router()
 
 router.route('/')
-    .post(CheckPermission('create:radiology_unit'), createRadiologyUnit)
+    .post(CheckPermission('create:Radiology Unit'), createRadiologyUnit)
     .get(getRadiologyUnits)
 
 router.route('/:id')
 
-    .delete(CheckPermission('delete:radiology_unit'), deleteRadiologyUnit)
+    .delete(CheckPermission('delete:Radiology Unit'), deleteRadiologyUnit)
 
 
 export default router

@@ -6,13 +6,13 @@ import { CheckPermission } from "../middlewares/checkPermission.js";
 const router = Router();
 
 router.route('/')
-    .post(CheckPermission('create:radiology_bill'), createRadiologyBill)
-    .get(CheckPermission('view:radiology_bill'), getRadiologyBills)
+    .post(CheckPermission('create:Radiology Bill'), createRadiologyBill)
+    .get(CheckPermission('view:Radiology Bill'), getRadiologyBills)
 
 router.route('/:id')
-    .get(CheckPermission('view:radiology_bill'), getRadiologyBillDetails)
-    .put(CheckPermission('update:radiology_bill'), updateRadiologyBill)
-    .delete(CheckPermission('delete:radiology_bill'), deleteRadiologyBill)
+    .get(CheckPermission('view:Radiology Bill'), getRadiologyBillDetails)
+    .put(CheckPermission('update:Radiology Bill'), updateRadiologyBill)
+    .delete(CheckPermission('delete:Radiology Bill'), deleteRadiologyBill)
 
 router.route('/items/:ipdId')
     .get(getRadiologyBillItems)
@@ -20,17 +20,17 @@ router.route('/items/:ipdId')
 // Radiology Sample Collection
 
 router.route('/sample-collection/:itemId')
-    .post(CheckPermission('create:sample_collection'), createRadiologySampleCollection)
+    .post(CheckPermission('create:Sample Collection'), createRadiologySampleCollection)
     .get(getRadioSampleCollectionDetails)  // itemId is also unique
-    .put(CheckPermission('update:sample_collection'), updateRadiologySampleCollection)
+    .put(CheckPermission('update:Sample Collection'), updateRadiologySampleCollection)
 
 
 // Radiology Report
 
 router.route('/report/:itemId')
-    .post(CheckPermission('create:radiology_report'), createRadiologyReport)
+    .post(CheckPermission('create:Radiology Report'), createRadiologyReport)
     .get(getRadiologyReportDetails)
-    .put(CheckPermission('update:radiology_report'), updateRadiologyReport)
+    .put(CheckPermission('update:Radiology Report'), updateRadiologyReport)
 
 
 

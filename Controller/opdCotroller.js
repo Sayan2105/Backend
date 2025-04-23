@@ -257,26 +257,15 @@ export const getPrintBillDetails = async (req, res) => {
 
         const data = await prisma.oPD.findUnique({
             where: { id: opdId },
-            include: {
-                appointment: {
+            select: {
+                id: true,
+                patientId: true,
+                patient: {
                     select: {
-                        appointment_date: true,
-                        appointment_priority: true,
-                        shift: true,
-                        patient: {
-                            select: {
-                                name: true,
-                                age: true,
-                                blood_group: true
-                            }
-                        },
-                        doctor: {
-                            select: {
-                                name: true,
-                                department: true,
-                                specialist: true
-                            }
-                        }
+                        name: true,
+                        address: true,
+                        phone: true,
+                        email: true,
                     }
                 },
                 charges: {
@@ -288,7 +277,7 @@ export const getPrintBillDetails = async (req, res) => {
                         },
                         chargeNames: {
                             select: {
-                                name: true,
+                                name: true
                             }
                         },
                         total: true,

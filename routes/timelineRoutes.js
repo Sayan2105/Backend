@@ -6,12 +6,12 @@ import { CheckPermission } from '../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/', CheckPermission('create:timeline'), createTimeline)
-router.get('/', CheckPermission('view:timeline'), getTimeLines)
+router.post('/', CheckPermission('create:Timeline'), createTimeline)
+router.get('/', CheckPermission('view:Timeline'), getTimeLines)
 
 router.route('/:id')
-    .delete(CheckPermission('delete:timeline'), deleteTimeline)
-    .put(CheckPermission('update:timeline'), updateTimeline)
+    .delete(CheckPermission('delete:Timeline'), deleteTimeline)
+    .put(CheckPermission('update:Timeline'), updateTimeline)
 
 
 export default router

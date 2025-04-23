@@ -10,13 +10,13 @@ const router = Router()
 
 // medicines
 router.route('/')
-    .post(CheckPermission('create:medicines'), createMedicine)
+    .post(CheckPermission('create:Medicines'), createMedicine)
     .get(getMedicines)
 
 router.route('/:id')
     .get( getMedicineDetails)
-    .put(CheckPermission('update:medicines'), updateMedicine)
-    .delete(CheckPermission('delete:medicines'), deleteMedicine)
+    .put(CheckPermission('update:Medicines'), updateMedicine)
+    .delete(CheckPermission('delete:Medicines'), deleteMedicine)
 
 router.get('/names/:categoryId', getMedicinesBYcategory)
 
@@ -28,10 +28,10 @@ router.get('/batch/details/:id', getMedicineBatchDetails)
 
 
 // for bills
-router.post('/bill', CheckPermission('create:pharmacy_bill'), createPharmacyBill)
-router.get('/bill/list', CheckPermission('view:pharmacy_bill'), getPharmacyBills)
-router.get('/bill/details/:id', CheckPermission('view:pharmacy_bill'), getPharmacyBillDetails)
-router.delete('/bill/:id', CheckPermission('delete:pharmacy_bill'), deletePharmacyBill)
+router.post('/bill', CheckPermission('create:Pharmacy Bill'), createPharmacyBill)
+router.get('/bill/list', CheckPermission('view:Pharmacy Bill'), getPharmacyBills)
+router.get('/bill/details/:id', CheckPermission('view:Pharmacy Bill'), getPharmacyBillDetails)
+router.delete('/bill/:id', CheckPermission('delete:Pharmacy Bill'), deletePharmacyBill)
 
 
 

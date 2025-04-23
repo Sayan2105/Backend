@@ -5,9 +5,9 @@ import { CheckPermission } from '../../../middlewares/checkPermission.js'
 
 const router = Router()
 
-router.post('/', CheckPermission('create:setupFinding'), createFindingName)
-router.put('/:id', CheckPermission('update:setupFinding'), updateFindingName)
-router.delete('/:id', CheckPermission('delete:setupFinding'), deleteFindingName)
+router.post('/', CheckPermission('create:Setup Finding'), createFindingName)
+router.put('/:id', CheckPermission('update:Setup Finding'), updateFindingName)
+router.delete('/:id', CheckPermission('delete:Setup Finding'), deleteFindingName)
 router.get('/:id', getFindingNameDetails)
 router.get('/', getFindingNames)
 
