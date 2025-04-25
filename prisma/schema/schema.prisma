@@ -38,14 +38,15 @@ model Patient {
   appointment    Appointment[]
   OPD            OPD[]
 
-  Vitals         Vitals[]
-  Operations     Operation[]
-  timelines      Timeline[]
-  PharmacyBill   PharmacyBill[]
-  RadiologyBills RadiologyBill[]
-  PathologyBill  PathologyBill[]
-  IPD            IPD[]
-  OpdMedication  OpdMedication[]
+  Vitals          Vitals[]
+  Operations      Operation[]
+  timelines       Timeline[]
+  PharmacyBill    PharmacyBill[]
+  RadiologyBills  RadiologyBill[]
+  PathologyBill   PathologyBill[]
+  IPD             IPD[]
+  OpdMedication   OpdMedication[]
+  AssignAmbulance AssignAmbulance[]
 }
 
 model Staff {

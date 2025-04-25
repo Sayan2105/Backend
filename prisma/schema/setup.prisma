@@ -26,6 +26,7 @@ model Charge_Type {
     charges            Charge[]
     RadiologyTestNames RadiologyTestName[]
     PathylogyTestName  PathylogyTestName[]
+    AssignAmbulance    AssignAmbulance[]
 }
 
 model Charge_Category {
@@ -38,6 +39,7 @@ model Charge_Category {
     charges           Charge[]
     RadiologyTestName RadiologyTestName[]
     PathylogyTestName PathylogyTestName[]
+    AssignAmbulance   AssignAmbulance[]
 }
 
 model Charge_Name {
@@ -56,6 +58,7 @@ model Charge_Name {
     charges           Charge[]
     RadiologyTestName RadiologyTestName[]
     PathylogyTestName PathylogyTestName[]
+    AssignAmbulance   AssignAmbulance[]
 }
 
 model Operation_Category {

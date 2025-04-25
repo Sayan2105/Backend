@@ -1,0 +1,39 @@
+model Ambulance {
+    id                  Int               @id @default(autoincrement())
+    vehicleNumber       String
+    model               String
+    color               String?
+    yearMade            Int
+    driverName          String
+    driverContact       String
+    driverLicenseNumber String
+    vehicleType         String
+    AssignAmbulance     AssignAmbulance[]
+}
+
+model AssignAmbulance {
+    id               String          @id
+    patientId        Int
+    patient          Patient         @relation(fields: [patientId], references: [id])
+    ambulanceId      Int
+    ambulance        Ambulance       @relation(fields: [ambulanceId], references: [id])
+    chargeTypeId     Int
+    chargeType       Charge_Type     @relation(fields: [chargeTypeId], references: [id])
+    chargeCategoryId Int
+    chargeCategory   Charge_Category @relation(fields: [chargeCategoryId], references: [id])
+    chargeNameId     Int
+    chargeName       Charge_Name     @relation(fields: [chargeNameId], references: [id])
+    kilometers       Int
+    standard_charge  Int
+    total            Int
+    net_amount       Int
+    payment_mode     String
+    payment_info     String?
+    tax              Int?            @default(0)
+    tax_amount       Int?            @default(0)
+    discount         Int?            @default(0)
+    discount_amount  Int?            @default(0)
+    date             String
+    note             String?
+    createdAt        DateTime        @default(now())
+}
