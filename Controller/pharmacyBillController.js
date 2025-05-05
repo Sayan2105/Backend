@@ -72,7 +72,7 @@ export const getPharmacyBills = async (req, res) => {
     try {
         const { search, page, limit } = req.query
 
-        const condition = {}
+        const condition = roleBasedCondition(req, true)
 
         if (search) condition.OR = [
             { id: { contains: search } },
@@ -95,6 +95,8 @@ export const getPharmacyBills = async (req, res) => {
                     patient: {
                         select: {
                             name: true,
+                            gender: true,
+                            image: true
                         }
                     }
                 },

@@ -32,6 +32,7 @@ import radiologyBillRoutes from './radiologyBillRoutes.js'
 import pathologyBillRoutes from './pathologyBillRoutes.js'
 import dischargeRoutes from './dischargeRoutes.js'
 import ambulanceRoutes from './ambulanceRoutes.js'
+import bloodBankRoutes from './bloodbankRoutes.js'
 
 
 
@@ -62,6 +63,7 @@ router.use('/api/dashboard', verifyToken, dashboardRoutes)
 router.use('/api/radiologyBill', verifyToken, radiologyBillRoutes)
 router.use('/api/pathologyBill', verifyToken, pathologyBillRoutes)
 router.use('/api/ambulance', verifyToken, ambulanceRoutes)
+router.use('/api/blood-bank', verifyToken, bloodBankRoutes)
 
 
 router.use('/api/consultantReg', verifyToken, consultantRegRoutes)

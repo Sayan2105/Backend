@@ -98,6 +98,7 @@ export const getPathologyBills = async (req, res) => {
         if (search) {
             !isNaN(search) ? condition.patientId = +search
                 : condition.OR = [
+                    { id: { contains: search } },
                     { date: { contains: search } },
                     { ipdId: search },
                     { doctor: { contains: search } },
@@ -116,7 +117,7 @@ export const getPathologyBills = async (req, res) => {
                     ipdId: true,
                     patientId: true,
                     patient: {
-                        select: { name: true }
+                        select: { name: true, gender: true, image: true }
                     },
                     date: true,
                     additionalTax: true,
@@ -171,7 +172,7 @@ export const getPathologyBillDetails = async (req, res) => {
             where: { id },
             include: {
                 patient: {
-                    select: { name: true, age: true, gender: true, blood_group: true }
+                    select: { name: true, age: true, gender: true, blood_group: true, address: true, email: true, phone: true }
                 },
                 PathologyBillItems: {
                     select: {

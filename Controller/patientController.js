@@ -185,12 +185,14 @@ export const deletePatient = async (req, res) => {
 
         const id = +req.params.id
 
+        console.log(id)
+
         await prisma.patient.delete({
             where: { id }
         })
 
         return res.send({
-            message: 'Deatils deleted successfully'
+            message: 'Details deleted successfully'
         })
 
     } catch (error) {
@@ -207,7 +209,9 @@ export const deletePatient = async (req, res) => {
 
 export const ResetPassword = async (req, res) => {
     try {
+
         const id = +req.params.id
+
         const { password } = req.body
 
         const { user } = req

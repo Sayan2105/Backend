@@ -6,7 +6,8 @@ import {
     getIPDs,
     getIpdById,
     getIpdTreatmentHistory,
-    getIpdOverview
+    getIpdOverview,
+    getIpdBillByIpdId
 } from '../Controller/IpdController.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
@@ -26,6 +27,8 @@ router.route('/:id')
 
 router.get('/t/history', getIpdTreatmentHistory)
 
-router.get('/overview/:ipdId' , getIpdOverview)
+router.get('/overview/:ipdId', getIpdOverview)
+
+router.get('/bill/:ipdId', getIpdBillByIpdId)
 
 export default router

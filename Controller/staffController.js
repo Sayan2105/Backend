@@ -7,7 +7,7 @@ export const createStaff = async (req, res) => {
 
     try {
 
-        const { name, role, fees, designation, department, specialist, father_name, mother_name, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
+        const { name, role, fees, salary, designation, department, specialist, father_name, mother_name, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
 
         const staff = await prisma.staff.findFirst({
             where: { email }
@@ -31,6 +31,7 @@ export const createStaff = async (req, res) => {
                 designation,
                 department,
                 fees,
+                salary,
                 specialist,
                 father_name,
                 mother_name,
@@ -137,7 +138,8 @@ export const getStaffsList = async (req, res) => {
                     role: true,
                     image: true,
                     gender: true,
-                    role: true
+                    role: true,
+                    specialist: true
                 },
                 skip: Skip,
                 take: Limit,
@@ -171,7 +173,7 @@ export const updateStaff = async (req, res) => {
 
     try {
 
-        const { role, designation, department, specialist, name, father_name, mother_name, fees, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
+        const { role, designation, department, specialist, name, father_name, mother_name, fees, salary, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
 
         const id = +req.params.id
 
@@ -207,6 +209,7 @@ export const updateStaff = async (req, res) => {
                 date_of_joining,
                 phone,
                 fees,
+                salary,
                 emergency_contact,
                 email,
                 image,

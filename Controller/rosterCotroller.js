@@ -111,7 +111,9 @@ export const getRosterList = async (req, res) => {
                     staff: {
                         select: {
                             name: true,
-                            department: true
+                            department: true,
+                            gender: true,
+                            image: true,
                         }
                     }
                 },

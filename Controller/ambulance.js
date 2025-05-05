@@ -178,6 +178,8 @@ export const getAssignAmbulances = async (req, res) => {
                             address: true,
                             phone: true,
                             email: true,
+                            image: true,
+                            gender: true
                         }
                     },
                     ambulanceId: true,

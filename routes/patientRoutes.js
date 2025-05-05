@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { registerPatient, getPatients, getPatientDetails, updatePatient, deletePatient, ResetPassword, getPatientCumulativeReport } from '../Controller/patientController.js'
-import {verifyToken} from '../middlewares/AuthMiddleware.js'
+import { verifyToken } from '../middlewares/AuthMiddleware.js'
 
 
 const router = Router()
@@ -14,7 +14,7 @@ router.route('/:id')
     .put(verifyToken, updatePatient)
     .delete(verifyToken, deletePatient)
 
-router.put('/reset/:id', ResetPassword)
+router.put('/reset/:id', verifyToken, ResetPassword)
 router.get('/cumulativeReport/:id', getPatientCumulativeReport)
 
 

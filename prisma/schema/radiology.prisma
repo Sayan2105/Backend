@@ -1,0 +1,60 @@
+model RadiologyBill {
+    id                  String              @id
+    doctor              String?
+    ipdId               String?
+    patientId           Int
+    patient             Patient             @relation(fields: [patientId], references: [id])
+    date                String
+    previousReportValue String?
+    additionalTax       Int?                @default(0)
+    discount            Int?                @default(0)
+    net_amount          Int
+    payment_mode        String
+    note                String?
+    createdAt           DateTime            @default(now())
+    RadiologyBillItems  RadiologyBillItem[]
+}
+
+model RadiologyBillItem {
+    id                    Int                    @id @default(autoincrement())
+    billId                String
+    bill                  RadiologyBill          @relation(fields: [billId], references: [id], onDelete: Cascade)
+    testNameId            Int
+    testName              RadiologyTestName      @relation(fields: [testNameId], references: [id], onDelete: Cascade)
+    reportDays            Int
+    reportDate            String
+    tax                   Int
+    amount                Int
+    RadioSampleCollection RadioSampleCollection?
+    RadiologyReport       RadiologyReport?
+}
+
+model RadioSampleCollection {
+    id      Int               @id @default(autoincrement())
+    itemId  Int               @unique
+    item    RadiologyBillItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    staffId Int
+    staff   Staff             @relation(fields: [staffId], references: [id])
+    date    String
+    center  String
+}
+
+model RadiologyReport {
+    id           Int                 @id @default(autoincrement())
+    itemId       Int                 @unique
+    item         RadiologyBillItem   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    staffId      Int
+    staff        Staff               @relation(fields: [staffId], references: [id])
+    date         String
+    result       String?
+    reportValues RadioReportValues[]
+}
+
+model RadioReportValues {
+    id          Int                @id @default(autoincrement())
+    reportId    Int
+    report      RadiologyReport    @relation(fields: [reportId], references: [id], onDelete: Cascade)
+    parameterId Int
+    parameter   RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
+    reportValue String
+}

@@ -12,13 +12,27 @@ export const getPatientDashTotalCount = async (req, res) => {
     try {
         const id = +req.params.id
 
-        const [appointments, opds, pharmacies] = await prisma.$transaction([
+        const [appointments, opds, pharmacies, radiology, pathology, issueBlood, issueBloodComponent, ambulance] = await prisma.$transaction([
             prisma.appointment.count({ where: { patientId: id } }),
             prisma.oPD.count({ where: { patientId: id } }),
             prisma.pharmacyBill.count({ where: { patientId: id } }),
+            prisma.radiologyBill.count({ where: { patientId: id } }),
+            prisma.pathologyBill.count({ where: { patientId: id } }),
+            prisma.issueBlood.count({ where: { patientId: id } }),
+            prisma.issueBloodComponent.count({ where: { patientId: id } }),
+            prisma.assignAmbulance.count({ where: { patientId: id } }),
         ])
 
-        res.json({ appointments, opds, pharmacies })
+        res.json({
+            appointments,
+            opds,
+            pharmacies,
+            radiology,
+            pathology,
+            issueBlood,
+            issueBloodComponent,
+            ambulance
+        })
     } catch (error) {
         res.status(400).json({
             message: error.message
@@ -28,7 +42,7 @@ export const getPatientDashTotalCount = async (req, res) => {
 
 
 
-export const getPatientTotalExpenses = async (req , res) => {
+export const getPatientTotalExpenses = async (req, res) => {
     try {
 
         const id = +req.params.id
@@ -75,7 +89,7 @@ export const getPatientYearlyAppointmentsReport = async (req, res) => {
         const endDate = `${YEAR}-12-31`;
 
         const data = await prisma.$queryRaw`
-       SELECT 
+       SELECT
     m.month,
     COALESCE(COUNT(a.appointment_date), 0) AS appointments
 FROM (

@@ -18,7 +18,10 @@ export const getAdminDashTotalCount = async (req, res) => {
             { _sum: { total_amount: pharmacyExpenses } },
             { _sum: { net_amount: radiologyIncome } },
             { _sum: { net_amount: pathologyIncome } },
-            pathologyBills, radiologyBills, pharmacyBills, purchases, medicines, opds] = await prisma.$transaction([
+            { _sum: { net_amount: ambulanceIncome } },
+            { _sum: { net_amount: issueBloodIncome } },
+            { _sum: { net_amount: issueBloodComponentIncome } },
+            purchases, medicines, opds, ambulanceBills] = await prisma.$transaction([
 
                 prisma.payment.aggregate({
                     _sum: { amount: true }
@@ -49,11 +52,18 @@ export const getAdminDashTotalCount = async (req, res) => {
                     _sum: { net_amount: true }
                 }),
 
-                prisma.pathologyBill.count(),
+                prisma.assignAmbulance.aggregate({
+                    _sum: { net_amount: true }
+                }),
 
-                prisma.radiologyBill.count(),
+                prisma.issueBlood.aggregate({
+                    _sum: { net_amount: true }
+                }),
 
-                prisma.pharmacyBill.count(),
+                prisma.issueBloodComponent.aggregate({
+                    _sum: { net_amount: true }
+                }),
+
 
                 prisma.purchaseMedicine.count(),
 
@@ -61,11 +71,24 @@ export const getAdminDashTotalCount = async (req, res) => {
 
                 prisma.oPD.count({ where: condition }),
 
+                prisma.assignAmbulance.count(),
             ])
 
         const expenses = (purchasedMedicine) // for adding more
 
-        res.json({ opdIncome, appointmentIncome, pharmacyIncome, radiologyIncome, pathologyIncome, pathologyBills, expenses, opds, radiologyBills, pharmacyBills, purchases, pharmacyExpenses, medicines })
+        res.json({
+            opdIncome,
+            appointmentIncome,
+            pharmacyIncome,
+            radiologyIncome,
+            pathologyIncome,
+            expenses, opds,
+            purchases,
+            pharmacyExpenses,
+            medicines,
+            ambulanceIncome,
+            bloodBankIncome: (issueBloodIncome + issueBloodComponentIncome),
+        })
     } catch (error) {
         res.status(400).json({
             message: error.message
@@ -90,7 +113,7 @@ export const getAdminDash_MM_IncExp = async (req, res) => {
 
             // For OPD income (payment model) - returns all 12 months
             prisma.$queryRaw`
-                SELECT 
+                SELECT
                     m.month,
                     COALESCE(SUM(p.amount), 0) AS income
                 FROM (
@@ -174,6 +197,9 @@ export const getAdminDashVisitors = async (req, res) => {
             { _count: pharmacyVisitors },
             { _count: totalAppointments },
             { _count: radiologyVisitors },
+            { _count: ambulanceVisitors },
+            { _count: bloodBankVisitors },
+            { _count: issueBloodComponentVisitors },
             { _count: pathologyVisitors }] = await prisma.$transaction([
 
                 prisma.oPD.aggregate({
@@ -229,15 +255,48 @@ export const getAdminDashVisitors = async (req, res) => {
                     _count: true
                 }),
 
+                prisma.assignAmbulance.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                }),
+
+                prisma.issueBlood.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                }),
+
+                prisma.issueBloodComponent.aggregate({
+                    where: {
+                        AND: [
+                            { date: { gte: startDate } },
+                            { date: { lte: endDate } },
+                        ]
+                    },
+                    _count: true
+                }),
+
             ])
 
         const visitorsData = [
-            { service: "OPD", visitors: opdVisitors, fill: "var(--color-chrome)" },
-            { service: "Pharmacy", visitors: pharmacyVisitors, fill: "var(--color-other)" },
-            { service: "Appointment", visitors: totalAppointments, fill: "var(--color-firefox)" },
-            { service: "Radiology", visitors: radiologyVisitors, fill: "var(--color-safari)" },
-            { service: "Pathylogy", visitors: pathologyVisitors, fill: "var(--color-edge)" },
+            { browser: "OPD", visitors: opdVisitors, fill: "var(--color-chrome)" },
+            { browser: "Pharmacy", visitors: pharmacyVisitors, fill: "var(--color-other)" },
+            { browser: "Appointment", visitors: totalAppointments, fill: "var(--color-firefox)" },
+            { browser: "Radiology", visitors: radiologyVisitors, fill: "var(--color-safari)" },
+            { browser: "Pathylogy", visitors: pathologyVisitors, fill: "var(--color-edge)" },
+            { browser: "Ambulance", visitors: ambulanceVisitors, fill: "var(--color-arc)" },
+            { browser: "Blood Bank", visitors: (bloodBankVisitors + issueBloodComponentVisitors), fill: "var(--color-opera)" },
         ]
+
 
         res.json(visitorsData)
     } catch (error) {

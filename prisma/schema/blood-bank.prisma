@@ -1,0 +1,88 @@
+model Donor {
+    id          Int        @id @default(autoincrement())
+    name        String
+    dob         String
+    blood_group String
+    gender      String
+    father_name String?
+    contact     String?
+    Donation    Donation[]
+}
+
+model Donation {
+    id          Int    @id @default(autoincrement())
+    donorId     Int
+    donor       Donor  @relation(fields: [donorId], references: [id])
+    blood_group String
+    bag         String @unique
+    expiry      String
+    status      STATUS @default(AVAILABLE)
+}
+
+enum STATUS {
+    USED
+    AVAILABLE
+}
+
+model IssueBlood {
+    id               String          @id
+    patientId        Int
+    patient          Patient         @relation(fields: [patientId], references: [id])
+    doctor           String
+    blood_group      String
+    date             String
+    bag              String          @unique
+    chargeTypeId     Int
+    chargeType       Charge_Type     @relation(fields: [chargeTypeId], references: [id])
+    chargeCategoryId Int
+    chargeCategory   Charge_Category @relation(fields: [chargeCategoryId], references: [id])
+    chargeNameId     Int
+    chargeName       Charge_Name     @relation(fields: [chargeNameId], references: [id])
+    standard_charge  Int
+    tax              Int
+    taxRate          Int
+    discount         Int
+    discountRate     Int
+    payment_mode     String
+    payment_info     String?
+    note             String?
+    net_amount       Int
+    createdAt        DateTime        @default(now())
+}
+
+model BloodComponent {
+    id          Int     @id @default(autoincrement())
+    name        String
+    lot         Int
+    institution String?
+    bag         String  @unique
+    blood_group String
+    status      STATUS  @default(AVAILABLE)
+}
+
+model IssueBloodComponent {
+    id               String          @id
+    patientId        Int
+    patient          Patient         @relation(fields: [patientId], references: [id])
+    doctor           String
+    blood_group      String
+    component        String
+    date             String
+    bag              String          @unique
+    chargeTypeId     Int
+    chargeType       Charge_Type     @relation(fields: [chargeTypeId], references: [id])
+    chargeCategoryId Int
+    chargeCategory   Charge_Category @relation(fields: [chargeCategoryId], references: [id])
+    chargeNameId     Int
+    chargeName       Charge_Name     @relation(fields: [chargeNameId], references: [id])
+    standard_charge  Int
+    tax              Int
+    taxRate          Int
+    discount         Int
+    discountRate     Int
+    payment_mode     String
+    payment_info     String?
+    note             String?
+    net_amount       Int
+    createdAt        DateTime        @default(now())
+}

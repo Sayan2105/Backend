@@ -13,52 +13,58 @@ model Charge_Tax {
 }
 
 model Charge_Type {
-    id                 Int                 @id @default(autoincrement())
-    charge_type        String
-    opd                Boolean             @default(false)
-    ipd                Boolean             @default(false)
-    appointment        Boolean             @default(false)
-    pathology          Boolean             @default(false)
-    radiology          Boolean             @default(false)
-    blood_bank         Boolean             @default(false)
-    ambulance          Boolean             @default(false)
-    Charge_Category    Charge_Category[]
-    charges            Charge[]
-    RadiologyTestNames RadiologyTestName[]
-    PathylogyTestName  PathylogyTestName[]
-    AssignAmbulance    AssignAmbulance[]
+    id                  Int                   @id @default(autoincrement())
+    charge_type         String
+    opd                 Boolean               @default(false)
+    ipd                 Boolean               @default(false)
+    appointment         Boolean               @default(false)
+    pathology           Boolean               @default(false)
+    radiology           Boolean               @default(false)
+    blood_bank          Boolean               @default(false)
+    ambulance           Boolean               @default(false)
+    Charge_Category     Charge_Category[]
+    charges             Charge[]
+    RadiologyTestNames  RadiologyTestName[]
+    PathylogyTestName   PathylogyTestName[]
+    AssignAmbulance     AssignAmbulance[]
+    IsuueBlood          IssueBlood[]
+    IssueBloodComponent IssueBloodComponent[]
 }
 
 model Charge_Category {
-    id                Int                 @id @default(autoincrement())
-    category          String
-    chargeTypeId      Int
-    chargeType        Charge_Type         @relation(fields: [chargeTypeId], references: [id])
-    description       String?
-    chargerNames      Charge_Name[]
-    charges           Charge[]
-    RadiologyTestName RadiologyTestName[]
-    PathylogyTestName PathylogyTestName[]
-    AssignAmbulance   AssignAmbulance[]
+    id                  Int                   @id @default(autoincrement())
+    category            String
+    chargeTypeId        Int
+    chargeType          Charge_Type           @relation(fields: [chargeTypeId], references: [id])
+    description         String?
+    chargerNames        Charge_Name[]
+    charges             Charge[]
+    RadiologyTestName   RadiologyTestName[]
+    PathylogyTestName   PathylogyTestName[]
+    AssignAmbulance     AssignAmbulance[]
+    IsuueBlood          IssueBlood[]
+    IssueBloodComponent IssueBloodComponent[]
 }
 
 model Charge_Name {
-    id                Int                 @id @default(autoincrement())
-    name              String
-    categoryId        Int
-    chargeCategory    Charge_Category     @relation(fields: [categoryId], references: [id])
-    standard_charge   Int
-    tpa               Int
-    unitId            Int
-    unit              Charge_Unit?        @relation(fields: [unitId], references: [id])
-    taxId             Int                 @default(0)
-    tax               Charge_Tax?         @relation(fields: [taxId], references: [id])
-    tax_percentage    Int
-    description       String?
-    charges           Charge[]
-    RadiologyTestName RadiologyTestName[]
-    PathylogyTestName PathylogyTestName[]
-    AssignAmbulance   AssignAmbulance[]
+    id                  Int                   @id @default(autoincrement())
+    name                String
+    categoryId          Int
+    chargeCategory      Charge_Category       @relation(fields: [categoryId], references: [id])
+    standard_charge     Int
+    tpa                 Int
+    unitId              Int
+    unit                Charge_Unit?          @relation(fields: [unitId], references: [id])
+    taxId               Int                   @default(0)
+    tax                 Charge_Tax?           @relation(fields: [taxId], references: [id])
+    tax_percentage      Int
+    description         String?
+    charges             Charge[]
+    RadiologyTestName   RadiologyTestName[]
+    PathylogyTestName   PathylogyTestName[]
+    AssignAmbulance     AssignAmbulance[]
+    IsuueBlood          IssueBlood[]
+    IssueBloodComponent IssueBloodComponent[]
 }
 
 model Operation_Category {
@@ -165,58 +171,36 @@ model Permission {
     role   Role   @relation(fields: [roleId], references: [id])
 }
 
-model RadiologyUnit {
-    id                  Int                  @id @default(autoincrement())
-    name                String
-    RadiologyParameters RadiologyParameter[]
+model SetupFloor {
+    id            Int             @id @default(autoincrement())
+    name          String
+    description   String?
+    SetupBedGroup SetupBedGroup[]
 }
 
-model RadiologyParameter {
-    id                     Int                      @id @default(autoincrement())
-    name                   String
-    unitId                 Int
-    unit                   RadiologyUnit            @relation(fields: [unitId], references: [id])
-    from                   String
-    to                     String?
-    note                   String
-    RadioTestNameParameter RadioTestNameParameter[]
-    RadioReportValues      RadioReportValues[]
+model SetupBedGroup {
+    id          Int        @id @default(autoincrement())
+    name        String
+    floorId     Int
+    floor       SetupFloor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+    description String?
+    SetupBed    SetupBed[]
+    IPD         IPD[]
 }
 
-model RadiologyCategory {
-    id        Int                 @id @default(autoincrement())
-    name      String
-    testNames RadiologyTestName[]
+model SetupBed {
+    id      Int            @id @default(autoincrement())
+    name    String
+    groupId Int
+    group   SetupBedGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+    status  SetupBedStatus @default(Active)
+    IPD     IPD?
 }
 
-model RadiologyTestName {
-    id                     Int                      @id @default(autoincrement())
-    name                   String
-    shortName              String
-    testType               String
-    categoryId             Int
-    category               RadiologyCategory        @relation(fields: [categoryId], references: [id])
-    reportDays             Int
-    method                 String?
-    chargeTypeId           Int
-    chargeType             Charge_Type              @relation(fields: [chargeTypeId], references: [id])
-    chargeCategoryId       Int
-    chargeCategory         Charge_Category          @relation(fields: [chargeCategoryId], references: [id])
-    chargeNameId           Int
-    chargeName             Charge_Name              @relation(fields: [chargeNameId], references: [id])
-    standardCharge         Int
-    tax                    Int
-    amount                 Int
-    RadioTestNameParameter RadioTestNameParameter[]
-    RadiologyBillItem      RadiologyBillItem[]
-}
-
-model RadioTestNameParameter {
-    id            Int                @id @default(autoincrement())
-    radioTestId   Int
-    radioTestName RadiologyTestName  @relation(fields: [radioTestId], references: [id], onDelete: Cascade)
-    parameterId   Int
-    parameter     RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
+enum SetupBedStatus {
+    Active
+    Alloted
+    Deactivated
 }
 
 model PathologyUnit {
@@ -273,34 +257,56 @@ model PathTestNameParameter {
     parameter    PathologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
 }
 
-model SetupFloor {
-    id            Int             @id @default(autoincrement())
-    name          String
-    description   String?
-    SetupBedGroup SetupBedGroup[]
+model RadiologyUnit {
+    id                  Int                  @id @default(autoincrement())
+    name                String
+    RadiologyParameters RadiologyParameter[]
 }
 
-model SetupBedGroup {
-    id          Int        @id @default(autoincrement())
-    name        String
-    floorId     Int
-    floor       SetupFloor @relation(fields: [floorId], references: [id], onDelete: Cascade)
-    description String?
-    SetupBed    SetupBed[]
-    IPD         IPD[]
+model RadiologyParameter {
+    id                     Int                      @id @default(autoincrement())
+    name                   String
+    unitId                 Int
+    unit                   RadiologyUnit            @relation(fields: [unitId], references: [id])
+    from                   String
+    to                     String?
+    note                   String
+    RadioTestNameParameter RadioTestNameParameter[]
+    RadioReportValues      RadioReportValues[]
 }
 
-model SetupBed {
-    id      Int            @id @default(autoincrement())
-    name    String
-    groupId Int
-    group   SetupBedGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
-    status  SetupBedStatus @default(Active)
-    IPD     IPD?
+model RadiologyCategory {
+    id        Int                 @id @default(autoincrement())
+    name      String
+    testNames RadiologyTestName[]
 }
 
-enum SetupBedStatus {
-    Active
-    Alloted
-    Deactivated
+model RadiologyTestName {
+    id                     Int                      @id @default(autoincrement())
+    name                   String
+    shortName              String
+    testType               String
+    categoryId             Int
+    category               RadiologyCategory        @relation(fields: [categoryId], references: [id])
+    reportDays             Int
+    method                 String?
+    chargeTypeId           Int
+    chargeType             Charge_Type              @relation(fields: [chargeTypeId], references: [id])
+    chargeCategoryId       Int
+    chargeCategory         Charge_Category          @relation(fields: [chargeCategoryId], references: [id])
+    chargeNameId           Int
+    chargeName             Charge_Name              @relation(fields: [chargeNameId], references: [id])
+    standardCharge         Int
+    tax                    Int
+    amount                 Int
+    RadioTestNameParameter RadioTestNameParameter[]
+    RadiologyBillItem      RadiologyBillItem[]
+}
+
+model RadioTestNameParameter {
+    id            Int                @id @default(autoincrement())
+    radioTestId   Int
+    radioTestName RadiologyTestName  @relation(fields: [radioTestId], references: [id], onDelete: Cascade)
+    parameterId   Int
+    parameter     RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
 }

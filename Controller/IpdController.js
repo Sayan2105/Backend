@@ -1,7 +1,7 @@
 import prisma from '../database/config.js'
-import {uID} from '../helpers/uidGenerator.js'
-import {getPagination} from '../helpers/pagination.js'
-import {roleBasedCondition} from '../utils/roleBasedCondition.js'
+import { uID } from '../helpers/uidGenerator.js'
+import { getPagination } from '../helpers/pagination.js'
+import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 
 
 export const createIpd = async (req, res) => {
@@ -26,7 +26,7 @@ export const createIpd = async (req, res) => {
         const id = uID('IPDNO')
 
         const data = await prisma.patient.findUnique({
-            where: {id: patientId},
+            where: { id: patientId },
             select: {
                 isInIpd: true
             }
@@ -57,13 +57,13 @@ export const createIpd = async (req, res) => {
                 }
             }),
             prisma.setupBed.update({
-                where: {id: bedId},
+                where: { id: bedId },
                 data: {
                     status: 'Alloted'
                 }
             }),
             prisma.patient.update({
-                where: {id: patientId},
+                where: { id: patientId },
                 data: {
                     isInIpd: true
                 }
@@ -107,21 +107,21 @@ export const updateIpd = async (req, res) => {
         await prisma.$transaction(async (tx) => {
 
             const IPD = await tx.iPD.findUnique({
-                where: {id},
-                select: {bedId: true}
+                where: { id },
+                select: { bedId: true }
             })
 
 
             // order should be done before update
             await tx.setupBed.update({
-                where: {id: IPD.bedId},
+                where: { id: IPD.bedId },
                 data: {
                     status: 'Active'
                 }
             })
 
             await tx.iPD.update({
-                where: {id},
+                where: { id },
                 data: {
                     patientId,
                     date,
@@ -141,7 +141,7 @@ export const updateIpd = async (req, res) => {
 
             // new bed updated whether user is alloted changes or not
             await tx.setupBed.update({
-                where: {id: bedId},
+                where: { id: bedId },
                 data: {
                     status: 'Alloted'
                 }
@@ -172,23 +172,23 @@ export const deleteIpd = async (req, res) => {
         await prisma.$transaction(async (tx) => {
 
             const IPD = await tx.iPD.findUnique({
-                where: {id},
-                select: {bedId: true, patientId: true}
+                where: { id },
+                select: { bedId: true, patientId: true }
             })
 
             await tx.iPD.delete({
-                where: {id}
+                where: { id }
             })
 
             await tx.setupBed.update({
-                where: {id: IPD.bedId},
+                where: { id: IPD.bedId },
                 data: {
                     status: 'Active'
                 }
             })
 
             await tx.patient.update({
-                where: {id: IPD.patientId},
+                where: { id: IPD.patientId },
                 data: {
                     isInIpd: false
                 }
@@ -213,27 +213,28 @@ export const deleteIpd = async (req, res) => {
 export const getIPDs = async (req, res) => {
     try {
 
-        const {page, limit, search} = req.query
+        const { page, limit, search } = req.query
 
         const condition = roleBasedCondition(req)
 
         if (search) {
             !isNaN(search) ?
                 (condition.OR = [
-                    {patientId: parseInt(search)},
-                    {doctorId: parseInt(search)},
+                    { patientId: parseInt(search) },
+                    { doctorId: parseInt(search) },
                 ])
                 :
                 condition.OR = [
-                    {id: {contains: search}},
-                    {doctor: {name: {contains: search}}},
-                    {date: {contains: search}}
+                    { id: { contains: search } },
+                    { doctor: { name: { contains: search } } },
+                    { patient: { name: { contains: search } } },
+                    { date: { contains: search } }
                 ]
         }
 
 
         // Pagination
-        const {take, skip} = getPagination(page, limit)
+        const { take, skip } = getPagination(page, limit)
 
 
         const [data, total_count] = await prisma.$transaction([
@@ -243,7 +244,7 @@ export const getIPDs = async (req, res) => {
                     id: true,
                     date: true,
                     Prescription: {
-                        select: {id: true}
+                        select: { id: true }
                     },
                     symptom_type: true,
                     patientId: true,
@@ -251,18 +252,18 @@ export const getIPDs = async (req, res) => {
                     bedGroupId: true,
                     bedId: true,
                     casualty: true,
-                    patient: {select: {name: true, phone: true}},
-                    doctor: {select: {name: true}},
-                    bedGroup: {select: {name: true}},
-                    bed: {select: {name: true}}
+                    patient: { select: { name: true, phone: true, gender: true, image: true } },
+                    doctor: { select: { name: true, gender: true, image: true } },
+                    bedGroup: { select: { name: true } },
+                    bed: { select: { name: true } }
                 },
                 skip,
                 take,
                 orderBy: {
-                    id: 'desc'
+                    createdAt: 'desc'
                 }
             }),
-            prisma.iPD.count({where: condition})  // getting count based on search too
+            prisma.iPD.count({ where: condition })  // getting count based on search too
         ])
 
         return res.send({
@@ -288,12 +289,12 @@ export const getIpdById = async (req, res) => {
 
         const id = req.params.id
         const data = await prisma.iPD.findUnique({
-            where: {id},
+            where: { id },
             include: {
-                patient: {select: {name: true, phone: true}},
-                doctor: {select: {name: true}},
-                bedGroup: {select: {name: true}},
-                bed: {select: {name: true}}
+                patient: { select: { name: true, phone: true } },
+                doctor: { select: { name: true } },
+                bedGroup: { select: { name: true } },
+                bed: { select: { name: true } }
             }
         })
 
@@ -320,7 +321,7 @@ export const getIpdOverview = async (req, res) => {
         console.log(id)
 
         const data = await prisma.iPD.findUnique({
-            where: {id},
+            where: { id },
             select: {
                 id: true,
                 patientId: true,
@@ -359,8 +360,8 @@ export const getIpdOverview = async (req, res) => {
                 Timeline: true,
                 medications: {
                     select: {
-                        medicine: {select: {name: true}},
-                        category: {select: {name: true}},
+                        medicine: { select: { name: true } },
+                        category: { select: { name: true } },
                         time: true,
                         date: true,
                         dose: true,
@@ -371,14 +372,14 @@ export const getIpdOverview = async (req, res) => {
                         id: true,
                         date: true,
                         ot_technician: true,
-                        operationName: {select: {name: true}},
-                        operationCategory: {select: {name: true}},
+                        operationName: { select: { name: true } },
+                        operationCategory: { select: { name: true } },
                     }
                 },
                 Charge: {
                     select: {
                         date: true,
-                        chargeNames: {select: {name: true}},
+                        chargeNames: { select: { name: true } },
                         standard_charge: true,
                         tpa: true,
                         net_amount: true,
@@ -399,14 +400,14 @@ export const getIpdOverview = async (req, res) => {
                             select: {
                                 name: true,
                                 floor: {
-                                    select: {name: true}
+                                    select: { name: true }
                                 }
                             }
                         }
                     }
                 },
-                Discharge:{
-                    select:{
+                Discharge: {
+                    select: {
                         id: true,
                     }
                 }
@@ -429,17 +430,17 @@ export const getIpdOverview = async (req, res) => {
 // Patient Treatment History
 export const getIpdTreatmentHistory = async (req, res) => {
     try {
-        const {page, limit, search, ipdId} = req.query
+        const { page, limit, search, ipdId } = req.query
 
         const condition = {}
 
         if (ipdId) {
             const user = await prisma.iPD.findUnique({
-                where: {id: ipdId},
-                select: {doctorId: true, patientId: true}
+                where: { id: ipdId },
+                select: { doctorId: true, patientId: true }
             })
             req.user.role === 'doctor' ?
-                (condition.AND = [{doctorId: user.doctorId}, {patientId: user.patientId}])
+                (condition.AND = [{ doctorId: user.doctorId }, { patientId: user.patientId }])
                 :
                 (condition.patientId = user.patientId)
         }
@@ -447,7 +448,7 @@ export const getIpdTreatmentHistory = async (req, res) => {
         if (search) condition.date = search
 
         // pagination
-        const {take, skip} = getPagination(page, limit)
+        const { take, skip } = getPagination(page, limit)
 
         const [data, total_count] = await prisma.$transaction([
             prisma.iPD.findMany({
@@ -457,9 +458,9 @@ export const getIpdTreatmentHistory = async (req, res) => {
                     date: true,
                     symptom_type: true,
                     casualty: true,
-                    doctor: {select: {name: true}},
-                    bedGroup: {select: {name: true}},
-                    bed: {select: {name: true}}
+                    doctor: { select: { name: true } },
+                    bedGroup: { select: { name: true } },
+                    bed: { select: { name: true } }
                 },
                 skip,
                 take,
@@ -468,12 +469,12 @@ export const getIpdTreatmentHistory = async (req, res) => {
                 }
             }),
 
-            prisma.iPD.count({where: condition}) // getting count conditionally too
+            prisma.iPD.count({ where: condition }) // getting count conditionally too
         ])
 
         const total_pages = Math.ceil(total_count / take) || 0
 
-        return res.json({data, total_pages})
+        return res.json({ data, total_pages })
 
     } catch (error) {
 
@@ -489,5 +490,55 @@ export const getIpdTreatmentHistory = async (req, res) => {
 
 
 
+// charges
 
+export const getIpdBillByIpdId = async (req, res) => {
+    try {
 
+        const ipdId = req.params.ipdId
+
+        const data = await prisma.iPD.findUnique({
+            where: { id: ipdId },
+            select: {
+                id: true,
+                patientId: true,
+                patient: {
+                    select: {
+                        name: true,
+                        address: true,
+                        phone: true,
+                        email: true,
+                    }
+                },
+                Charge: {
+                    select: {
+                        chargeCategory: {
+                            select: {
+                                category: true
+                            }
+                        },
+                        chargeNames: {
+                            select: {
+                                name: true
+                            }
+                        },
+                        total: true,
+                        discount: true,
+                        standard_charge: true,
+                        tax: true,
+                        tpa: true,
+                        net_amount: true
+                    }
+                }
+            }
+        })
+
+        res.json(data)
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}

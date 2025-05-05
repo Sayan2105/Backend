@@ -73,14 +73,17 @@ export const getOPDs = async (req, res) => {
                     patient: {
                         select: {
                             name: true,
-                            gender: true
+                            gender: true,
+                            image: true
                         }
                     },
 
                     doctor: {
                         select: {
                             name: true,
-                            specialist: true
+                            specialist: true,
+                            gender: true,
+                            image: true
                         }
                     },
                     prescriptions: {

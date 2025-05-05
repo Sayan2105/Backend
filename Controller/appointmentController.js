@@ -91,10 +91,21 @@ export const appointments = async (req, res) => {
         const [data, total_count] = await prisma.$transaction([
             prisma.appointment.findMany({
                 where: condition,
-                include: {
+                select: {
+                    id: true,
+                    doctorId: true,
+                    patientId: true,
+                    fees: true,
+                    shift: true,
+                    appointment_date: true,
+                    status: true,
+                    discount: true,
+                    net_amount: true,
                     doctor: {
                         select: {
-                            name: true
+                            name: true,
+                            gender: true,
+                            image: true
                         }
                     },
                     patient: {
@@ -104,6 +115,7 @@ export const appointments = async (req, res) => {
                             gender: true,
                             address: true,
                             email: true,
+                            image: true,
                         }
                     }
                 },

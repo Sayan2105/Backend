@@ -1,0 +1,89 @@
+model Medicine {
+    id                  Int                 @id @default(autoincrement())
+    name                String
+    categoryId          Int
+    category            Medicine_Category   @relation(fields: [categoryId], references: [id])
+    companyId           Int
+    company             Medicine_Company    @relation(fields: [companyId], references: [id])
+    composition         String
+    groupId             Int
+    group               Medicine_Group      @relation(fields: [groupId], references: [id])
+    unitId              Int
+    unit                Medicine_Unit       @relation(fields: [unitId], references: [id])
+    min_level           String
+    reorder_level       String
+    vat                 String
+    rack_no             String
+    note                String
+    PurchaseMedicine    PurchaseMedicine[]
+    OpdMedication       OpdMedication[]
+    PrescMedicines      PrescMedicine[]
+    MedicineInventories MedicineInventory[]
+    PharmacyBillItem    PharmacyBillItem[]
+}
+
+model PurchaseMedicine {
+    id                String             @id
+    categoryId        Int
+    category          Medicine_Category  @relation(fields: [categoryId], references: [id])
+    medicineId        Int
+    medicine          Medicine           @relation(fields: [medicineId], references: [id])
+    supplier_name     String
+    batch_no          String
+    purchase_date     String
+    expiry_date       String
+    MRP               String
+    sale_price        String?
+    packing_quantity  String?
+    quantity          Int
+    purchase_price    String
+    tax               String?
+    discount          String?
+    amount            Int?
+    total_amount      Int?
+    payment_mode      String
+    note              String?
+    MedicineInventory MedicineInventory?
+    createdAt         DateTime           @default(now())
+}
+
+model MedicineInventory {
+    id               Int                @id @default(autoincrement())
+    medicineId       Int
+    medicine         Medicine           @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+    purchaseId       String             @unique // here we have not use optional (?)
+    purchaseMedicine PurchaseMedicine   @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+    quantity         Int
+    expiryDate       DateTime
+    PharmacyBillItem PharmacyBillItem[]
+}
+
+model PharmacyBill {
+    id         String             @id
+    opdId      String?
+    patientId  Int
+    patient    Patient            @relation(fields: [patientId], references: [id])
+    doctor     String?
+    date       String
+    discount   Int                @default(0)
+    net_amount Int
+    note       String?
+    items      PharmacyBillItem[]
+    createdAt  DateTime           @default(now())
+}
+
+model PharmacyBillItem {
+    id             Int               @id @default(autoincrement())
+    categoryId     Int
+    category       Medicine_Category @relation(fields: [categoryId], references: [id])
+    medicineId     Int
+    medicine       Medicine          @relation(fields: [medicineId], references: [id])
+    batchId        Int
+    batch          MedicineInventory @relation(fields: [batchId], references: [id])
+    quantity       Int
+    salePrice      Int
+    tax            Int               @default(0)
+    amount         Int
+    pharmacyBill   PharmacyBill      @relation(fields: [pharmacyBillId], references: [id], onDelete: Cascade)
+    pharmacyBillId String
+}
