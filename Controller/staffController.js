@@ -1,16 +1,23 @@
-import { skip } from '@prisma/client/runtime/library';
 import prisma from '../database/config.js'
 import generateNumericPassword from '../helpers/passwordGenrator.js';
+import { removeImage } from '../utils/remove-image.js';
+import { getPagination } from '../helpers/pagination.js'
 
 
 export const createStaff = async (req, res) => {
 
     try {
 
-        const { name, role, fees, salary, designation, department, specialist, father_name, mother_name, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
+        const parsedBody = {}
+
+        for (const key in req.body) {
+            parsedBody[key] = JSON.parse(req.body[key])
+        }
+
+        const { specializationId, ...rest } = parsedBody;
 
         const staff = await prisma.staff.findFirst({
-            where: { email }
+            where: { email: parsedBody.email }
         })
 
         if (staff) return res.status(401).send({ message: 'Staff already exists' })
@@ -26,33 +33,12 @@ export const createStaff = async (req, res) => {
 
         await prisma.staff.create({
             data: {
-                name,
-                roleId: role,
-                designation,
-                department,
-                fees,
-                salary,
-                specialist,
-                father_name,
-                mother_name,
-                gender,
-                marital_status,
-                blood_group,
-                dob,
-                date_of_joining,
-                phone,
-                email,
-                emergency_contact,
-                image,
-                current_address,
-                permanent_address,
-                qualification,
-                work_experience,
-                note,
-                PAN,
-                national_identification_number,
-                local_identification_number,
+                ...rest,
                 password,
+                image: req.file?.filename,
+                specialist: {
+                    connect: specializationId.map(id => ({ id }))
+                }
             }
         })
 
@@ -76,14 +62,12 @@ export const getStaffDetails = async (req, res) => {
     try {
 
         const id = +req.params.id
-        const { user } = req
-
-        // if ((user.id !== id && user.role !== 'admin')) return res.status(403).json({ message: 'Your not authorized to perform this action' })
 
         const data = await prisma.staff.findUnique({
             where: { id },
             include: {
-                role: true
+                role: true,
+                specialist: true
             }
         })
 
@@ -115,16 +99,13 @@ export const getStaffsList = async (req, res) => {
                 :
                 condition.OR = [
                     { name: { contains: search } },
-                    { role: { name: { contains: search } } },
-                    { specialist: { contains: search } }
+                    { role: { name: { contains: search } } }
                 ]
         }
 
 
         // Pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
+        const { take, skip } = getPagination(page, limit)
 
 
 
@@ -141,8 +122,8 @@ export const getStaffsList = async (req, res) => {
                     role: true,
                     specialist: true
                 },
-                skip: Skip,
-                take: Limit,
+                skip,
+                take,
                 orderBy: {
                     id: 'desc'
                 }
@@ -151,7 +132,7 @@ export const getStaffsList = async (req, res) => {
             prisma.staff.count({ where: condition })  // getting count based on search too
         ])
 
-        const total_pages = Math.ceil(total_count / Limit)
+        const total_pages = Math.ceil(total_count / take) || 0
 
         return res.send({ data, total_pages })
 
@@ -173,9 +154,15 @@ export const updateStaff = async (req, res) => {
 
     try {
 
-        const { role, designation, department, specialist, name, father_name, mother_name, fees, salary, gender, marital_status, blood_group, dob, date_of_joining, phone, emergency_contact, email, image, current_address, permanent_address, qualification, work_experience, note, PAN, national_identification_number, local_identification_number } = req.body;
-
         const id = +req.params.id
+
+        const parsedBody = {}
+
+        for (const key in req.body) {
+            parsedBody[key] = JSON.parse(req.body[key])
+        }
+
+        const { specializationId, ...rest } = parsedBody;
 
         const user = req.user
 
@@ -195,34 +182,16 @@ export const updateStaff = async (req, res) => {
         await prisma.staff.update({
             where: { id },
             data: {
-                roleId: role,
-                designation,
-                department,
-                specialist,
-                name,
-                father_name,
-                mother_name,
-                gender,
-                marital_status,
-                blood_group,
-                dob,
-                date_of_joining,
-                phone,
-                fees,
-                salary,
-                emergency_contact,
-                email,
-                image,
-                current_address,
-                permanent_address,
-                qualification,
-                work_experience,
-                note,
-                PAN,
-                national_identification_number,
-                local_identification_number
-            }
+                ...rest,
+                image: req.file ? req.file.filename : staff.image,
+                specialist: {
+                    set: specializationId.map(id => ({ id })) // set will replace all previous specializations
+                }
+            },
         })
+
+        if (req.file) await removeImage(staff.image) // removing old image
+
 
         return res.send({
             message: 'Details updated successfully'
@@ -243,9 +212,11 @@ export const deleteStaff = async (req, res) => {
 
         const id = +req.params.id
 
-        await prisma.staff.delete({
+        const staff = await prisma.staff.delete({
             where: { id }
         })
+
+        if (staff.image) await removeImage(staff.image)
 
         return res.send({
             message: 'Details deleted successfully'
@@ -313,55 +284,3 @@ export const resetPassword = async (req, res) => {
 
 
 
-// this list is fetching by spicific date for book appointment  based on roster
-
-export const getDoctorsList = async (req, res) => {
-    try {
-
-        const { appointmentDate } = req.query
-
-        const condition = {
-            staff: {
-                role: { name: { contains: 'doctor' } }
-            },
-        }
-
-
-        if (appointmentDate) condition.OR = [
-            {
-                shiftStartDate: {
-                    lte: appointmentDate
-                },
-                shiftEndDate: {
-                    gte: appointmentDate
-                }
-            }
-        ]
-
-        const data = await prisma.roster.findMany({
-            where: condition,
-
-            select: {
-                shift: true,
-                staff: {
-                    select: {
-                        id: true,
-                        name: true,
-                        fees: true,
-                        specialist: true
-                    }
-                }
-            }
-        })
-
-
-        return res.json(data)
-
-    } catch (error) {
-        return res.status(400).send({
-            message: error.message
-        })
-    } finally {
-        prisma.$disconnect()
-    }
-}

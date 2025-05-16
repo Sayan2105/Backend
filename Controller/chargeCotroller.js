@@ -1,3 +1,4 @@
+import { ChargeStatus } from '@prisma/client'
 import prisma from '../database/config.js'
 import { getPagination } from '../helpers/pagination.js'
 
@@ -89,15 +90,17 @@ export const updateCharge = async (req, res) => {
 export const getChargesList = async (req, res) => {
     try {
 
-        const { opdId, ipdId, search, page, limit } = req.query
+        const { opdId, ipdId, search, page, limit, paymentId } = req.query
 
         const condition = { opdId, ipdId } // static
 
-        if (search) condition.date = search
+        if (search) condition.OR = [
+            { date: { contains: search } },
+            { isPaid: ChargeStatus[search] }
+        ]
 
         // for pagination
         const { skip, take } = getPagination(page, limit)
-
 
         const [data, total_count] = await prisma.$transaction([
             prisma.charge.findMany({
@@ -129,6 +132,32 @@ export const getChargesList = async (req, res) => {
             prisma.charge.count({ where: condition })
 
         ])
+
+
+        // getting those charge which are paid for specific payment in edit mode
+        if (paymentId) {
+            const payment = await prisma.payment.findUnique({
+                where: { id: paymentId },
+                select: {
+                    charge: {
+                        include: {
+                            chargeNames: {
+                                select: { name: true }
+                            }
+                        }
+                    }
+                }
+            })
+
+
+            if (payment) {
+                payment.charge.forEach((charge) => {
+                    data.push(charge)
+                })
+            }
+
+        }
+
 
         const total_pages = Math.ceil(total_count / take) || 0
 

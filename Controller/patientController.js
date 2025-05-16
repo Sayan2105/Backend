@@ -1,7 +1,7 @@
-import prisma from '../database/config.js'
-import bcrypt from 'bcryptjs'
+import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
-import jwt from 'jsonwebtoken'
+import prisma from '../database/config.js';
+import { removeImage } from '../utils/remove-image.js';
 
 dotenv.config()
 
@@ -35,7 +35,7 @@ export const registerPatient = async (req, res) => {
                 age,
                 blood_group,
                 marital_status,
-                image,
+                image: req.file?.filename,
                 phone,
                 email,
                 password,
@@ -44,6 +44,7 @@ export const registerPatient = async (req, res) => {
                 address
             }
         })
+
 
         return res.send({
             message: 'Patient registred successfully'
@@ -61,13 +62,16 @@ export const registerPatient = async (req, res) => {
 
 
 export const updatePatient = async (req, res) => {
+
     try {
+
         const { name, guardian_name, gender, dob, age, blood_group, marital_status, image, phone, email, password, allergies, aadhar, address } = req.body;
         const id = +req.params.id;
 
         const { user } = req
 
         if (user.id !== id && user.role !== 'admin') return res.status(403).json({ message: 'Your not authorized to perform this action' })
+
 
         const patient = await prisma.patient.findUnique({
             where: { id }
@@ -88,15 +92,16 @@ export const updatePatient = async (req, res) => {
                 age,
                 blood_group,
                 marital_status,
-                image,
+                image: req.file?.filename ? req.file.filename : patient.image,
                 phone,
                 email,
-                password,
                 allergies,
                 aadhar,
                 address
             }
         });
+
+        if (req.file) await removeImage(patient.image) // removing old image
 
         return res.status(200).send({
             message: 'Patient updated successfully'
@@ -185,11 +190,11 @@ export const deletePatient = async (req, res) => {
 
         const id = +req.params.id
 
-        console.log(id)
-
-        await prisma.patient.delete({
+        const patient = await prisma.patient.delete({
             where: { id }
         })
+
+        if (patient.image) await removeImage(patient.image)
 
         return res.send({
             message: 'Details deleted successfully'

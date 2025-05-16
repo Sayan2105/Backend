@@ -351,7 +351,10 @@ export const getIpdOverview = async (req, res) => {
                 },
                 Vitals: {
                     select: {
-                        vital: true,
+                        setup_VitalId: true,
+                        vital: {
+                            select: { name: true }
+                        },
                         value: true,
                         date: true
                     }

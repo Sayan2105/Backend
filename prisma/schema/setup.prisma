@@ -310,3 +310,20 @@ model RadioTestNameParameter {
     parameterId   Int
     parameter     RadiologyParameter @relation(fields: [parameterId], references: [id], onDelete: Cascade)
 }
+
+model Department {
+    id   Int    @id @default(autoincrement())
+    name String
+}
+
+model Specialization {
+    id          Int           @id @default(autoincrement())
+    name        String
+    Staff       Staff[]       @relation("specialization")
+    Appointment Appointment[]
+}
+
+model Designation {
+    id   Int    @id @default(autoincrement())
+    name String
+}

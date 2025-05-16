@@ -14,6 +14,15 @@ export const signInUser = async (req, res) => {
         let user = await prisma.patient.findUnique({
             where: {
                 email
+            },
+            select: {
+                id: true,
+                name: true,
+                gender: true,
+                image: true,
+                role: true,
+                email: true,
+                password: true
             }
         })
 
@@ -21,7 +30,13 @@ export const signInUser = async (req, res) => {
         if (!user) {
             user = await prisma.staff.findFirst({
                 where: { email },
-                include: {
+                select: {
+                    id: true,
+                    name: true,
+                    gender: true,
+                    image: true,
+                    password: true,
+                    email: true,
                     role: {
                         select: { name: true }
                     }
@@ -57,7 +72,9 @@ export const signInUser = async (req, res) => {
                 id: user.id,
                 name: user.name,
                 role: Role,
-                email: user.email
+                email: user.email,
+                gender: user.gender,
+                image: user.image,
             }
         })
     }

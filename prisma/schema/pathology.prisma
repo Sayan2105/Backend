@@ -1,7 +1,7 @@
 model PathologyBill {
     id                  String              @id
     doctor              String?
-    ipdId               String?
+    moduleId            String?             @unique
     patientId           Int
     patient             Patient             @relation(fields: [patientId], references: [id])
     date                String

@@ -65,9 +65,13 @@ export const getOPDs = async (req, res) => {
                     appointment: {
                         select: {
                             appointment_date: true,
-                            symptom_type: true,
                             previous_medical_issue: true,
                             reference: true,
+                            specialist: {
+                                select: {
+                                    name: true
+                                }
+                            }
                         }
                     },
                     patient: {
@@ -81,7 +85,6 @@ export const getOPDs = async (req, res) => {
                     doctor: {
                         select: {
                             name: true,
-                            specialist: true,
                             gender: true,
                             image: true
                         }
@@ -348,8 +351,12 @@ export const getTreatmentHistory = async (req, res) => {
                     appointment: {
                         select: {
                             appointment_date: true,
-                            symptom_type: true,
                             reference: true,
+                            specialist:{
+                                select:{
+                                    name: true
+                                }
+                            }
                         }
                     }
                 },

@@ -9,14 +9,14 @@ import { roleBasedCondition } from '../utils/roleBasedCondition.js'
 export const createRadiologyBill = async (req, res) => {
     try {
 
-        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { doctor, moduleId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
 
         const id = uID('RBNO')
 
         await prisma.radiologyBill.create({
             data: {
                 id,
-                ipdId,
+                moduleId,
                 doctor,
                 patientId,
                 date,
@@ -51,30 +51,47 @@ export const updateRadiologyBill = async (req, res) => {
     try {
 
         const id = req.params.id
-        const { doctor, ipdId, patientId, date, previousReportValue, additionalTax, discount, net_amount, payment_mode, note, tests } = req.body
+        const { tests, ...rest } = req.body
 
-        await prisma.radiologyBill.update({
-            where: { id },
-            data: {
-                doctor,
-                ipdId,
-                patientId,
-                date,
-                previousReportValue,
-                additionalTax,
-                discount,
-                net_amount,
-                payment_mode,
-                note,
-                RadiologyBillItems: {
-                    deleteMany: {}, // Deletes all related tests to bill
-                    create: tests
-                }
+        const currentItems = await prisma.radiologyBillItem.findMany({
+            where: { billId: id },
+            select: {
+                testNameId: true,
             }
         })
 
-        return res.json({
-            message: 'Bill updated successfully'
+        if (!currentItems) {
+            return res.status(400).send({
+                message: 'Bill not found'
+            })
+        }
+
+        // for updating new and deleting excluded items
+        const exsitingIds = new Set(currentItems.map(item => item.testNameId))
+        const itemsToDelete = currentItems.filter(item => !tests.some(test => test.testNameId === item.testNameId))
+        const newItems = tests.filter(item => !exsitingIds.has(item.testNameId)) // retrieve new items only
+
+        await prisma.$transaction(async (tx) => {
+            await tx.radiologyBill.update({
+                where: { id },
+                data: rest
+            })
+
+            if (itemsToDelete.length > 0) {
+                await tx.radiologyBillItem.deleteMany({
+                    where: { billId: id, testNameId: { in: itemsToDelete.map(item => item.testNameId) } }
+                })
+            }
+
+            if (newItems.length > 0) {
+                await tx.radiologyBillItem.createMany({
+                    data: newItems.map(item => ({ ...item, billId: id }))
+                })
+            }
+
+            return res.json({
+                message: 'Bill updated successfully'
+            })
         })
 
     } catch (error) {
@@ -114,7 +131,7 @@ export const getRadiologyBills = async (req, res) => {
                 select: {
                     id: true,
                     doctor: true,
-                    ipdId: true,
+                    moduleId: true,
                     patientId: true,
                     patient: {
                         select: { name: true, gender: true, image: true }
@@ -183,7 +200,11 @@ export const getRadiologyBillDetails = async (req, res) => {
                         tax: true,
                         amount: true,
                         testName: { select: { name: true } },
-                        RadioSampleCollection: {},
+                        RadioSampleCollection: {
+                            include: {
+                                staff: { select: { name: true } },
+                            }
+                        },
                         RadiologyReport: {
                             select: { id: true }
                         }
@@ -206,10 +227,10 @@ export const getRadiologyBillDetails = async (req, res) => {
 
 export const getRadiologyBillItems = async (req, res) => {
     try {
-
-        const ipdId = req.params.ipdId
+        const { moduleId } = req.params
         const { search } = req.query
-        const condition = { ipdId }
+        const condition = { moduleId }
+
 
         if (search) condition.OR = [
             { RadiologyBillItems: { some: { testName: { name: { contains: search } } } } },
@@ -226,17 +247,11 @@ export const getRadiologyBillItems = async (req, res) => {
                         reportDate: true,
                         testName: { select: { name: true } },
                         RadioSampleCollection: {
-                            include: {
-                                itemId: false,
-                                staffId: false,
-                                staff: { select: { name: true } }
-                            }
+                            select: { id: true }
                         },
                         RadiologyReport: {
                             select: {
-                                id: true,
-                                date: true,
-                                staff: { select: { name: true } },
+                                id: true
                             }
                         }
                     }
@@ -347,6 +362,21 @@ export const getRadioSampleCollectionDetails = async (req, res) => {
 
 
 
+export const deleteRadioSampleCollection = async (req, res) => {
+    try {
+        const itemId = +req.params.itemId
+        await prisma.radioSampleCollection.delete({ where: { itemId } })
+        return res.json({ message: 'Record deleted successfully' })
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
 
 
 
@@ -455,6 +485,21 @@ export const updateRadiologyReport = async (req, res) => {
             }
         })
         return res.json({ message: 'Record updated successfully' })
+    } catch (error) {
+        return res.status(400).json({
+            message: error.message
+        })
+    } finally {
+        await prisma.$disconnect()
+    }
+}
+
+
+export const deleteRadiologyReport = async (req, res) => {
+    try {
+        const itemId = +req.params.itemId
+        await prisma.radiologyReport.delete({ where: { itemId } })
+        return res.json({ message: 'Record deleted successfully' })
     } catch (error) {
         return res.status(400).json({
             message: error.message

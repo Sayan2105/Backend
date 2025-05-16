@@ -43,15 +43,16 @@ model Patient {
   AssignAmbulance     AssignAmbulance[]
   IssueBlood          IssueBlood[]
   IssueBloodComponent IssueBloodComponent[]
+  Notification        Notification[]
 }
 
 model Staff {
-  id                             Int                     @id @default(autoincrement())
+  id                             Int     @id @default(autoincrement())
   name                           String
   designation                    String
   department                     String
-  specialist                     String
-  fees                           String
+  normal_fees                    Int?
+  emergency_fees                 Int?
   salary                         Float?
   father_name                    String
   mother_name                    String
@@ -62,53 +63,38 @@ model Staff {
   date_of_joining                String?
   phone                          String?
   emergency_contact              String?
-  email                          String                  @unique()
+  email                          String  @unique()
   password                       String
   image                          String?
   current_address                String?
   permanent_address              String?
   qualification                  String?
   work_experience                String?
-  note                           String?
   PAN                            String?
   national_identification_number String?
   local_identification_number    String?
-  appointment                    Appointment[]
-  Roster                         Roster[]
-  Operation                      Operation[]
-  OPD                            OPD[]
-  roleId                         Int
-  role                           Role                    @relation(fields: [roleId], references: [id])
-  RadioSampleCollection          RadioSampleCollection[]
-  RadiologyReport                RadiologyReport[]
-  PathSampleCollection           PathSampleCollection[]
-  PathologyReport                PathologyReport[]
-  IPD                            IPD[]
-  IpdConsultantRegister          IpdConsultantRegister[]
-}
+  nominee_name                   String?
+  relation                       String?
+  account_holder                 String?
+  account_number                 String?
+  branch                         String?
+  bank_name                      String?
+  ifsc_code                      String?
 
-model Appointment {
-  id                     String   @id
-  doctorId               Int
-  doctor                 Staff    @relation(fields: [doctorId], references: [id])
-  patientId              Int
-  patient                Patient  @relation(fields: [patientId], references: [id])
-  fees                   Int
-  shift                  String
-  appointment_date       String
-  appointment_priority   String
-  symptom_type           String
-  symptom_description    String?
-  payment_mode           String?  @default("offline")
-  status                 String   @default("Pending")
-  discount               Int      @default(0)
-  alternative_address    String?
-  reference              String?
-  previous_medical_issue String?
-  message                String?
-  net_amount             Int
-  OPD                    OPD?
-  createdAt              DateTime @default(now())
+  specialist            Specialization[]        @relation("specialization")
+  appointment           Appointment[]
+  Roster                Roster[]
+  Operation             Operation[]
+  OPD                   OPD[]
+  roleId                Int
+  role                  Role                    @relation(fields: [roleId], references: [id])
+  RadioSampleCollection RadioSampleCollection[]
+  RadiologyReport       RadiologyReport[]
+  PathSampleCollection  PathSampleCollection[]
+  PathologyReport       PathologyReport[]
+  IPD                   IPD[]
+  IpdConsultantRegister IpdConsultantRegister[]
+  Notification          Notification[]
 }
 
 model Roster {
@@ -235,19 +221,31 @@ model Charge {
   tax             Int
   discount        Int
   net_amount      Int
+  isPaid          ChargeStatus    @default(Unpaid)
+  Payment         Payment[]       @relation("chargePayment")
+  paymentId       String?
+}
+
+enum ChargeStatus {
+  Paid
+  Unpaid
 }
 
 model Payment {
-  id           String   @id
-  opdId        String?
-  opd          OPD?     @relation(fields: [opdId], references: [id], onDelete: Cascade)
-  ipdId        String?
-  ipd          IPD?     @relation(fields: [ipdId], references: [id], onDelete: Cascade)
-  date         String
-  amount       Int
-  payment_mode String
-  note         String?
-  createdAt    DateTime @default(now())
+  id             String   @id
+  opdId          String?
+  opd            OPD?     @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId          String?
+  ipd            IPD?     @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  date           String
+  amount         Float
+  paid_amount    Float
+  balance_amount Float?
+  payment_mode   String
+  note           String?
+  createdAt      DateTime @default(now())
+
+  charge Charge[] @relation("chargePayment")
 }
 
 model Prescription {
@@ -285,4 +283,19 @@ model PrescFinding {
   description       String?
   prescription      Prescription     @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
   prescriptionId    Int
+}
+
+model Notification {
+  id            Int      @id @default(autoincrement())
+  staffId       Int?
+  staff         Staff?   @relation(fields: [staffId], references: [id])
+  patientId     Int?
+  patient       Patient? @relation(fields: [patientId], references: [id])
+  type          String
+  title         String
+  message       String
+  createdAt     DateTime @default(now())
+  isPatientRead Boolean  @default(false)
+  isStaffRead   Boolean  @default(false)
+  isAdminRead   Boolean  @default(false)
 }

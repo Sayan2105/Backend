@@ -1,0 +1,23 @@
+model Appointment {
+  id                     String   @id
+  doctorId               Int
+  doctor                 Staff    @relation(fields: [doctorId], references: [id])
+  patientId              Int
+  patient                Patient  @relation(fields: [patientId], references: [id])
+  appointment_date       String
+  specialistId           Int
+  specialist             Specialization? @relation(fields: [specialistId], references: [id])
+  fees                   Int
+  shift                  String
+  appointment_priority   String
+  symptom_description    String?
+  payment_mode           String?  @default("offline")
+  status                 String   @default("Pending")
+  discount               Int      @default(0)
+  alternative_address    String?
+  reference              String?
+  previous_medical_issue String?
+  net_amount             Int
+  OPD                    OPD?
+  createdAt              DateTime @default(now())
+}

@@ -29,8 +29,26 @@ export const createRole = async (req, res) => {
 
 export const getRoles = async (req, res) => {
     try {
-        const data = await prisma.role.findMany()
-        return res.json(data)
+        const data = await prisma.role.findMany({
+            include: {
+                _count: {
+                    select: {
+                        staffs: true
+                    }
+                }
+            }
+        })
+
+        const mappedData = data.map(role => {
+            return {
+                ...role,
+                _count: role._count.staffs
+            }
+        })
+
+
+        return res.json(mappedData)
+
     } catch (error) {
         return res.status(400).send({
             message: error.message

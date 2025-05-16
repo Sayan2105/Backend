@@ -167,3 +167,55 @@ export const deleteRoster = async (req, res) => {
 
 
 
+// this list is fetching by spicific date for book appointment  based on roster
+
+export const getRosterdoctors = async (req, res) => {
+    try {
+
+        const { appointmentDate, specialistId } = req.query
+
+        const condition = {
+            staff: {
+                role: { name: { contains: 'doctor' } },
+                specialist: { some: { id: +specialistId } }
+            },
+        }
+
+        if (appointmentDate) condition.OR = [
+            {
+                shiftStartDate: {
+                    lte: appointmentDate
+                },
+                shiftEndDate: {
+                    gte: appointmentDate
+                }
+            }
+        ]
+
+
+        const data = await prisma.roster.findMany({
+            where: condition,
+            select: {
+                shift: true,
+                staff: {
+                    select: {
+                        id: true,
+                        name: true,
+                        normal_fees: true,
+                        emergency_fees: true,
+                    }
+                }
+            }
+        })
+
+
+        return res.json(data)
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}

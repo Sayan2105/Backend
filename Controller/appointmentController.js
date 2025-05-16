@@ -10,48 +10,38 @@ export const createAppointment = async (req, res) => {
 
     try {
 
-        const { doctorId, patientId, fees, shift, appointment_date, appointment_priority, symptom_type, symptom_description, payment_mode, status, discount, alternative_address, reference, previous_medical_issue, message
-            , net_amount } = req.body;
+        const data = req.body;
 
         const id = uID('APPN')
 
-        const data = await prisma.appointment.create({
-            data: {
-                id,
-                doctorId,
-                patientId,
-                fees,
-                shift,
-                appointment_date,
-                appointment_priority,
-                symptom_type,
-                symptom_description,
-                payment_mode,
-                status, discount,
-                alternative_address,
-                reference,
-                previous_medical_issue,
-                message,
-                net_amount
-            }
-        })
+        await prisma.$transaction(async (tx) => {
 
-
-        if (status && status === "Approved") {
-            const id = uID('OPDN')
-            await prisma.oPD.create({
+            const appointment = await tx.appointment.create({
                 data: {
                     id,
-                    appointmentId: data.id, // appointment
-                    patientId: data.patientId,
-                    doctorId: data.doctorId
+                    ...data
+                },
+                include: {
+                    patient: { select: { name: true } },
+                    doctor: { select: { name: true } }
                 }
             })
-        }
 
+            if (data.status && data.status === "Approved") {
+                const id = uID('OPDN')
+                await tx.oPD.create({
+                    data: {
+                        id,
+                        appointmentId: appointment.id, // appointment
+                        patientId: appointment.patientId,
+                        doctorId: appointment.doctorId
+                    }
+                })
+            }
 
-        return res.send({
-            message: "Appointment created successfully",
+            return res.json({
+                message: "Appointment created successfully",
+            })
         })
 
     } catch (error) {
@@ -150,13 +140,10 @@ export const appointmentDetails = async (req, res) => {
 
     try {
 
-        const id = req.params.id // id is string here
-
-        const condition = roleBasedCondition(req)
-        condition.id = id
+        const id = req.params.id
 
         const data = await prisma.appointment.findUnique({
-            where: condition,
+            where: { id },
             include: {
                 patient: {
                     select: {
@@ -174,9 +161,11 @@ export const appointmentDetails = async (req, res) => {
                         name: true,
                         gender: true,
                         phone: true,
-                        department: true,
-                        specialist: true
+                        department: true
                     }
+                },
+                specialist: {
+                    select: { name: true }
                 }
             }
         })
@@ -201,9 +190,6 @@ export const deleteAppointment = async (req, res) => {
 
         const id = req.params.id
 
-        console.log({ id });
-
-
         await prisma.appointment.delete({
             where: { id }
         })
@@ -225,34 +211,40 @@ export const deleteAppointment = async (req, res) => {
 
 
 
-export const updateStatus = async (req, res) => {
+export const updateAppointment = async (req, res) => {
 
     try {
         const id = await req.params.id
-        const { status } = await req.body
+        const data = await req.body
 
-        const data = await prisma.appointment.update({
-            where: { id },
-            data: { status }
-        })
+        await prisma.$transaction(async (tx) => {
 
-
-        if (status && status === "Approved") {
-            const id = uID('OPDN')
-            await prisma.oPD.create({
-                data: {
-                    id,
-                    appointmentId: data.id, // appointment
-                    patientId: data.patientId,
-                    doctorId: data.doctorId
+            const appointment = await tx.appointment.update({
+                where: { id },
+                data,
+                include: {
+                    patient: { select: { name: true } },
+                    doctor: { select: { name: true } }
                 }
             })
-        }
 
+            if (data.status && data.status === "Approved") {
+                const id = uID('OPDN')
+                await tx.oPD.create({
+                    data: {
+                        id,
+                        appointmentId: appointment.id,
+                        patientId: appointment.patientId,
+                        doctorId: appointment.doctorId
+                    }
+                })
+            }
 
-        return res.send({
-            message: 'Status updated successfully'
-        })
+            return res.json({
+                message: 'Appointment updated successfully'
+            })
+        });
+
 
     } catch (error) {
         return res.status(400).send({

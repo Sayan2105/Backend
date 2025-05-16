@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, getRadiologyBillItems, updateRadiologyBill, deleteRadiologyBill, createRadiologySampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection, createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport } from "../Controller/radiologyBill.js";
+import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, deleteRadioSampleCollection, deleteRadiologyReport, getRadiologyBillItems, updateRadiologyBill, deleteRadiologyBill, createRadiologySampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection, createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport } from "../Controller/radiologyBill.js";
 import { CheckPermission } from "../middlewares/checkPermission.js";
 
 
@@ -14,7 +14,9 @@ router.route('/:id')
     .put(CheckPermission('update:Radiology Bill'), updateRadiologyBill)
     .delete(CheckPermission('delete:Radiology Bill'), deleteRadiologyBill)
 
-router.route('/items/:ipdId')
+
+// it is for opd or ipd lab investigations page
+router.route('/items/:moduleId')
     .get(getRadiologyBillItems)
 
 // Radiology Sample Collection
@@ -23,6 +25,7 @@ router.route('/sample-collection/:itemId')
     .post(CheckPermission('create:Sample Collection'), createRadiologySampleCollection)
     .get(getRadioSampleCollectionDetails)  // itemId is also unique
     .put(CheckPermission('update:Sample Collection'), updateRadiologySampleCollection)
+    .delete(CheckPermission('delete:Sample Collection'), deleteRadioSampleCollection)
 
 
 // Radiology Report
@@ -31,6 +34,7 @@ router.route('/report/:itemId')
     .post(CheckPermission('create:Radiology Report'), createRadiologyReport)
     .get(getRadiologyReportDetails)
     .put(CheckPermission('update:Radiology Report'), updateRadiologyReport)
+    .delete(CheckPermission('delete:Radiology Report'), deleteRadiologyReport)
 
 
 
