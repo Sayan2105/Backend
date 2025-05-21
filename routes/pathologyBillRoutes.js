@@ -1,7 +1,12 @@
 import { Router } from "express";
-import { } from "../Controller/radiologyBill.js";
+import { createPathologyBill, deletePathologyBill, getPathologyBillDetails, getPathologyBillItems, getPathologyBills, updatePathologyBill } from "../Controller/pathology/bill.js";
 import { CheckPermission } from "../middlewares/checkPermission.js";
-import { createPathologyBill, createPathologyReport, createPathSampleCollection, deletePathologyBill, getPathologyBillDetails, getPathologyBills, getPathologyReportDetails, getPathSampleCollectionDetails, updatePathologyBill, updatePathologyReport, updatePathSampleCollection, getPathologyBillItems , deletePathSampleCollection , deletePathologyReport } from "../Controller/pathylogyBill.js";
+
+
+import { createPathSampleCollection, deletePathSampleCollection, getPathSampleCollectionDetails, updatePathSampleCollection } from "../Controller/pathology/sample-collection.js";
+
+
+import { createPathologyReport, deletePathologyReport, getPathologyReportDetails, updatePathologyReport } from "../Controller/pathology/report.js";
 
 
 const router = Router();

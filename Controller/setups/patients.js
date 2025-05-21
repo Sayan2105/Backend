@@ -38,6 +38,8 @@ export const getSetupPatients = async (req, res) => {
                     age: true,
                     guardian_name: true,
                     blood_group: true,
+                    image: true,
+                    isAlive: true,
                 },
                 skip,
                 take,

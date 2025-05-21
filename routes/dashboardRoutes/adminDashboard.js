@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getAdminDashAppmtReport, getAdminDashVisitors, getAdminDashTotalCount, getAdminDash_MM_IncExp } from '../../Controller/dashboard/adminDashboardController.js'
+import { getAdminDashAppmtReport, getAdminDashVisitors, getAdminDashTotalCount, getAdminDash_MM_IncExp } from '../../Controller/dashboard/admin.js'
 
 
 const router = Router()

@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createConsultantReg, updateConsulatntReg, deleteConsultantReg, getConsultantRegs } from '../Controller/consultant-register.js'
+import { createConsultantReg, updateConsulatntReg, deleteConsultantReg, getConsultantRegs } from '../Controller/OPD&IPD Modules/consultant-register.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

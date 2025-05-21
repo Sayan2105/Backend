@@ -1,9 +1,17 @@
 import { Router } from "express";
-import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, deleteRadioSampleCollection, deleteRadiologyReport, getRadiologyBillItems, updateRadiologyBill, deleteRadiologyBill, createRadiologySampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection, createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport } from "../Controller/radiologyBill.js";
+
+import { createRadiologyBill, getRadiologyBillDetails, getRadiologyBills, getRadiologyBillItems, updateRadiologyBill, deleteRadiologyBill } from "../Controller/radiology/bill.js";
+
+import { createRadiologyReport, getRadiologyReportDetails, updateRadiologyReport, deleteRadiologyReport } from "../Controller/radiology/report.js";
+
+import { createRadiologySampleCollection, deleteRadioSampleCollection, getRadioSampleCollectionDetails, updateRadiologySampleCollection } from "../Controller/radiology/sample-collection.js";
+
+
 import { CheckPermission } from "../middlewares/checkPermission.js";
 
 
 const router = Router();
+
 
 router.route('/')
     .post(CheckPermission('create:Radiology Bill'), createRadiologyBill)

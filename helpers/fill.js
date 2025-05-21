@@ -3,3 +3,4 @@ export const statusFillColor = {
     Approved: "var(--color-firefox)",
     Cancelled: "var(--color-other)"
 }
+

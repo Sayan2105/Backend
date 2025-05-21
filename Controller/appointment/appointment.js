@@ -1,0 +1,255 @@
+import prisma from '../../database/config.js';
+import { getPagination } from '../../helpers/pagination.js';
+import { uID } from '../../helpers/uidGenerator.js';
+import { roleBasedCondition } from '../../utils/roleBasedCondition.js';
+
+
+
+
+export const createAppointment = async (req, res) => {
+
+    try {
+
+        const data = req.body;
+
+        const id = uID('APPN')
+
+        await prisma.$transaction(async (tx) => {
+
+            const appointment = await tx.appointment.create({
+                data: {
+                    id,
+                    ...data
+                },
+                include: {
+                    patient: { select: { name: true } },
+                    doctor: { select: { name: true } }
+                }
+            })
+
+            if (data.status && data.status === "Approved") {
+                const id = uID('OPDN')
+                await tx.oPD.create({
+                    data: {
+                        id,
+                        appointmentId: appointment.id, // appointment
+                        patientId: appointment.patientId,
+                        doctorId: appointment.doctorId
+                    }
+                })
+            }
+
+            return res.json({
+                message: "Appointment created successfully",
+            })
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        });
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+// appointmets list
+export const appointments = async (req, res) => {
+    try {
+
+        const { status, search, page, limit } = req.query;
+
+        const condition = roleBasedCondition(req) || {}  // here doctor & patient id will be static (so search always include this)
+
+        if (status) condition.status = status
+
+        if (search) {
+            (condition.OR = [
+                { id: search },
+                { appointment_date: { contains: search } },
+                { patient: { name: { contains: search } } },
+                { doctor: { name: { contains: search } } },
+            ].filter(Boolean))
+        }
+
+        // pagination
+        const { skip, take } = getPagination(page, limit)
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.appointment.findMany({
+                where: condition,
+                select: {
+                    id: true,
+                    doctorId: true,
+                    patientId: true,
+                    fees: true,
+                    shift: true,
+                    appointment_date: true,
+                    status: true,
+                    discount: true,
+                    net_amount: true,
+                    payment_mode: true,
+                    appointment_priority: true,
+                    doctor: {
+                        select: {
+                            name: true,
+                            gender: true,
+                            image: true
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            phone: true,
+                            gender: true,
+                            address: true,
+                            email: true,
+                            image: true,
+                        }
+                    }
+                },
+                skip,
+                take,
+                orderBy: {
+                    createdAt: 'desc'
+                }
+
+            }),
+
+            prisma.appointment.count({ where: condition })
+        ])
+
+        const total_pages = Math.ceil(total_count / take) || 0
+
+        return res.send({ data, total_pages });
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        });
+    } finally {
+        prisma.$disconnect()
+    }
+};
+
+
+
+export const appointmentDetails = async (req, res) => {
+
+    try {
+
+        const id = req.params.id
+
+        const data = await prisma.appointment.findUnique({
+            where: { id },
+            include: {
+                patient: {
+                    select: {
+                        name: true,
+                        phone: true,
+                        email: true,
+                        gender: true,
+                        age: true,
+                        blood_group: true,
+                        address: true,
+                    }
+                },
+                doctor: {
+                    select: {
+                        name: true,
+                        gender: true,
+                        phone: true,
+                        department: true
+                    }
+                },
+                specialist: {
+                    select: { name: true }
+                }
+            }
+        })
+
+        return res.send(data)
+
+    } catch (error) {
+
+        return res.status(400).send({
+            message: error.message
+        });
+
+    } finally {
+        prisma.$disconnect()
+    }
+
+}
+
+
+export const deleteAppointment = async (req, res) => {
+    try {
+
+        const id = req.params.id
+
+        await prisma.appointment.delete({
+            where: { id }
+        })
+
+        return res.send({
+            message: 'Appointment deleted successfully'
+        })
+
+    } catch (error) {
+
+        return res.status(400).send({
+            message: error.message
+        });
+
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+
+export const updateAppointment = async (req, res) => {
+
+    try {
+        const id = await req.params.id
+        const data = await req.body
+
+        await prisma.$transaction(async (tx) => {
+
+            const appointment = await tx.appointment.update({
+                where: { id },
+                data,
+                include: {
+                    patient: { select: { name: true } },
+                    doctor: { select: { name: true } }
+                }
+            })
+
+            if (data.status && data.status === "Approved") {
+                const id = uID('OPDN')
+                await tx.oPD.create({
+                    data: {
+                        id,
+                        appointmentId: appointment.id,
+                        patientId: appointment.patientId,
+                        doctorId: appointment.doctorId
+                    }
+                })
+            }
+
+            return res.json({
+                message: 'Appointment updated successfully'
+            })
+        });
+
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        });
+    } finally {
+        prisma.$disconnect()
+    }
+}

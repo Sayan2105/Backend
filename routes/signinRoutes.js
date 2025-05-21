@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import {signInUser} from '../Controller/signInController.js'
+import {signInUser} from '../Controller/auth/signIn.js'
 
 const router = Router()
 

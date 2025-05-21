@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createVital, getVitals, deleteVital } from '../Controller/vitalCotroller.js'
+import { createVital, getVitals, deleteVital } from '../Controller/vital/vital.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

@@ -8,7 +8,7 @@ import {
     getIpdTreatmentHistory,
     getIpdOverview,
     getIpdBillByIpdId
-} from '../Controller/IpdController.js'
+} from '../Controller/IPD/IPD.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

@@ -30,7 +30,7 @@ model PurchaseMedicine {
     medicine          Medicine           @relation(fields: [medicineId], references: [id])
     supplier_name     String
     batch_no          String
-    purchase_date     String
+    date              String
     expiry_date       String
     MRP               String
     sale_price        String?

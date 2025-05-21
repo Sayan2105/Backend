@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicinesBYcategory, getMedicineBatchDetails } from '../Controller/pharmacyController.js'
-import { createPharmacyBill, deletePharmacyBill, getPharmacyBillDetails, getPharmacyBills, getPatientPharmacyBill } from '../Controller/pharmacyBillController.js'
+import { createMedicine, getMedicines, deleteMedicine, updateMedicine, getMedicineDetails, getMedicineBatches, getMedicinesBYcategory, getMedicineBatchDetails } from '../Controller/pharmacy/medicine.js'
+import { createPharmacyBill, deletePharmacyBill, getPharmacyBillDetails, getPharmacyBills, getPatientPharmacyBill } from '../Controller/pharmacy/bill.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 
@@ -14,7 +14,7 @@ router.route('/')
     .get(getMedicines)
 
 router.route('/:id')
-    .get( getMedicineDetails)
+    .get(getMedicineDetails)
     .put(CheckPermission('update:Medicines'), updateMedicine)
     .delete(CheckPermission('delete:Medicines'), deleteMedicine)
 

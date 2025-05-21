@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createOperation, getOperationsList, getOperationDetails, deleteOperation, updateOperation } from '../Controller/operationController.js'
+import { createOperation, deleteOperation, getOperationDetails, getOperationsList, updateOperation } from '../Controller/OPD&IPD Modules/operation.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

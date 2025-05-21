@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { registerPatient, getPatients, getPatientDetails, updatePatient, deletePatient, ResetPassword, getPatientCumulativeReport } from '../Controller/patientController.js'
+import { registerPatient, getPatients, getPatientDetails, updatePatient, deletePatient, ResetPassword, getPatientCumulativeReport } from '../Controller/patient/patient.js'
 import { verifyToken } from '../middlewares/AuthMiddleware.js'
 import { upload } from '../middlewares/multer.js'
 

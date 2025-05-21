@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createRoster, getRosterList, deleteRoster, updateRoster , getRosterdoctors} from '../Controller/rosterCotroller.js'
+import { createRoster, getRosterList, deleteRoster, updateRoster, getRosterdoctors } from '../Controller/duty-roster/roster.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

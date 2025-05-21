@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createOpd, getOPDs, getOPDdetails, getPrintBillDetails, getTreatmentHistory } from '../Controller/opdCotroller.js'
+import { createOpd, getOPDs, getOPDdetails, getPrintBillDetails, getTreatmentHistory } from '../Controller/OPD/OPD.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 const router = Router()

@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createStaff, deleteStaff, getStaffDetails, getStaffsList, updateStaff, resetPassword } from '../Controller/staffController.js'
+import { createStaff, deleteStaff, getStaffDetails, getStaffsList, updateStaff, resetPassword } from '../Controller/staff/staff.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 import { upload } from '../middlewares/multer.js'
 

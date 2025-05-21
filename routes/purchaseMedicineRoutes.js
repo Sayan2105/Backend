@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createMedicinePurcahse, getMedicinePurchaseDetails, getMedicinePurchases, updateMedicinePurcahse, deleteMedicinePurchase } from '../Controller/purchaseMedicineController.js'
+import { createMedicinePurcahse, getMedicinePurchaseDetails, getMedicinePurchases, updateMedicinePurcahse, deleteMedicinePurchase } from '../Controller/pharmacy/purchase.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

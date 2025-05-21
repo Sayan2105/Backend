@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createCharge, deleteCharge, getChargeDEtails, getChargesList, updateCharge } from '../Controller/chargeCotroller.js'
+import { createCharge, deleteCharge, getChargeDEtails, getChargesList, updateCharge } from '../Controller/OPD&IPD Modules/charge.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

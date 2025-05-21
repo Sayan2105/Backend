@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateAppointment } from '../Controller/appointmentController.js'
+import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateAppointment } from '../Controller/appointment/appointment.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

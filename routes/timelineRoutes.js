@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createTimeline, deleteTimeline, getTimeLines, updateTimeline } from '../Controller/timelineCotroller.js'
+import { createTimeline, deleteTimeline, getTimeLines, updateTimeline } from '../Controller/OPD&IPD Modules/timeline.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

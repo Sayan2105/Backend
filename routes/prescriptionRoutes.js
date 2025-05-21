@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createPrescription, updatePrescription, getPrescriptionDetails, deletePrescription , getPrescriptions } from '../Controller/prescriptionController.js'
+import { createPrescription, updatePrescription, getPrescriptionDetails, deletePrescription, getPrescriptions } from '../Controller/OPD&IPD Modules/prescription.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

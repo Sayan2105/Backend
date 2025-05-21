@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createPayment, deletePayment, updatePayment, getPaymenstList } from '../Controller/paymentController.js'
+import { createPayment, deletePayment, updatePayment, getPaymenstList } from '../Controller/OPD&IPD Modules/payment.js'
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
 

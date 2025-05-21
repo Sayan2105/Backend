@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { CheckPermission } from '../middlewares/checkPermission.js'
 
-import { createAmbulance, getAmbulances, deleteAmbulance, updateAmbulance , createAssignAmbulance, getAssignAmbulances, deleteAssignAmbulance, updateAssignAmbulance, getAssignedAmbulanceInfo } from "../Controller/ambulance.js";
+import { createAmbulance, getAmbulances, deleteAmbulance, updateAmbulance } from "../Controller/ambulance/ambulance.js";
+import { createAssignAmbulance, getAssignAmbulances, deleteAssignAmbulance, updateAssignAmbulance, getAssignedAmbulanceInfo } from "../Controller/ambulance/assign.js";
+
 
 
 const router = Router();
@@ -15,6 +17,8 @@ router.route("/")
 router.route("/:id")
     .delete(CheckPermission('delete:Ambulance'), deleteAmbulance)
     .put(CheckPermission('update:Ambulance'), updateAmbulance)
+
+
 
 
 // Assign Ambulance

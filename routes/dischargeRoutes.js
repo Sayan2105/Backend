@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { createDischarge, deleteDischarge, getDischargeInfo, updateDischarge } from "../Controller/dischargeController.js"
+import { createDischarge, deleteDischarge, getDischargeInfo, updateDischarge } from "../Controller/OPD&IPD Modules/discharge.js"
 
 const router = Router()
 
