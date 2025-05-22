@@ -54,7 +54,6 @@ export const createAppointment = async (req, res) => {
 }
 
 
-// appointmets list
 export const appointments = async (req, res) => {
     try {
 
@@ -134,7 +133,6 @@ export const appointments = async (req, res) => {
 };
 
 
-
 export const appointmentDetails = async (req, res) => {
 
     try {
@@ -207,7 +205,6 @@ export const deleteAppointment = async (req, res) => {
         prisma.$disconnect()
     }
 }
-
 
 
 export const updateAppointment = async (req, res) => {

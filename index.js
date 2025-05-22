@@ -1,6 +1,6 @@
 import express from 'express'
 import cors from 'cors'
-import serverRoutes from './routes/serverRoutes.js'
+import serverRoutes from './routes/index.js'
 
 const app = express()
 

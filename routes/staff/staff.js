@@ -1,0 +1,20 @@
+import { Router } from 'express'
+import { createStaff, deleteStaff, getStaffDetails, getStaffsList, updateStaff, resetPassword } from '../../Controller/staff/staff.js'
+import { CheckPermission } from '../../middlewares/checkPermission.js'
+import { upload } from '../../middlewares/multer.js'
+
+
+const router = Router()
+
+router.route('/')
+    .post(upload.single('image'), createStaff)
+    .get(getStaffsList)
+
+router.route('/:id')
+    .get(getStaffDetails)
+    .put(upload.single('image'), CheckPermission('update:Human Resource'), updateStaff)
+    .delete(CheckPermission('delete:Human Resource'), deleteStaff)
+
+router.put('/reset/:id', resetPassword)
+
+export default router

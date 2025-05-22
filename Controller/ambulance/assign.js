@@ -122,8 +122,6 @@ export const getAssignAmbulances = async (req, res) => {
 
 
 
-
-
 export const getAssignedAmbulanceInfo = async (req, res) => {
     try {
         const { id } = req.params

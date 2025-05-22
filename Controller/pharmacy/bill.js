@@ -69,6 +69,7 @@ export const getPharmacyBills = async (req, res) => {
 
         const condition = roleBasedCondition(req, true)
 
+
         if (search) condition.OR = [
             { id: { contains: search } },
             { date: { contains: search } },
@@ -121,9 +122,12 @@ export const getPharmacyBills = async (req, res) => {
 
 
 
-export const getPharmacyBillDetails = async (req, res) => {
+export const getPharmacyBillById = async (req, res) => {
     try {
         const id = req.params.id
+
+        console.log(id);
+
 
         const data = await prisma.pharmacyBill.findUnique({
             where: { id },
@@ -219,59 +223,3 @@ export const deletePharmacyBill = async (req, res) => {
     } finally { await prisma.$disconnect() }
 }
 
-
-
-// for patient section
-
-export const getPatientPharmacyBill = async (req, res) => {
-    try {
-        const patientId = await +req.params.patientId
-        const { search, page, limit } = req.query
-        const condition = { patientId }
-
-        if (search) condition.OR = [
-            { id: { contains: search } },
-            { date: { contains: search } },
-        ]
-
-
-        // pagination
-        const Page = +page || 1
-        const Limit = +limit || 10
-        const Skip = (Page - 1) * Limit
-
-
-        const [data, total_count] = await prisma.$transaction([
-            prisma.pharmacyBill.findMany({
-                where: condition,
-                include: {
-                    createdAt: false,
-                    note: false,
-                    patient: {
-                        select: {
-                            name: true
-                        }
-                    }
-                },
-                skip: Skip,
-                take: Limit,
-                orderBy: {
-                    createdAt: 'desc'
-                }
-            }),
-
-            prisma.pharmacyBill.count({ where: condition })
-        ])
-
-
-        const total_pages = Math.ceil(total_count / Limit)
-
-        res.json({ data, total_pages })
-
-
-    } catch (error) {
-        res.status(400).json({
-            message: error.message
-        })
-    } finally { await prisma.$disconnect() }
-}
