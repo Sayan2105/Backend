@@ -1,0 +1,56 @@
+model Staff {
+    id                             Int                     @id @default(autoincrement())
+    name                           String
+    designation                    String
+    department                     String
+    normal_fees                    Int?
+    emergency_fees                 Int?
+    salary                         Float?
+    father_name                    String
+    mother_name                    String
+    gender                         String
+    marital_status                 String?                 @default("")
+    blood_group                    String?                 @default("")
+    dob                            String
+    date_of_joining                String?                 @default("")
+    phone                          String?                 @default("")
+    emergency_contact              String?                 @default("")
+    email                          String                  @unique()
+    password                       String
+    image                          String?
+    current_address                String?                 @default("")
+    permanent_address              String?                 @default("")
+    qualification                  String?                 @default("")
+    work_experience                String?                 @default("")
+    PAN                            String?                 @default("")
+    national_identification_number String?                 @default("")
+    local_identification_number    String?                 @default("")
+    license_number                 String?                 @default("")
+    nominee_name                   String?                 @default("")
+    relation                       String?                 @default("")
+    account_holder                 String?                 @default("")
+    account_number                 String?                 @default("")
+    branch                         String?                 @default("")
+    bank_name                      String?                 @default("")
+    ifsc_code                      String?                 @default("")
+    aadhar_image                   String?
+    pan_image                      String?
+    diploma_image                  String?
+    graduation_image               String?
+    masters_image                  String?
+    license_image                  String?
+    specialist                     Specialization[]        @relation("specialization")
+    appointment                    Appointment[]
+    Roster                         Roster[]
+    Operation                      Operation[]
+    OPD                            OPD[]
+    roleId                         Int
+    role                           Role                    @relation(fields: [roleId], references: [id])
+    RadioSampleCollection          RadioSampleCollection[]
+    RadiologyReport                RadiologyReport[]
+    PathSampleCollection           PathSampleCollection[]
+    PathologyReport                PathologyReport[]
+    IPD                            IPD[]
+    IpdConsultantRegister          IpdConsultantRegister[]
+    Notification                   Notification[]
+}

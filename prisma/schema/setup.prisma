@@ -327,3 +327,33 @@ model Designation {
     id   Int    @id @default(autoincrement())
     name String
 }
+
+model News {
+    id          Int     @id @default(autoincrement())
+    title       String
+    description String  @db.VarChar(500)
+    date        String
+    pdf         String? @default("")
+    url         String? @default("") @db.VarChar(500)
+}
+
+model AnuualCalendar {
+    id          Int                @id @default(autoincrement())
+    description String
+    date        String
+    to          String?
+    type        AnuualCalendarType
+}
+
+enum AnuualCalendarType {
+    Holiday
+    Activity
+    Vacation
+}
+
+model HomepageEvent {
+    id          Int    @id @default(autoincrement())
+    title       String
+    description String @db.VarChar(500)
+    date        String
+}

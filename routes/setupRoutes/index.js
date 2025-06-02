@@ -10,6 +10,8 @@ import pathology from './pathology/index.js'
 import radiology from './radiology/index.js'
 import patient from './patients/patients.js'
 import vital from './vital/vital.js'
+import staff from './staff/staff.js'
+import homepage from './homepage/index.js'
 
 
 const router = Router()
@@ -26,7 +28,8 @@ router.use('/pathology', pathology)
 router.use('/patient', patient)
 router.use('/radiology', radiology)
 router.use('/vital', vital)
-
+router.use('/staff', staff)
+router.use('/homepage', homepage)
 
 
 

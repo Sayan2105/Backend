@@ -12,9 +12,10 @@ export const createStaff = async (req, res) => {
 
         const parsedBody = {}
 
-        for (const key in req.body) {
-            parsedBody[key] = JSON.parse(req.body[key])
-        }
+        Object.entries(req.body).forEach(([key, value]) => {
+            parsedBody[key] = JSON.parse(value)
+        })
+
 
         const { specializationId, ...rest } = parsedBody;
 
@@ -27,19 +28,30 @@ export const createStaff = async (req, res) => {
 
         const password = generateNumericPassword()
 
+
+
         // const salt = await bcrypt.genSalt(10)
 
         // const hashedPassword = await bcrypt.hash(password, salt)
 
         // can mail password to staff
 
+
+        const getFilename = key => req.files[key] ? req.files[key][0].filename : null
+
         await prisma.staff.create({
             data: {
                 ...rest,
                 password,
-                image: req.file?.filename,
+                image: getFilename('image'),
+                aadhar_image: getFilename('aadhar_image'),
+                pan_image: getFilename('pan_image'),
+                diploma_image: getFilename('diploma_image'),
+                masters_image: getFilename('masters_image'),
+                graduation_image: getFilename('graduation_image'),
+                license_image: getFilename('license_image'),
                 specialist: {
-                    connect: specializationId.map(id => ({ id }))
+                    connect: specializationId && specializationId.map(id => ({ id }))
                 }
             }
         })
@@ -175,23 +187,42 @@ export const updateStaff = async (req, res) => {
         }
 
 
+        const getFilename = key => req.files[key] ? req.files[key][0].filename : staff[key]
+
+
         await prisma.staff.update({
             where: { id },
             data: {
                 ...rest,
-                image: req.file ? req.file.filename : staff.image,
+                image: getFilename('image'),
+                aadhar_image: getFilename('aadhar_image'),
+                pan_image: getFilename('pan_image'),
+                diploma_image: getFilename('diploma_image'),
+                masters_image: getFilename('masters_image'),
+                graduation_image: getFilename('graduation_image'),
+                license_image: getFilename('license_image'),
                 specialist: {
                     set: specializationId.map(id => ({ id })) // set will replace all previous specializations
                 }
             },
         })
 
-        if (req.file) await removeImage(staff.image) // removing old image
+
+        // removing old image
+        if (req.files.image) await removeImage(staff.image)
+        if (req.files.aadhar_image) await removeImage(staff.aadhar_image)
+        if (req.files.pan_image) await removeImage(staff.pan_image)
+        if (req.files.diploma_image) await removeImage(staff.diploma_image)
+        if (req.files.graduation_image) await removeImage(staff.graduation_image)
+        if (req.files.masters_image) await removeImage(staff.masters_image)
+        if (req.files.license_image) await removeImage(staff.license_image)
+
 
 
         return res.send({
             message: 'Details updated successfully'
         })
+
 
     } catch (error) {
         return res.status(400).send({

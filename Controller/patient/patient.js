@@ -11,12 +11,14 @@ dotenv.config()
 export const registerPatient = async (req, res) => {
     try {
 
-        const { name, guardian_name, gender, dob, age, blood_group, marital_status, image, phone, email, password, alergies, aadhar, address
-        } = await req.body;
+        const parsedBody = {}
 
+        Object.entries(req.body).forEach(([key, value]) => {
+            parsedBody[key] = JSON.parse(value)
+        })
 
-        const patient = await prisma.patient.findUnique({ where: { email } })
-        const staff = await prisma.staff.findUnique({ where: { email } })
+        const patient = await prisma.patient.findUnique({ where: { email: parsedBody.email } })
+        const staff = await prisma.staff.findUnique({ where: { email: parsedBody.email } })
 
         if (patient) return res.status(400).send({ message: 'Patient already exists' })
 
@@ -28,23 +30,10 @@ export const registerPatient = async (req, res) => {
 
         // const hashedPassword = await bcrypt.hash(password, salt)
 
-
         await prisma.patient.create({
             data: {
-                name,
-                guardian_name,
-                gender,
-                dob,
-                age,
-                blood_group,
-                marital_status,
+                ...parsedBody,
                 image: req.file?.filename,
-                phone,
-                email,
-                password,
-                alergies,
-                aadhar,
-                address
             }
         })
 
@@ -68,7 +57,14 @@ export const updatePatient = async (req, res) => {
 
     try {
 
-        const { name, guardian_name, gender, dob, age, blood_group, marital_status, image, phone, email, password, allergies, aadhar, address } = req.body;
+        const data = req.body;
+
+        const parsedBody = {}
+
+        Object.entries(data).forEach(([key, value]) => {
+            parsedBody[key] = JSON.parse(value)
+        })
+
         const id = +req.params.id;
 
         const { user } = req
@@ -84,23 +80,11 @@ export const updatePatient = async (req, res) => {
             return res.status(404).send({ message: 'Patient not found' });
         }
 
-
         await prisma.patient.update({
             where: { id },
             data: {
-                name,
-                guardian_name,
-                gender,
-                dob,
-                age,
-                blood_group,
-                marital_status,
+                ...parsedBody,
                 image: req.file?.filename ? req.file.filename : patient.image,
-                phone,
-                email,
-                allergies,
-                aadhar,
-                address
             }
         });
 

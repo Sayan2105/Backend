@@ -23,9 +23,14 @@ import prescriptionRoutes from './shared/prescription.js'
 import timelineRoutes from './shared/timeline.js'
 import vitalRoutes from './shared/vital.js'; // Fixed import name
 import staffRoutes from './staff/staff.js'
+import publicRoutes from './public/index.js'
 
 const router = Router()
 
+// ======================
+// Public Routes
+// ======================
+router.use('/api/public', publicRoutes)
 
 // ======================
 // Authentication Routes
@@ -62,7 +67,7 @@ router.use('/api/prescription', verifyToken, prescriptionRoutes)
 router.use('/api/discharge', verifyToken, dischargeRoutes)
 
 // ======================
-// Setup Configuration Routes (using /api/setupXxx format)
+// Setup Routes
 // ======================
 
 router.use('/api/setup', verifyToken, setupRoutes)

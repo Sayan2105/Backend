@@ -97,7 +97,7 @@ export const getBloodBags = async (req, res) => {
                 AND: [
                     { blood_group: group },
                     { status: "AVAILABLE" },
-                    { expiry: { gt: new Date().toISOString() } }
+                    { expiry: { gt: new Date().toISOString().split('T')[0] } }
                 ],
             },
             select: {

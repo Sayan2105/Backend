@@ -1,0 +1,36 @@
+model Patient {
+    id                  Int                   @id @default(autoincrement())
+    name                String
+    role                String                @default("patient")
+    guardian_name       String
+    gender              String
+    dob                 String
+    age                 String
+    blood_group         String
+    marital_status      String
+    image               String?
+    phone               String
+    email               String                @unique()
+    password            String
+    alergies            String?               @default("")
+    aadhar              String?               @default("")
+    address             String
+    isInIpd             Boolean               @default(false)
+    isAlive             Boolean               @default(true)
+    createdAt           DateTime              @default(now())
+    updateAt            DateTime              @updatedAt
+    appointment         Appointment[]
+    OPD                 OPD[]
+    Vitals              Vitals[]
+    Operations          Operation[]
+    timelines           Timeline[]
+    PharmacyBill        PharmacyBill[]
+    RadiologyBills      RadiologyBill[]
+    PathologyBill       PathologyBill[]
+    IPD                 IPD[]
+    OpdMedication       OpdMedication[]
+    AssignAmbulance     AssignAmbulance[]
+    IssueBlood          IssueBlood[]
+    IssueBloodComponent IssueBloodComponent[]
+    Notification        Notification[]
+}
