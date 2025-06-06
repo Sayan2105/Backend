@@ -75,9 +75,6 @@ export const getRosterList = async (req, res) => {
         const { credentials, date, period, page, limit } = req.query
         const condition = {};
 
-        console.log('hey i am running');
-
-
         if (credentials) {
             !isNaN(credentials)
                 ? (condition.staffId = +credentials)  // if condition is numaric then assign id
@@ -203,6 +200,11 @@ export const getRosterdoctors = async (req, res) => {
                         name: true,
                         normal_fees: true,
                         emergency_fees: true,
+                        image: true,
+                        gender: true,
+                        specialist: true,
+                        work_experience: true,
+                        qualification: true,
                     }
                 }
             }
@@ -211,6 +213,53 @@ export const getRosterdoctors = async (req, res) => {
 
         return res.json(data)
 
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
+    } finally {
+        prisma.$disconnect()
+    }
+}
+
+
+// It is created to check doctor is available or not and if yes then get his details
+export const checkDoctorAvailability = async (req, res) => {
+
+    try {
+        const { doctorId, appointmentDate } = req.query
+
+        const data = await prisma.roster.findFirst({
+            where: {
+                staffId: +doctorId,
+                OR: [{
+                    shiftStartDate: {
+                        lte: appointmentDate
+                    },
+                    shiftEndDate: {
+                        gte: appointmentDate
+                    }
+                }]
+            },
+            select: {
+                shift: true,
+                staff: {
+                    select: {
+                        id: true,
+                        name: true,
+                        normal_fees: true,
+                        emergency_fees: true,
+                        image: true,
+                        gender: true,
+                        specialist: true,
+                        work_experience: true,
+                        qualification: true,
+                    }
+                }
+            }
+        })
+
+        return res.json(data)
     } catch (error) {
         return res.status(400).send({
             message: error.message

@@ -309,5 +309,64 @@ export const resetPassword = async (req, res) => {
 }
 
 
+// for public homepage
+export const getDoctorsForHomePage = async (req, res) => {
+
+    try {
+
+        const { search, page, limit, role } = await req.query
+
+        const condition = { role: { name: role } }
+
+        if (search) {
+            !isNaN(search) ? condition.id = parseInt(search)
+                :
+                condition.OR = [
+                    { name: { contains: search } },
+                    { specialist: { some: { name: { contains: search } } } },
+                    { qualification: { contains: search } }
+                ]
+        }
 
 
+        // Pagination
+        const { take, skip } = getPagination(page, limit)
+
+
+
+        const [data, total_count] = await prisma.$transaction([
+            prisma.staff.findMany({
+                where: condition,
+                select: {
+                    name: true,
+                    id: true,
+                    phone: true,
+                    image: true,
+                    specialist: true,
+                    work_experience: true,
+                    qualification: true,
+                },
+                skip,
+                take,
+                orderBy: {
+                    id: 'desc'
+                }
+            }),
+
+            prisma.staff.count({ where: condition })  // getting count based on search too
+        ])
+
+        const total_pages = Math.ceil(total_count / take) || 0
+
+        return res.send({ data, total_pages })
+
+    } catch (error) {
+
+        return res.status(400).send({
+            message: error.message
+        })
+
+    } finally {
+        prisma.$disconnect()
+    }
+}

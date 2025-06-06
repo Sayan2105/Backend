@@ -16,6 +16,13 @@ export const createAppointment = async (req, res) => {
 
         await prisma.$transaction(async (tx) => {
 
+            const isAlreadyBooked = await tx.appointment.findFirst({
+                where: { AND: [{ patientId: data.patientId }, { appointment_date: data.appointment_date }] },
+                select: { id: true }
+            })
+
+            if (isAlreadyBooked) throw { message: 'Appointment already booked for this date, please login to see your appointment', status: 400 }
+
             const appointment = await tx.appointment.create({
                 data: {
                     id,
@@ -26,6 +33,7 @@ export const createAppointment = async (req, res) => {
                     doctor: { select: { name: true } }
                 }
             })
+
 
             if (data.status && data.status === "Approved") {
                 const id = uID('OPDN')
@@ -40,6 +48,7 @@ export const createAppointment = async (req, res) => {
             }
 
             return res.json({
+                appointment,
                 message: "Appointment created successfully",
             })
         })

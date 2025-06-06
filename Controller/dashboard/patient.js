@@ -335,9 +335,6 @@ export const getAppointmentReport = async (req, res) => {
             fill: statusFillColor[item.status]
         }));
 
-        console.log({ appointments: mappedData, total });
-
-
         res.json({ appointments: mappedData, total })
     } catch (error) {
         res.status(400).json({

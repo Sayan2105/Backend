@@ -2,19 +2,19 @@ model Patient {
     id                  Int                   @id @default(autoincrement())
     name                String
     role                String                @default("patient")
-    guardian_name       String
+    guardian_name       String?               @default("")
     gender              String
     dob                 String
-    age                 String
-    blood_group         String
-    marital_status      String
-    image               String?
-    phone               String
+    age                 String?               @default("")
+    blood_group         String?               @default("")
+    marital_status      String?               @default("")
+    image               String?               @default("")
+    phone               String?               @default("")
     email               String                @unique()
     password            String
     alergies            String?               @default("")
     aadhar              String?               @default("")
-    address             String
+    address             String?               @default("")
     isInIpd             Boolean               @default(false)
     isAlive             Boolean               @default(true)
     createdAt           DateTime              @default(now())

@@ -30,7 +30,7 @@ export const registerPatient = async (req, res) => {
 
         // const hashedPassword = await bcrypt.hash(password, salt)
 
-        await prisma.patient.create({
+        const data = await prisma.patient.create({
             data: {
                 ...parsedBody,
                 image: req.file?.filename,
@@ -39,6 +39,7 @@ export const registerPatient = async (req, res) => {
 
 
         return res.send({
+            id: data.id,
             message: 'Patient registred successfully'
         })
 
