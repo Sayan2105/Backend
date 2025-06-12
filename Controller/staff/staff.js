@@ -25,6 +25,10 @@ export const createStaff = async (req, res) => {
 
         if (staff) return res.status(401).send({ message: 'Staff already exists' })
 
+        const patient = await prisma.patient.findUnique({ where: { email: parsedBody.email } })
+
+        if (patient) return res.status(400).send({ message: 'This email already exists with different role' })
+
 
         const password = generateNumericPassword()
 
@@ -171,6 +175,10 @@ export const updateStaff = async (req, res) => {
         }
 
         const { specializationId, ...rest } = parsedBody;
+
+        const patient = await prisma.patient.findUnique({ where: { email: parsedBody.email } })
+
+        if (patient) return res.status(400).send({ message: 'This email already exists with different role' })
 
         const user = req.user
 

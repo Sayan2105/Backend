@@ -66,6 +66,10 @@ export const updatePatient = async (req, res) => {
             parsedBody[key] = JSON.parse(value)
         })
 
+        const staff = await prisma.staff.findUnique({ where: { email: parsedBody.email } })
+
+        if (staff) return res.status(400).send({ message: 'This email already exists with different role' })
+
         const id = +req.params.id;
 
         const { user } = req

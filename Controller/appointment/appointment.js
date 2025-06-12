@@ -21,7 +21,7 @@ export const createAppointment = async (req, res) => {
                 select: { id: true }
             })
 
-            if (isAlreadyBooked) throw { message: 'Appointment already booked for this date, please login to see your appointment', status: 400 }
+            if (isAlreadyBooked) throw { message: 'Appointment already booked for this date, please visit your account to see your booked appointment' }
 
             const appointment = await tx.appointment.create({
                 data: {
