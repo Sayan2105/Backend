@@ -5,6 +5,10 @@ import serverRoutes from './routes/index.js'
 const app = express()
 
 
+
+
+ // hi my name is abichal 
+
 app.use(cors())
 app.use(express.json())
 app.use('/images', express.static('uploads'));
