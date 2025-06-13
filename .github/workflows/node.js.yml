@@ -23,7 +23,7 @@ jobs:
     - name: Deploy to VPS
       run: |
         ssh ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
-          cd /var/www/myapp/HospitalManagementBackend
+          cd /var/www/myapp/client/HospitalManagementBackend
           git pull origin main
           npm install
           pm2 restart backend || pm2 start index.js --name backend
