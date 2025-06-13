@@ -23,6 +23,8 @@ jobs:
     - name: Deploy Backend
       run: |
         ssh -o StrictHostKeyChecking=no \
+            -o HostKeyAlgorithms=+ssh-rsa \
+            -o PubkeyAcceptedAlgorithms=+ssh-rsa \
             ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
           set -e
           echo "Deploying BACKEND..."
