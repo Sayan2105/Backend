@@ -1,4 +1,4 @@
-name: Deploy to VPS
+name: Deploy Fullstack App to VPS
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repo
+    - name: Checkout code
       uses: actions/checkout@v3
 
     - name: Set up SSH key
@@ -20,11 +20,22 @@ jobs:
         chmod 600 ~/.ssh/id_ed25519
         ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-    - name: Deploy to VPS
+    - name: Deploy Backend & Frontend to VPS
       run: |
         ssh -o StrictHostKeyChecking=no ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
+          set -e
+
+          echo "Deploying BACKEND..."
           cd /var/www/myapp/client/HospitalManagementBackend
           git pull origin main
           npm install
           pm2 restart backend || pm2 start index.js --name backend
+
+          echo "Deploying FRONTEND..."
+          cd /var/www/myapp/client/HospitalManagementFrontend
+          git pull origin main
+          npm install
+          npm run build
+
+          echo "Deployment complete!"
         EOF
