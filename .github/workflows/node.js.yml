@@ -16,20 +16,40 @@ jobs:
     - name: Setup SSH
       run: |
         mkdir -p ~/.ssh
-        echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
+        echo "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
         chmod 600 ~/.ssh/id_ed25519
-        ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+        ssh-keyscan -t rsa -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-    - name: Deploy Backend
+    - name: Deploy Backend via SSH
       run: |
-        ssh -o StrictHostKeyChecking=no \
+        ssh -i ~/.ssh/id_ed25519 \
+            -o StrictHostKeyChecking=no \
             -o HostKeyAlgorithms=+ssh-rsa \
             -o PubkeyAcceptedAlgorithms=+ssh-rsa \
             ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
           set -e
           echo "Deploying BACKEND..."
           cd /var/www/myapp/client/HospitalManagementBackend
+
+          echo "Resetting local changes..."
+          git reset --hard HEAD
+
+          echo "Pulling latest changes..."
           git pull origin main
+
+          echo "Installing dependencies..."
           npm install
+
+          echo "Generating Prisma client..."
+          npx prisma generate
+
+          echo "Pushing Prisma schema to DB..."
+          npx prisma db push
+          # Or if you're using migrations in production:
+          # npx prisma migrate deploy
+
+          echo "Restarting PM2 process..."
           pm2 restart backend || pm2 start index.js --name backend
+
+          echo "✅ Backend deployed successfully."
         EOF
