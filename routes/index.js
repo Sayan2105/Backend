@@ -40,7 +40,7 @@ router.use('/api/signin', signInRoutes)
 // ======================
 // Core Application Routes
 // ======================
-router.use('/api/patient', verifyToken, patientRoutes)
+router.use('/api/patient', patientRoutes)
 router.use('/api/staff', verifyToken, staffRoutes)
 router.use('/api/roster', verifyToken, rosterRoutes)
 router.use('/api/appointment', verifyToken, appointmentRoutes)

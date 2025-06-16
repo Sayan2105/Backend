@@ -3,11 +3,6 @@ import prisma from '../../database/config.js'
 import { getPagination } from '../../helpers/pagination.js'
 
 
-
-
-
-
-// tesrdjhtyuyggfugfyujhgbjhbmhbvjhjhbhjvhgugytfr7gijbytt
 export const createBloodComponent = async (req, res) => {
     try {
 
