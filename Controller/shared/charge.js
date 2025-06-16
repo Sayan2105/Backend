@@ -1,6 +1,7 @@
-import { ChargeStatus } from '@prisma/client'
+import pkg from '@prisma/client'
 import prisma from '../../database/config.js'
 import { getPagination } from '../../helpers/pagination.js'
+const { ChargeStatus } = pkg;
 
 
 export const createCharge = async (req, res) => {

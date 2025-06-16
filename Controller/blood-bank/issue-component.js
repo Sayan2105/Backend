@@ -1,8 +1,9 @@
-import { STATUS } from '@prisma/client'
+import pkg from '@prisma/client'
 import prisma from '../../database/config.js'
 import { getPagination } from '../../helpers/pagination.js'
 import { uID } from '../../helpers/uidGenerator.js'
 import { roleBasedCondition } from '../../utils/roleBasedCondition.js'
+const { STATUS } = pkg;
 
 
 
