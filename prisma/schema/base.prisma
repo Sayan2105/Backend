@@ -1,0 +1,215 @@
+// prisma/schema/01-base.prisma
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+
+model Roster {
+  id             Int     @id @default(autoincrement())
+  staffId        Int
+  staff          Staff   @relation(fields: [staffId], references: [id])
+  shiftStartTime String
+  shiftEndTime   String
+  shiftStartDate String
+  shiftEndDate   String
+  shift          String
+  note           String?
+}
+
+model OPD {
+  id            String          @id
+  patientId     Int
+  patient       Patient         @relation(fields: [patientId], references: [id])
+  doctorId      Int
+  doctor        Staff           @relation(fields: [doctorId], references: [id])
+  appointmentId String          @unique
+  appointment   Appointment     @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  medications   OpdMedication[]
+  Vitals        Vitals[]
+  Operations    Operation[]
+  timelines     Timeline[]
+  charges       Charge[]
+  Payments      Payment[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  prescriptions Prescription? // should be optional
+  Discharge     Discharge?
+}
+
+model OpdMedication {
+  id         Int               @id @default(autoincrement())
+  opdId      String?
+  opd        OPD?              @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId      String?
+  ipd        IPD?              @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   Medicine_Category @relation(fields: [categoryId], references: [id])
+  medicineId Int
+  medicine   Medicine          @relation(fields: [medicineId], references: [id])
+  date       String
+  time       String
+  dose       String
+  note       String?
+  Patient    Patient?          @relation(fields: [patientId], references: [id])
+  patientId  Int?
+}
+
+model Vitals {
+  id            Int         @id @default(autoincrement())
+  opdId         String?
+  opd           OPD?        @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId         String?
+  ipd           IPD?        @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  vital         Setup_Vital @relation(fields: [setup_VitalId], references: [id])
+  value         String
+  date          String
+  setup_VitalId Int
+  Patient       Patient?    @relation(fields: [patientId], references: [id])
+  patientId     Int?
+}
+
+model Operation {
+  id                String             @id
+  opdId             String?
+  opd               OPD?               @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId             String?
+  ipd               IPD?               @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  categoryId        Int
+  operationCategory Operation_Category @relation(fields: [categoryId], references: [id])
+  oprNameId         Int
+  operationName     Operation_Name     @relation(fields: [oprNameId], references: [id])
+  date              String
+  doctorId          Int
+  doctor            Staff              @relation(fields: [doctorId], references: [id])
+  assistant_1       String?
+  assistant_2       String?
+  anesthetist       String?
+  anesthesia_type   String?
+  ot_technician     String?
+  ot_assistant      String?
+  note              String?
+  result            String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  Patient           Patient?           @relation(fields: [patientId], references: [id])
+  patientId         Int?
+}
+
+model Timeline {
+  id          Int      @id @default(autoincrement())
+  opdId       String?
+  opd         OPD?     @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId       String?
+  ipd         IPD?     @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  title       String
+  date        String
+  description String
+  Patient     Patient? @relation(fields: [patientId], references: [id])
+  patientId   Int?
+}
+
+model Charge {
+  id              Int             @id @default(autoincrement())
+  opdId           String?
+  opd             OPD?            @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId           String?
+  ipd             IPD?            @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  chargeTypeId    Int
+  chargeType      Charge_Type     @relation(fields: [chargeTypeId], references: [id])
+  categoryId      Int
+  chargeCategory  Charge_Category @relation(fields: [categoryId], references: [id])
+  chargeNameId    Int
+  chargeNames     Charge_Name     @relation(fields: [chargeNameId], references: [id])
+  standard_charge Int
+  tpa             Int             @default(0)
+  date            String
+  total           Int
+  tax             Int
+  discount        Int
+  net_amount      Int
+  isPaid          ChargeStatus    @default(Unpaid)
+  Payment         Payment[]       @relation("chargePayment")
+  paymentId       String?
+}
+
+enum ChargeStatus {
+  Paid
+  Unpaid
+}
+
+model Payment {
+  id             String   @id
+  opdId          String?
+  opd            OPD?     @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId          String?
+  ipd            IPD?     @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+  date           String
+  amount         Float
+  paid_amount    Float
+  balance_amount Float?
+  payment_mode   String
+  note           String?
+  createdAt      DateTime @default(now())
+
+  charge Charge[] @relation("chargePayment")
+}
+
+model Prescription {
+  id             Int             @id @default(autoincrement())
+  header_note    String?
+  prescMedicines PrescMedicine[] // One-to-many relationship
+  prescFindings  PrescFinding[] // One-to-many relationship
+  opdId          String?         @unique
+  opd            OPD?            @relation(fields: [opdId], references: [id], onDelete: Cascade)
+  ipdId          String?         @unique
+  ipd            IPD?            @relation(fields: [ipdId], references: [id], onDelete: Cascade)
+}
+
+model PrescMedicine {
+  id             Int               @id @default(autoincrement())
+  categoryId     Int
+  category       Medicine_Category @relation(fields: [categoryId], references: [id])
+  medicineId     Int
+  medicine       Medicine          @relation(fields: [medicineId], references: [id])
+  doseIntervalId Int
+  doseInterval   Dose_Interval     @relation(fields: [doseIntervalId], references: [id])
+  doseDurationId Int
+  doseDuration   Dose_Duration     @relation(fields: [doseDurationId], references: [id])
+  instruction    String?
+  prescription   Prescription      @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  prescriptionId Int
+}
+
+model PrescFinding {
+  id                Int              @id @default(autoincrement())
+  findingCategoryId Int
+  findingCategory   Finding_Category @relation(fields: [findingCategoryId], references: [id])
+  findingNameId     Int
+  findingName       Finding_Name     @relation(fields: [findingNameId], references: [id])
+  description       String?
+  prescription      Prescription     @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  prescriptionId    Int
+}
+
+model Notification {
+  id            Int      @id @default(autoincrement())
+  staffId       Int?
+  staff         Staff?   @relation(fields: [staffId], references: [id])
+  patientId     Int?
+  patient       Patient? @relation(fields: [patientId], references: [id])
+  type          String
+  title         String
+  message       String
+  createdAt     DateTime @default(now())
+  isPatientRead Boolean  @default(false)
+  isStaffRead   Boolean  @default(false)
+  isAdminRead   Boolean  @default(false)
+}
