@@ -30,8 +30,26 @@ jobs:
           set -e
           echo "Deploying BACKEND..."
           cd /var/www/myapp/client/HospitalManagementBackend
+
+          echo "Resetting local changes..."
           git reset --hard HEAD
+
+          echo "Pulling latest changes..."
           git pull origin main
+
+          echo "Installing dependencies..."
           npm install
+
+          echo "Generating Prisma client..."
+          npx prisma generate
+
+          echo "Pushing Prisma schema to DB..."
+          npx prisma db push
+          # Or if you're using migrations in production:
+          # npx prisma migrate deploy
+
+          echo "Restarting PM2 process..."
           pm2 restart backend || pm2 start index.js --name backend
+
+          echo "✅ Backend deployed successfully."
         EOF
