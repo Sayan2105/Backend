@@ -11,6 +11,6 @@ app.use('/images', express.static('uploads'));
 // registering all the routes
 app.use(serverRoutes)
 
-app.listen(3000, () => {
+app.listen(3001, () => {
     console.log('Server is connected');
 })
