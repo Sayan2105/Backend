@@ -116,7 +116,7 @@ export const getRadiologyBills = async (req, res) => {
                 : condition.OR = [
                     { id: { contains: search } },
                     { date: { contains: search } },
-                    { ipdId: search },
+                    { moduleId: search },
                     { doctor: { contains: search } },
                     { patient: { name: { contains: search } } },
                 ]
