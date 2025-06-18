@@ -10,32 +10,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v3
 
-    - name: Setup SSH
+    - name: 🔐 Setup SSH
       run: |
         mkdir -p ~/.ssh
         echo "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
         chmod 600 ~/.ssh/id_ed25519
         ssh-keyscan -t rsa -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
 
-    - name: Deploy Backend via SSH
+    - name: 🚀 Deploy Backend via SSH
       run: |
         ssh -i ~/.ssh/id_ed25519 \
           -o StrictHostKeyChecking=no \
           -o HostKeyAlgorithms=+ssh-rsa \
           -o PubkeyAcceptedAlgorithms=+ssh-rsa \
           ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
+          
           set -e
-          echo "🚀 Deploying BACKEND..."
+          echo "🚀 Starting backend deployment..."
 
           cd /var/www/myapp/client/HospitalManagementBackend
 
           echo "🔁 Resetting local changes..."
           git reset --hard HEAD
 
-          echo "🔀 Switching remote to SSH..."
+          echo "🔀 Switching Git remote to SSH..."
           git remote set-url origin git@github.com:TVS-Dev550/HospitalManagementBackend.git
 
           echo "📥 Pulling latest changes..."
@@ -50,8 +51,8 @@ jobs:
           echo "🛠️ Pushing Prisma schema to DB..."
           npx prisma db push
 
-          echo "🚀 Restarting PM2..."
-          pm2 restart backend || pm2 start index.js --name backend
+          echo "🚀 Restarting PM2 service..."
+          pm2 restart hospitalbackend || pm2 start index.js --name hospitalbackend
           pm2 save
 
           echo "✅ Backend deployed successfully."
