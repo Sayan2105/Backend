@@ -28,9 +28,35 @@ export const createAppointment = async (req, res) => {
                     id,
                     ...data
                 },
-                include: {
-                    patient: { select: { name: true } },
-                    doctor: { select: { name: true } }
+                select: {
+                    id: true,
+                    doctorId: true,
+                    patientId: true,
+                    fees: true,
+                    shift: true,
+                    appointment_date: true,
+                    status: true,
+                    discount: true,
+                    net_amount: true,
+                    payment_mode: true,
+                    appointment_priority: true,
+                    doctor: {
+                        select: {
+                            name: true,
+                            gender: true,
+                            image: true
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            phone: true,
+                            gender: true,
+                            address: true,
+                            email: true,
+                            image: true,
+                        }
+                    }
                 }
             })
 
@@ -196,11 +222,13 @@ export const deleteAppointment = async (req, res) => {
 
         const id = req.params.id
 
-        await prisma.appointment.delete({
-            where: { id }
+        const data = await prisma.appointment.delete({
+            where: { id },
+            select: { id: true }
         })
 
         return res.send({
+            id: data.id,
             message: 'Appointment deleted successfully'
         })
 
@@ -227,10 +255,36 @@ export const updateAppointment = async (req, res) => {
             const appointment = await tx.appointment.update({
                 where: { id },
                 data,
-                include: {
-                    patient: { select: { name: true } },
-                    doctor: { select: { name: true } }
-                }
+                select: {
+                    id: true,
+                    doctorId: true,
+                    patientId: true,
+                    fees: true,
+                    shift: true,
+                    appointment_date: true,
+                    status: true,
+                    discount: true,
+                    net_amount: true,
+                    payment_mode: true,
+                    appointment_priority: true,
+                    doctor: {
+                        select: {
+                            name: true,
+                            gender: true,
+                            image: true
+                        }
+                    },
+                    patient: {
+                        select: {
+                            name: true,
+                            phone: true,
+                            gender: true,
+                            address: true,
+                            email: true,
+                            image: true,
+                        }
+                    }
+                },
             })
 
             if (data.status && data.status === "Approved") {
@@ -246,6 +300,7 @@ export const updateAppointment = async (req, res) => {
             }
 
             return res.json({
+                appointment,
                 message: 'Appointment updated successfully'
             })
         });
