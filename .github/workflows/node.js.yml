@@ -23,10 +23,10 @@ jobs:
     - name: Deploy Backend via SSH
       run: |
         ssh -i ~/.ssh/id_ed25519 \
-            -o StrictHostKeyChecking=no \
-            -o HostKeyAlgorithms=+ssh-rsa \
-            -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-            ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
+          -o StrictHostKeyChecking=no \
+          -o HostKeyAlgorithms=+ssh-rsa \
+          -o PubkeyAcceptedAlgorithms=+ssh-rsa \
+          ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
           set -e
           echo "🚀 Deploying BACKEND..."
 
@@ -44,15 +44,15 @@ jobs:
           echo "📦 Installing dependencies..."
           npm install
 
-          echo "⚙️ Generating Prisma client..."
+          echo "🔧 Generating Prisma client..."
           npx prisma generate
 
           echo "🛠️ Pushing Prisma schema to DB..."
           npx prisma db push
-          # Or use: npx prisma migrate deploy
 
-          echo "🔄 Restarting PM2 process..."
+          echo "🚀 Restarting PM2..."
           pm2 restart backend || pm2 start index.js --name backend
+          pm2 save
 
           echo "✅ Backend deployed successfully."
         EOF
