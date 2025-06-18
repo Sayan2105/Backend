@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: 📦 Checkout code
+    - name: 📥 Checkout code
       uses: actions/checkout@v3
 
     - name: 🔐 Setup SSH
@@ -27,16 +27,16 @@ jobs:
           -o HostKeyAlgorithms=+ssh-rsa \
           -o PubkeyAcceptedAlgorithms=+ssh-rsa \
           ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
+          
           set -e
-
-          echo "🚀 Deploying BACKEND..."
+          echo "🚀 Starting backend deployment..."
 
           cd /var/www/myapp/client/HospitalManagementBackend
 
           echo "🔁 Resetting local changes..."
           git reset --hard HEAD
 
-          echo "🔀 Switching remote to SSH..."
+          echo "🔀 Switching Git remote to SSH..."
           git remote set-url origin git@github.com:TVS-Dev550/HospitalManagementBackend.git
 
           echo "📥 Pulling latest changes..."
@@ -49,9 +49,9 @@ jobs:
           npx prisma generate
 
           echo "🛠️ Pushing Prisma schema to DB..."
-          npx prisma db push --env-file=.env
+          npx prisma db push
 
-          echo "🚀 Restarting PM2..."
+          echo "🚀 Restarting PM2 service..."
           pm2 restart hospitalbackend || pm2 start index.js --name hospitalbackend
           pm2 save
 
