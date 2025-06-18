@@ -104,7 +104,7 @@ export const getAdminDashTotalCount = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -222,7 +222,7 @@ export const getAdminDash_MM_IncExp = async (req, res) => {
         res.status(400).json({
             message: error.message
         });
-    } finally { await prisma.$disconnect() }
+    }
 };
 
 
@@ -321,7 +321,7 @@ export const getAdminDashVisitors = async (req, res) => {
         res.status(400).json({
             message: error.message
         });
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -365,5 +365,5 @@ export const getAdminDashAppmtReport = async (req, res) => {
         res.status(400).json({
             message: error.message
         });
-    } finally { await prisma.$disconnect() }
+    }
 }

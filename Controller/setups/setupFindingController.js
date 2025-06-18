@@ -13,8 +13,6 @@ export const createFindingCategory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -35,8 +33,6 @@ export const updateFindingCategory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -53,8 +49,6 @@ export const deleteFindingCategory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -70,8 +64,6 @@ export const getFindingCategoryDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -84,8 +76,6 @@ export const getFindingCategories = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -114,8 +104,6 @@ export const createFindingName = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -141,8 +129,6 @@ export const updateFindingName = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -162,8 +148,6 @@ export const deleteFindingName = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -188,8 +172,6 @@ export const getFindingNameDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -220,7 +202,5 @@ export const getFindingNames = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

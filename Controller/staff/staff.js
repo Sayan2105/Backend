@@ -68,8 +68,6 @@ export const createStaff = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -94,8 +92,6 @@ export const getStaffDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -156,8 +152,6 @@ export const getStaffsList = async (req, res) => {
             message: error.message
         })
 
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -236,8 +230,6 @@ export const updateStaff = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -261,8 +253,6 @@ export const deleteStaff = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -311,8 +301,6 @@ export const resetPassword = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -374,7 +362,5 @@ export const getDoctorsForHomePage = async (req, res) => {
             message: error.message
         })
 
-    } finally {
-        prisma.$disconnect()
     }
 }

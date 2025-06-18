@@ -15,8 +15,6 @@ export const createDepartment = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -33,8 +31,6 @@ export const getDepartments = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -50,8 +46,6 @@ export const deleteDepartment = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -74,7 +68,5 @@ export const updateDepartment = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

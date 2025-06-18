@@ -26,8 +26,6 @@ export const createIssueBloodComponent = async (req, res) => {
 
     } catch (error) {
         return res.status(400).json({ message: error.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -85,8 +83,6 @@ export const getIssueBloodComponents = async (req, res) => {
 
     } catch (error) {
         return res.status(400).json({ message: error.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -105,8 +101,6 @@ export const deleteIssueBloodComponent = async (req, res) => {
         return res.status(200).json({ message: "Component deleted successfully" })
     } catch (error) {
         return res.status(400).json({ message: error.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -144,5 +138,5 @@ export const getIssueBloodComponentById = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }

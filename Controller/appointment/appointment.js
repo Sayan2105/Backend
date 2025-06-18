@@ -83,8 +83,6 @@ export const createAppointment = async (req, res) => {
         return res.status(400).send({
             message: error.message
         });
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -162,8 +160,6 @@ export const appointments = async (req, res) => {
         return res.status(400).send({
             message: error.message
         });
-    } finally {
-        prisma.$disconnect()
     }
 };
 
@@ -210,8 +206,6 @@ export const appointmentDetails = async (req, res) => {
             message: error.message
         });
 
-    } finally {
-        prisma.$disconnect()
     }
 
 }
@@ -238,8 +232,6 @@ export const deleteAppointment = async (req, res) => {
             message: error.message
         });
 
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -310,7 +302,5 @@ export const updateAppointment = async (req, res) => {
         return res.status(400).send({
             message: error.message
         });
-    } finally {
-        prisma.$disconnect()
     }
 }

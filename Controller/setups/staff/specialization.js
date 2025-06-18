@@ -15,8 +15,6 @@ export const createSpecialization = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -31,8 +29,6 @@ export const getSpecializations = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -48,8 +44,6 @@ export const deleteSpecialization = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -73,7 +67,5 @@ export const updateSpecialization = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

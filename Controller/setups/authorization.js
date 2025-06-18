@@ -21,8 +21,6 @@ export const createRole = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -53,8 +51,6 @@ export const getRoles = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -69,8 +65,6 @@ export const getRoleDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -84,8 +78,6 @@ export const deleteRole = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -103,8 +95,6 @@ export const updateRole = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -132,8 +122,6 @@ export const createPermission = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -149,8 +137,6 @@ export const deletePermission = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -177,7 +163,5 @@ export const getPermissions = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

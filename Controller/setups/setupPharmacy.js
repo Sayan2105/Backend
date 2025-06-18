@@ -15,8 +15,6 @@ export const createMedicineGroup = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -34,8 +32,6 @@ export const deleteMedicineGroup = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -47,8 +43,6 @@ export const getMedicineGroups = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -69,8 +63,6 @@ export const createMedicineCompany = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -89,8 +81,6 @@ export const deleteMedicineCompany = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -103,8 +93,6 @@ export const getMedicineCompanies = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -126,8 +114,6 @@ export const createMedicineUnit = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -144,8 +130,6 @@ export const deleteMedicineUnit = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -159,8 +143,6 @@ export const getMedicineUnits = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -181,8 +163,6 @@ export const createDoseDuration = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -199,8 +179,6 @@ export const deleteDoseDuration = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -214,8 +192,6 @@ export const getDoseDurations = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -237,8 +213,6 @@ export const createDoseInterval = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -254,8 +228,6 @@ export const deleteDoseInterval = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -269,8 +241,6 @@ export const getDoseIntervals = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -292,8 +262,6 @@ export const createMedicineCategory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -309,8 +277,6 @@ export const deleteMedicineCategory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -324,7 +290,5 @@ export const getMedicineCategories = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

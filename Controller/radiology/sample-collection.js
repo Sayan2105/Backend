@@ -25,8 +25,6 @@ export const createRadiologySampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -55,8 +53,6 @@ export const updateRadiologySampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -82,8 +78,6 @@ export const getRadioSampleCollectionDetails = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -98,7 +92,5 @@ export const deleteRadioSampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

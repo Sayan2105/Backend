@@ -27,8 +27,6 @@ export const createPathSampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -57,8 +55,6 @@ export const updatePathSampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -84,8 +80,6 @@ export const getPathSampleCollectionDetails = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -100,7 +94,5 @@ export const deletePathSampleCollection = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

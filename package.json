@@ -11,7 +11,7 @@
     "start": "nodemon index.js"
   },
   "dependencies": {
-    "@prisma/client": "^6.10.0",
+    "@prisma/client": "^6.3.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
@@ -23,9 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
-    "prisma": "^6.10.0"
-  },
-  "prisma": {
-    "schema": "prisma/schema"
+    "prisma": "^6.3.0"
   }
+
 }

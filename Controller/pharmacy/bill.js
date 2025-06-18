@@ -58,7 +58,7 @@ export const createPharmacyBill = async (req, res) => {
         res.status(statusCode).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -116,7 +116,7 @@ export const getPharmacyBills = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -171,7 +171,7 @@ export const getPharmacyBillById = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -220,6 +220,6 @@ export const deletePharmacyBill = async (req, res) => {
         res.status(Status).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 

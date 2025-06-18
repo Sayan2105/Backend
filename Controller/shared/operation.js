@@ -43,8 +43,6 @@ export const createOperation = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -106,8 +104,6 @@ export const getOperationsList = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -130,8 +126,6 @@ export const deleteOperation = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -169,8 +163,6 @@ export const getOperationDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -210,7 +202,5 @@ export const updateOperation = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

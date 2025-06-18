@@ -28,8 +28,6 @@ export const createRadiologyReport = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -77,8 +75,6 @@ export const getRadiologyReportDetails = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -106,8 +102,6 @@ export const updateRadiologyReport = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -121,7 +115,5 @@ export const deleteRadiologyReport = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

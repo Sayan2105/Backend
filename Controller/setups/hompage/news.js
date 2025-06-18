@@ -16,8 +16,6 @@ export const createNews = async (req, res) => {
         return res.json({ message: 'News created successfully' })
     } catch (error) {
         return res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -41,8 +39,6 @@ export const updateNews = async (req, res) => {
         return res.json({ message: 'News updated successfully' })
     } catch (error) {
         return res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -80,8 +76,6 @@ export const getAllNews = async (req, res) => {
 
     } catch (error) {
         return res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -94,7 +88,5 @@ export const deleteNews = async (req, res) => {
         return res.json({ message: 'News deleted successfully' })
     } catch (error) {
         return res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }

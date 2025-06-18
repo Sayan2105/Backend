@@ -26,12 +26,8 @@ export const createRoster = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
-
-
 
 
 export const updateRoster = async (req, res) => {
@@ -61,8 +57,6 @@ export const updateRoster = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -132,8 +126,6 @@ export const getRosterList = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -157,8 +149,6 @@ export const deleteRoster = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -217,8 +207,6 @@ export const getRosterdoctors = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -264,7 +252,5 @@ export const checkDoctorAvailability = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

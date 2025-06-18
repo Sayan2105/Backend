@@ -27,8 +27,6 @@ export const createCharge = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -51,8 +49,6 @@ export const deleteCharge = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -80,8 +76,6 @@ export const updateCharge = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -166,8 +160,6 @@ export const getChargesList = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -207,7 +199,5 @@ export const getChargeDEtails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

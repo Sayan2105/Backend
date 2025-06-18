@@ -21,7 +21,7 @@ export const createSetupVital = async (req, res) => {
         res.status(401).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -49,7 +49,7 @@ export const updateSetupVital = async (req, res) => {
         res.status(401).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -69,7 +69,7 @@ export const deleteSetupVital = async (req, res) => {
         res.status(401).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -86,7 +86,7 @@ export const getSetupVitalDetails = async (req, res) => {
         res.status(401).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -101,5 +101,5 @@ export const getSetupVitals = async (req, res) => {
         res.status(401).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }

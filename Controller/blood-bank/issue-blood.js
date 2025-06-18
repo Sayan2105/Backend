@@ -22,8 +22,6 @@ export const createIssueBlood = async (req, res) => {
         res.status(201).json({ message: 'Blood issued successfully' })
     } catch (e) {
         res.status(500).json({ message: e.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -43,8 +41,6 @@ export const updateIssueBlood = async (req, res) => {
 
     } catch (e) {
         res.status(500).json({ message: e.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -64,8 +60,6 @@ export const deleteIssueBlood = async (req, res) => {
         })
     } catch (e) {
         res.status(500).json({ message: e.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -106,8 +100,6 @@ export const getIssueBloodBYId = async (req, res) => {
         res.status(200).json(issueBlood)
     } catch (e) {
         res.status(500).json({ message: e.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -166,7 +158,5 @@ export const getIssueBloods = async (req, res) => {
 
     } catch (e) {
         res.status(500).json({ message: e.message })
-    } finally {
-        await prisma.$disconnect()
     }
 }

@@ -24,8 +24,6 @@ export const createEvent = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -39,8 +37,6 @@ export const getEvents = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }
 
@@ -50,14 +46,12 @@ export const deleteEvent = async (req, res) => {
     try {
         const id = +req.params.id
         console.log(id);
-        
+
         await prisma.events.delete({ where: { id } })
         return res.json({ message: "Event deleted successfully" })
     } catch (error) {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        await prisma.$disconnect()
     }
 }

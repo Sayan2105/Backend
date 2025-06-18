@@ -30,8 +30,6 @@ export const createMedication = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -60,8 +58,6 @@ export const updateMedication = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -114,8 +110,6 @@ export const getMedications = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -137,8 +131,6 @@ export const deleteMedication = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -165,7 +157,5 @@ export const getMedicationDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

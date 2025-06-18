@@ -27,8 +27,6 @@ export const createVital = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -59,8 +57,6 @@ export const getVitals = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -82,7 +78,5 @@ export const deleteVital = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

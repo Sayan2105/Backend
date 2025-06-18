@@ -24,8 +24,6 @@ export const createConsultantReg = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -43,7 +41,7 @@ export const getConsultantRegs = async (req, res) => {
             { consultant_date: { contains: search } },
         ]
 
-        const [data , total_count] = await prisma.$transaction([
+        const [data, total_count] = await prisma.$transaction([
             prisma.ipdConsultantRegister.findMany({
                 where: condition,
                 include: {
@@ -64,14 +62,12 @@ export const getConsultantRegs = async (req, res) => {
 
         const total_pages = Math.ceil(total_count / take) || 0
 
-        return res.json({data , total_pages})
+        return res.json({ data, total_pages })
 
     } catch (error) {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -96,8 +92,6 @@ export const updateConsulatntReg = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -115,7 +109,5 @@ export const deleteConsultantReg = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

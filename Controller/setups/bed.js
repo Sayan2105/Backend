@@ -23,8 +23,6 @@ export const createBedFloor = async (req, res) => {
         return res.status(400).send({
             message: error.message,
         });
-    } finally {
-        await prisma.$disconnect();
     }
 };
 
@@ -38,8 +36,6 @@ export const getBedFloor = async (req, res) => {
         return res.status(400).send({
             message: error.message,
         });
-    } finally {
-        await prisma.$disconnect();
     }
 };
 
@@ -52,8 +48,6 @@ export const deleteBedFloor = async (req, res) => {
         return res.status(400).send({
             message: error.message,
         });
-    } finally {
-        await prisma.$disconnect();
     }
 };
 
@@ -75,8 +69,6 @@ export const updateBedFloor = async (req, res) => {
         return res.status(400).send({
             message: error.message,
         });
-    } finally {
-        await prisma.$disconnect();
     }
 };
 

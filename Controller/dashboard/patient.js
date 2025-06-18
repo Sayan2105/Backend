@@ -41,7 +41,7 @@ export const getPatientDashTotalCount = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -131,7 +131,7 @@ export const getPatientTotalExpenses = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -284,7 +284,7 @@ export const getPatientExpenseReport = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }
 
 
@@ -340,5 +340,5 @@ export const getAppointmentReport = async (req, res) => {
         res.status(400).json({
             message: error.message
         })
-    } finally { await prisma.$disconnect() }
+    }
 }

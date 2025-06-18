@@ -29,8 +29,6 @@ export const createPrescription = async (req, res) => {
         res.status(201).json({ message: "Prescription created successfully" });
     } catch (error) {
         res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -70,8 +68,6 @@ export const updatePrescription = async (req, res) => {
         })
     } catch (error) {
         res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -85,8 +81,6 @@ export const deletePrescription = async (req, res) => {
         res.json({ message: "Prescription deleted successfully" })
     } catch (error) {
         res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -191,8 +185,6 @@ export const getPrescriptionDetails = async (req, res) => {
         res.json(data)
     } catch (error) {
         res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }
 
@@ -226,7 +218,5 @@ export const getPrescriptions = async (req, res) => {
 
     } catch (error) {
         res.status(400).json({ message: error.message });
-    } finally {
-        await prisma.$disconnect();
     }
 }

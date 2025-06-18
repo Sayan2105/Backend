@@ -47,8 +47,6 @@ export const registerPatient = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -103,8 +101,6 @@ export const updatePatient = async (req, res) => {
         return res.status(400).send({
             message: error.message
         });
-    } finally {
-        prisma.$disconnect()
     }
 };
 
@@ -142,8 +138,6 @@ export const getPatients = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -168,8 +162,6 @@ export const getPatientDetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -194,8 +186,6 @@ export const deletePatient = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -236,8 +226,6 @@ export const ResetPassword = async (req, res) => {
         return res.status(status).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -275,7 +263,5 @@ export const getPatientCumulativeReport = async (req, res) => {
         return res.status(status).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

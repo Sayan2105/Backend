@@ -80,8 +80,6 @@ export const createIpd = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -160,8 +158,6 @@ export const updateIpd = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -206,8 +202,6 @@ export const deleteIpd = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -279,8 +273,6 @@ export const getIPDs = async (req, res) => {
             message: error.message
         })
 
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -309,8 +301,6 @@ export const getIpdById = async (req, res) => {
             message: error.message
         })
 
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -426,8 +416,6 @@ export const getIpdOverview = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -487,8 +475,6 @@ export const getIpdTreatmentHistory = async (req, res) => {
             message: error.message
         })
 
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -543,7 +529,5 @@ export const getIpdBillByIpdId = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }

@@ -27,8 +27,6 @@ export const createOpd = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -116,8 +114,6 @@ export const getOPDs = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -249,8 +245,6 @@ export const getOPDdetails = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -304,8 +298,6 @@ export const getPrintBillDetails = async (req, res) => {
         return res.status(400).json({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
 
@@ -379,7 +371,5 @@ export const getTreatmentHistory = async (req, res) => {
         return res.status(400).send({
             message: error.message
         })
-    } finally {
-        prisma.$disconnect()
     }
 }
