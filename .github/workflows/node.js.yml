@@ -28,27 +28,30 @@ jobs:
             -o PubkeyAcceptedAlgorithms=+ssh-rsa \
             ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
           set -e
-          echo "Deploying BACKEND..."
+          echo "🚀 Deploying BACKEND..."
+
           cd /var/www/myapp/client/HospitalManagementBackend
 
-          echo "Resetting local changes..."
+          echo "🔁 Resetting local changes..."
           git reset --hard HEAD
 
-          echo "Pulling latest changes..."
+          echo "🔀 Switching remote to SSH..."
+          git remote set-url origin git@github.com:TVS-Dev550/HospitalManagementBackend.git
+
+          echo "📥 Pulling latest changes..."
           git pull origin main
 
-          echo "Installing dependencies..."
+          echo "📦 Installing dependencies..."
           npm install
 
-          echo "Generating Prisma client..."
+          echo "⚙️ Generating Prisma client..."
           npx prisma generate
 
-          echo "Pushing Prisma schema to DB..."
+          echo "🛠️ Pushing Prisma schema to DB..."
           npx prisma db push
-          # Or if you're using migrations in production:
-          # npx prisma migrate deploy
+          # Or use: npx prisma migrate deploy
 
-          echo "Restarting PM2 process..."
+          echo "🔄 Restarting PM2 process..."
           pm2 restart backend || pm2 start index.js --name backend
 
           echo "✅ Backend deployed successfully."
