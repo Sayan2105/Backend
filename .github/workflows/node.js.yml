@@ -1,58 +1,36 @@
-name: Deploy Backend to VPS
+- name: Deploy Backend via SSH
+  run: |
+    ssh -i ~/.ssh/id_ed25519 \
+      -o StrictHostKeyChecking=no \
+      -o HostKeyAlgorithms=+ssh-rsa \
+      -o PubkeyAcceptedAlgorithms=+ssh-rsa \
+      ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
+      set -e
+      echo "🚀 Deploying BACKEND..."
 
-on:
-  push:
-    branches:
-      - main
+      cd /var/www/myapp/client/HospitalManagementBackend
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
+      echo "🔁 Resetting local changes..."
+      git reset --hard HEAD
 
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      echo "🔀 Switching remote to SSH..."
+      git remote set-url origin git@github.com:TVS-Dev550/HospitalManagementBackend.git
 
-    - name: Setup SSH
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/id_ed25519
-        chmod 600 ~/.ssh/id_ed25519
-        ssh-keyscan -t rsa -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts
+      echo "📥 Pulling latest changes..."
+      GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa" git pull origin main
 
-    - name: Deploy Backend via SSH
-      run: |
-        ssh -i ~/.ssh/id_ed25519 \
-          -o StrictHostKeyChecking=no \
-          -o HostKeyAlgorithms=+ssh-rsa \
-          -o PubkeyAcceptedAlgorithms=+ssh-rsa \
-          ${{ secrets.VPS_USERNAME }}@${{ secrets.VPS_HOST }} << 'EOF'
-          set -e
-          echo "🚀 Deploying BACKEND..."
+      echo "📦 Installing dependencies..."
+      npm install
 
-          cd /var/www/myapp/client/HospitalManagementBackend
+      echo "🔧 Generating Prisma client..."
+      npx prisma generate
 
-          echo "🔁 Resetting local changes..."
-          git reset --hard HEAD
+      echo "🛠️ Pushing Prisma schema to DB..."
+      npx prisma db push --env-file=.env
 
-          echo "🔀 Switching remote to SSH..."
-          git remote set-url origin git@github.com:TVS-Dev550/HospitalManagementBackend.git
+      echo "🚀 Restarting PM2..."
+      pm2 restart hospitalbackend || pm2 start index.js --name hospitalbackend
+      pm2 save
 
-          echo "📥 Pulling latest changes..."
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa" git pull origin main
-
-          echo "📦 Installing dependencies..."
-          npm install
-
-          echo "🔧 Generating Prisma client..."
-          npx prisma generate
-
-          echo "🛠️ Pushing Prisma schema to DB..."
-          npx prisma db push
-
-          echo "🚀 Restarting PM2..."
-          pm2 restart hospitalbackend || pm2 start index.js --name hospitalbackend
-          pm2 save
-
-          echo "✅ Backend deployed successfully."
-        EOF
+      echo "✅ Backend deployed successfully."
+    EOF
