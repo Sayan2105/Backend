@@ -51,7 +51,7 @@ jobs:
           npx prisma db push
 
           echo "🚀 Restarting PM2..."
-          pm2 restart backend || pm2 start index.js --name backend
+          pm2 restart hospitalbackend || pm2 start index.js --name hospitalbackend
           pm2 save
 
           echo "✅ Backend deployed successfully."
