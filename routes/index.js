@@ -30,47 +30,47 @@ const router = Router()
 // ======================
 // Public Routes
 // ======================
-router.use('/api/public', publicRoutes)
+router.use('/public', publicRoutes)
 
 // ======================
 // Authentication Routes
 // ======================
-router.use('/api/signin', signInRoutes)
+router.use('/signin', signInRoutes)
 
 // ======================
 // Core Application Routes
 // ======================
-router.use('/api/patient', patientRoutes)
-router.use('/api/staff', verifyToken, staffRoutes)
-router.use('/api/roster', verifyToken, rosterRoutes)
-router.use('/api/appointment', verifyToken, appointmentRoutes)
-router.use('/api/pharmacy', verifyToken, pharmacyRoutes)
-router.use('/api/opd', verifyToken, opdRoutes)
-router.use('/api/ipd', verifyToken, ipdRoutes)
-router.use('/api/dashboard', verifyToken, dashboardRoutes)
-router.use('/api/radiologyBill', verifyToken, radiologyBillRoutes)
-router.use('/api/pathologyBill', verifyToken, pathologyBillRoutes)
-router.use('/api/ambulance', verifyToken, ambulanceRoutes)
-router.use('/api/blood-bank', verifyToken, bloodBankRoutes)
+router.use('/patient', patientRoutes)
+router.use('/staff', verifyToken, staffRoutes)
+router.use('/roster', verifyToken, rosterRoutes)
+router.use('/appointment', verifyToken, appointmentRoutes)
+router.use('/pharmacy', verifyToken, pharmacyRoutes)
+router.use('/opd', verifyToken, opdRoutes)
+router.use('/ipd', verifyToken, ipdRoutes)
+router.use('/dashboard', verifyToken, dashboardRoutes)
+router.use('/radiologyBill', verifyToken, radiologyBillRoutes)
+router.use('/pathologyBill', verifyToken, pathologyBillRoutes)
+router.use('/ambulance', verifyToken, ambulanceRoutes)
+router.use('/blood-bank', verifyToken, bloodBankRoutes)
 
 // ======================
 // Shared Features Routes
 // ======================
-router.use('/api/consultantReg', verifyToken, consultantRegRoutes)
-router.use('/api/medication', verifyToken, medicationRoutes)
-router.use('/api/vital', verifyToken, vitalRoutes)  // Fixed route path
-router.use('/api/operation', verifyToken, operationRoutes)
-router.use('/api/timeline', verifyToken, timelineRoutes)
-router.use('/api/charge', verifyToken, chargeRoutes)
-router.use('/api/payment', verifyToken, paymentRoutes)
-router.use('/api/prescription', verifyToken, prescriptionRoutes)
-router.use('/api/discharge', verifyToken, dischargeRoutes)
+router.use('/consultantReg', verifyToken, consultantRegRoutes)
+router.use('/medication', verifyToken, medicationRoutes)
+router.use('/vital', verifyToken, vitalRoutes)  // Fixed route path
+router.use('/operation', verifyToken, operationRoutes)
+router.use('/timeline', verifyToken, timelineRoutes)
+router.use('/charge', verifyToken, chargeRoutes)
+router.use('/payment', verifyToken, paymentRoutes)
+router.use('/prescription', verifyToken, prescriptionRoutes)
+router.use('/discharge', verifyToken, dischargeRoutes)
 
 // ======================
 // Setup Routes
 // ======================
 
-router.use('/api/setup', verifyToken, setupRoutes)
+router.use('/setup', verifyToken, setupRoutes)
 
 
 export default router
