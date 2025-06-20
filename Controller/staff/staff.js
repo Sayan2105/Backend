@@ -2,8 +2,8 @@ import prisma from '../../database/config.js';
 import { getPagination } from '../../helpers/pagination.js';
 import generateNumericPassword from '../../helpers/passwordGenrator.js';
 import { removeImage } from '../../utils/remove-image.js';
-
-
+import { config } from 'dotenv';
+config()
 
 
 export const createStaff = async (req, res) => {
@@ -16,8 +16,14 @@ export const createStaff = async (req, res) => {
             parsedBody[key] = JSON.parse(value)
         })
 
+        const { specializationId, secretKey, ...rest } = parsedBody;
 
-        const { specializationId, ...rest } = parsedBody;
+        console.log(secretKey !== process.env.ADMIN_SECRET_KEY);
+
+
+        if (secretKey, rest.role === 'admin' && secretKey !== process.env.ADMIN_SECRET_KEY) {
+            return res.status(401).send({ message: 'Invalid secret key' })
+        }
 
         const staff = await prisma.staff.findFirst({
             where: { email: parsedBody.email }
@@ -81,7 +87,6 @@ export const getStaffDetails = async (req, res) => {
         const data = await prisma.staff.findUnique({
             where: { id },
             include: {
-                role: true,
                 specialist: true
             }
         })
@@ -109,7 +114,7 @@ export const getStaffsList = async (req, res) => {
                 :
                 condition.OR = [
                     { name: { contains: search } },
-                    { role: { name: { contains: search } } }
+                    { role: { contains: search } }
                 ]
         }
 
@@ -312,7 +317,7 @@ export const getDoctorsForHomePage = async (req, res) => {
 
         const { search, page, limit, role } = await req.query
 
-        const condition = { role: { name: role } }
+        const condition = { role }
 
         if (search) {
             !isNaN(search) ? condition.id = parseInt(search)

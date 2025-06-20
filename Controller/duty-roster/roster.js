@@ -163,7 +163,7 @@ export const getRosterdoctors = async (req, res) => {
 
         const condition = {
             staff: {
-                role: { name: { contains: 'doctor' } },
+                role: { contains: 'doctor' },
                 specialist: { some: { id: +specialistId } }
             },
         }

@@ -1,7 +1,6 @@
-import prisma from '../../database/config.js'
-import bcrypt from 'bcryptjs'
 import dotenv from 'dotenv';
-import jwt from 'jsonwebtoken'
+import jwt from 'jsonwebtoken';
+import prisma from '../../database/config.js';
 
 dotenv.config()
 
@@ -37,9 +36,7 @@ export const signInUser = async (req, res) => {
                     image: true,
                     password: true,
                     email: true,
-                    role: {
-                        select: { name: true }
-                    }
+                    role: true
                 }
             })
         }
@@ -53,7 +50,7 @@ export const signInUser = async (req, res) => {
 
         if (!isPasswordCorrect) return res.status(400).send({ message: 'User or password is incorrect' })
 
-        const Role = user.role.name || user.role // both modal has separate role stretergy
+        const Role = user.role
 
         // Create the JWT payload
         const payload = {

@@ -1,17 +1,17 @@
 model Staff {
     id                             Int                     @id @default(autoincrement())
     name                           String
-    designation                    String
-    department                     String
+    designation                    String?                 @default("")
+    department                     String?                 @default("")
     normal_fees                    Int?
     emergency_fees                 Int?
     salary                         Float?
-    father_name                    String
-    mother_name                    String
+    father_name                    String?                 @default("")
+    mother_name                    String?                 @default("")
     gender                         String
     marital_status                 String?                 @default("")
     blood_group                    String?                 @default("")
-    dob                            String
+    dob                            String?                 @default("")
     date_of_joining                String?                 @default("")
     phone                          String?                 @default("")
     emergency_contact              String?                 @default("")
@@ -44,8 +44,7 @@ model Staff {
     Roster                         Roster[]
     Operation                      Operation[]
     OPD                            OPD[]
-    roleId                         Int
-    role                           Role                    @relation(fields: [roleId], references: [id])
+    role                           String                  @default("doctor")
     RadioSampleCollection          RadioSampleCollection[]
     RadiologyReport                RadiologyReport[]
     PathSampleCollection           PathSampleCollection[]

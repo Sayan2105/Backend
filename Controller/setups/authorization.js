@@ -27,26 +27,14 @@ export const createRole = async (req, res) => {
 
 export const getRoles = async (req, res) => {
     try {
-        const data = await prisma.role.findMany({
-            include: {
-                _count: {
-                    select: {
-                        staffs: true
-                    }
-                }
-            }
+
+        const data = await prisma.role.findMany()
+        const promise = data.map(async role => {
+            const count = await prisma.staff.count({ where: { role: role.name } })
+            return { ...role, _count: count }
         })
-
-        const mappedData = data.map(role => {
-            return {
-                ...role,
-                _count: role._count.staffs
-            }
-        })
-
-
+        const mappedData = await Promise.all(promise)
         return res.json(mappedData)
-
     } catch (error) {
         return res.status(400).send({
             message: error.message
@@ -143,7 +131,8 @@ export const deletePermission = async (req, res) => {
 
 export const getPermissions = async (req, res) => {
     try {
-        const { roleId, role } = req.query
+
+        const { roleId, role , module} = req.query
         const condition = {}
 
         if (roleId) condition.roleId = +roleId
