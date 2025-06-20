@@ -1,11 +1,12 @@
 import { Router } from 'express'
-import { getAllNews } from '../../Controller/setups/hompage/news.js'
+import { createAppointment } from '../../Controller/appointment/appointment.js'
+import { checkDoctorAvailability, getRosterdoctors } from '../../Controller/duty-roster/roster.js'
 import { getAllAnnualCalendar } from '../../Controller/setups/hompage/annualCalendar.js'
 import { getHomepageEvents } from '../../Controller/setups/hompage/event.js'
-import { getDoctorsForHomePage } from '../../Controller/staff/staff.js'
-import { getRosterdoctors , checkDoctorAvailability} from '../../Controller/duty-roster/roster.js'
+import { getAllNews } from '../../Controller/setups/hompage/news.js'
 import { getSpecializations } from '../../Controller/setups/staff/specialization.js'
-import { createAppointment } from '../../Controller/appointment/appointment.js'
+import { createAdmin, getDoctorsForHomePage } from '../../Controller/staff/staff.js'
+import { upload } from '../../middlewares/multer.js'
 
 
 const router = Router()
@@ -18,5 +19,7 @@ router.get('/roster-doctors', getRosterdoctors)
 router.get('/specializations', getSpecializations)
 router.post('/create-appointment', createAppointment)
 router.get('/check-availability', checkDoctorAvailability)
+router.post('/create-admin', upload.none(), createAdmin)
+
 
 export default router

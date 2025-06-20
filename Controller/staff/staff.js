@@ -16,11 +16,7 @@ export const createStaff = async (req, res) => {
             parsedBody[key] = JSON.parse(value)
         })
 
-        const { specializationId, secretKey, ...rest } = parsedBody;
-
-        if (secretKey, rest.role === 'admin' && secretKey !== process.env.ADMIN_SECRET) {
-            return res.status(401).send({ message: 'Invalid secret key' })
-        }
+        const { specializationId, ...rest } = parsedBody;
 
         const staff = await prisma.staff.findFirst({
             where: { email: parsedBody.email }
@@ -308,6 +304,7 @@ export const resetPassword = async (req, res) => {
 
 
 // for public homepage
+
 export const getDoctorsForHomePage = async (req, res) => {
 
     try {
@@ -364,5 +361,58 @@ export const getDoctorsForHomePage = async (req, res) => {
             message: error.message
         })
 
+    }
+}
+
+
+export const createAdmin = async (req, res) => {
+
+    try {
+
+        const parsedBody = {}
+
+        Object.entries(req.body).forEach(([key, value]) => {
+            parsedBody[key] = JSON.parse(value)
+        })
+
+        const { secretKey, ...rest } = parsedBody;
+
+
+        if (secretKey && rest.role === 'admin' && secretKey !== process.env.ADMIN_SECRET) {
+            return res.status(401).send({ message: 'Invalid secret key' })
+        }
+
+        const staff = await prisma.staff.findFirst({
+            where: { email: parsedBody.email }
+        })
+
+        if (staff) return res.status(401).send({ message: 'Staff already exists' })
+
+        const patient = await prisma.patient.findUnique({ where: { email: parsedBody.email } })
+
+        if (patient) return res.status(400).send({ message: 'This email already exists with different role' })
+
+
+        // const salt = await bcrypt.genSalt(10)
+
+        // const hashedPassword = await bcrypt.hash(password, salt)
+
+        // can mail password to staff
+
+
+        await prisma.staff.create({
+            data: {
+                ...rest,
+            }
+        })
+
+        return res.send({
+            message: 'Admin created successfully'
+        })
+
+    } catch (error) {
+        return res.status(400).send({
+            message: error.message
+        })
     }
 }
