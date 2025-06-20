@@ -9,7 +9,7 @@ export const createNews = async (req, res) => {
         await prisma.news.create({
             data: {
                 ...data,
-                pdf: req.file.filename,
+                pdf: req?.file?.filename,
             },
         })
 
