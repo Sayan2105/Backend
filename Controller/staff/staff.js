@@ -18,10 +18,7 @@ export const createStaff = async (req, res) => {
 
         const { specializationId, secretKey, ...rest } = parsedBody;
 
-        console.log(secretKey !== process.env.ADMIN_SECRET_KEY);
-
-
-        if (secretKey, rest.role === 'admin' && secretKey !== process.env.ADMIN_SECRET_KEY) {
+        if (secretKey, rest.role === 'admin' && secretKey !== process.env.ADMIN_SECRET) {
             return res.status(401).send({ message: 'Invalid secret key' })
         }
 
