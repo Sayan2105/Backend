@@ -84,6 +84,9 @@ export const getStaffDetails = async (req, res) => {
             }
         })
 
+        console.log(data);
+
+
         return res.send(data)
 
     } catch (error) {

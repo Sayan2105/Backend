@@ -116,11 +116,11 @@ export const getPatients = async (req, res) => {
 
         const condition = {};
 
-
-        if (!isNaN(search)) {
-            condition.id = +search
-        } else {
-            condition.name = { contains: search }
+        if (search) {
+            (!isNaN(search)) ?
+                condition.id = +search
+                :
+                condition.name = { contains: search }
         }
 
 
