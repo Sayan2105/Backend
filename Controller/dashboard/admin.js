@@ -249,59 +249,60 @@ export const getAdminDashVisitors = async (req, res) => {
             { _count: pharmacyVisitors },
             { _count: totalAppointments },
             { _count: radiologyVisitors },
+            { _count: pathologyVisitors },
             { _count: ambulanceVisitors },
             { _count: bloodBankVisitors },
-            { _count: issueBloodComponentVisitors },
-            { _count: pathologyVisitors }] = await prisma.$transaction([
+            { _count: issueBloodComponentVisitors }
+        ] = await prisma.$transaction([
 
-                prisma.oPD.aggregate({
-                    where: {
-                        appointment: getCondition('appointment_date')
-                    },
-                    _count: true
-                }),
+            prisma.oPD.aggregate({
+                where: {
+                    appointment: getCondition('appointment_date')
+                },
+                _count: true
+            }),
 
-                prisma.iPD.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.iPD.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
-                prisma.pharmacyBill.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.pharmacyBill.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
-                prisma.appointment.aggregate({
-                    where: getCondition('appointment_date'),
-                    _count: true
-                }),
+            prisma.appointment.aggregate({
+                where: getCondition('appointment_date'),
+                _count: true
+            }),
 
-                prisma.radiologyBill.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.radiologyBill.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
 
-                prisma.pathologyBill.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.pathologyBill.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
-                prisma.assignAmbulance.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.assignAmbulance.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
-                prisma.issueBlood.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
+            prisma.issueBlood.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
 
-                prisma.issueBloodComponent.aggregate({
-                    where: getCondition('date'),
-                    _count: true
-                }),
-            ])
+            prisma.issueBloodComponent.aggregate({
+                where: getCondition('date'),
+                _count: true
+            }),
+        ])
 
 
         const visitorsData = [
