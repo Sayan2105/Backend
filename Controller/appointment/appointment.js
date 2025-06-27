@@ -2,9 +2,8 @@ import prisma from '../../database/config.js';
 import { getPagination } from '../../helpers/pagination.js';
 import { uID } from '../../helpers/uidGenerator.js';
 import { roleBasedCondition } from '../../utils/roleBasedCondition.js';
-
-
-
+import {genPdf} from "../../lib/puppeteer.js"
+import { AppointmentInvoice } from '../../template/invoices/AppointmentInvoice.js'
 
 export const createAppointment = async (req, res) => {
 
@@ -14,7 +13,7 @@ export const createAppointment = async (req, res) => {
 
         const id = uID('APPN')
 
-        await prisma.$transaction(async (tx) => {
+        const appointment = await prisma.$transaction(async (tx) => {
 
             const isAlreadyBooked = await tx.appointment.findFirst({
                 where: { AND: [{ patientId: data.patientId }, { appointment_date: data.appointment_date }] },
@@ -56,6 +55,9 @@ export const createAppointment = async (req, res) => {
                             email: true,
                             image: true,
                         }
+                    },
+                    specialist: {
+                        select: { name: true }
                     }
                 }
             })
@@ -73,10 +75,28 @@ export const createAppointment = async (req, res) => {
                 })
             }
 
-            return res.json({
-                appointment,
-                message: "Appointment created successfully",
-            })
+            return appointment
+
+        })
+
+
+        // sendMail({
+        //     to: appointment.patient.email,
+        //     subject: 'Appointment Status',
+        //     html: sendAppointmentEmail({
+        //         patient: appointment.patient.name,
+        //         doctor: appointment.doctor.name,
+        //         date: appointment.appointment_date,
+        //         shift: appointment.shift,
+        //         type: appointment.appointment_priority,
+        //         status: appointment.status
+        //     })
+        // })
+
+
+        return res.json({
+            appointment,
+            message: "Appointment created successfully",
         })
 
     } catch (error) {
@@ -237,14 +257,12 @@ export const deleteAppointment = async (req, res) => {
 
 
 export const updateAppointment = async (req, res) => {
-
     try {
-        const id = await req.params.id
-        const data = await req.body
+        const id = req.params.id;
+        const data = req.body;
 
-        await prisma.$transaction(async (tx) => {
-
-            const appointment = await tx.appointment.update({
+        const appointment = await prisma.$transaction(async (tx) => {
+            const updatedAppointment = await tx.appointment.update({
                 where: { id },
                 data,
                 select: {
@@ -275,31 +293,105 @@ export const updateAppointment = async (req, res) => {
                             email: true,
                             image: true,
                         }
+                    },
+                    specialist: {
+                        select: {
+                            name: true
+                        }
                     }
                 },
-            })
+            });
 
             if (data.status && data.status === "Approved") {
-                const id = uID('OPDN')
+                const opdId = uID('OPDN');
                 await tx.oPD.create({
                     data: {
-                        id,
-                        appointmentId: appointment.id,
-                        patientId: appointment.patientId,
-                        doctorId: appointment.doctorId
+                        id: opdId,
+                        appointmentId: updatedAppointment.id,
+                        patientId: updatedAppointment.patientId,
+                        doctorId: updatedAppointment.doctorId
                     }
-                })
+                });
             }
 
-            return res.json({
-                appointment,
-                message: 'Appointment updated successfully'
-            })
+            return updatedAppointment; // ✅ Only return data from transaction
         });
 
+        // ✅ Now send mail AFTER transaction
+        // sendMail({
+        //     to: appointment.patient.email,
+        //     subject: 'Appointment Status',
+        //     html: sendAppointmentEmail({
+        //         patient: appointment.patient.name,
+        //         doctor: appointment.doctor.name,
+        //         date: appointment.appointment_date,
+        //         shift: appointment.shift,
+        //         type: appointment.appointment_priority,
+        //         status: appointment.status
+        //     })
+        // });
+
+        // ✅ Now send the response — only once
+        return res.json({
+            appointment,
+            message: 'Appointment updated successfully'
+        });
 
     } catch (error) {
+        console.error(error);
         return res.status(400).send({
+            message: error.message
+        });
+    }
+};
+
+
+export const printAppointment = async (req, res) => {
+    try {
+        const id = req.params.id
+        const data = await prisma.appointment.findUnique({
+            where: { id },
+            include: {
+                patient: {
+                    select: { name: true, phone: true, email: true, address: true }
+                },
+                doctor: {
+                    select: { name: true, gender: true, phone: true, department: true }
+                }
+            }
+        })
+
+        if (!data) return res.status(404).json({ message: "Appointment not found" })
+
+        const templateData = {
+            // header
+            id,
+            date: data?.appointment_date,
+            // patient
+            patientId: data?.patientId,
+            name: data?.patient.name,
+            address: data?.patient.address,
+            phone: data?.patient.phone,
+            email: data?.patient.email,
+            // ambulance
+            doctor: data?.doctor.name,
+            shift: data?.shift,
+            priority: data?.appointment_priority,
+            status: data?.status,
+            fees: data?.fees,
+            // Amount
+            subtotal: data?.fees,
+            discount: data?.discount,
+            tax: 0,
+            grandTotal: data?.net_amount,
+            // footer
+            paymentInfo: `${data?.payment_mode}`,
+        }
+
+        genPdf(AppointmentInvoice(templateData), `Appointment Invoice-${id}`, res)
+
+    } catch (error) {
+        res.status(400).json({
             message: error.message
         });
     }

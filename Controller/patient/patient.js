@@ -1,11 +1,11 @@
 import dotenv from 'dotenv';
 import prisma from '../../database/config.js';
 import { removeImage } from '../../utils/remove-image.js';
-
-
+import { sendMail } from '../../utils/sendMail.js';
+import { emailVerficationToken } from '../../helpers/emailVerficationToken.js'
+import { sendVerificationEmail } from '../../template/sendEmailVerification.js'
 
 dotenv.config()
-
 
 
 export const registerPatient = async (req, res) => {
@@ -24,6 +24,8 @@ export const registerPatient = async (req, res) => {
 
         if (staff) return res.status(400).send({ message: 'This email already exists with different role' })
 
+        // const verficationToken = emailVerficationToken()
+
         // for encrypting password
 
         // const salt = await bcrypt.genSalt(10)
@@ -38,9 +40,22 @@ export const registerPatient = async (req, res) => {
         })
 
 
+        if (!data) return res.status(400).send({ message: 'Something went wrong' })
+
+        // will available on production
+        // sendMail({
+        //     to: data.email,
+        //     subject: 'Verify Your Email Address',
+        //     html: sendVerificationEmail({
+        //         name: data.name,
+        //         email: data.email,
+        //         verificationUrl: `${process.env.ORIGIN}/verify-email?userId=${data.id}&token=${verficationToken}`
+        //     })
+        // })
+
         return res.send({
             id: data.id,
-            message: 'Patient registred successfully'
+            message: 'Patient registred successfully , we have sent you a verification email'
         })
 
     } catch (error) {

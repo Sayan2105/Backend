@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createAssignAmbulance, getAssignAmbulances, deleteAssignAmbulance, updateAssignAmbulance, getAssignedAmbulanceInfo } from "../../Controller/ambulance/assign.js";
+import { createAssignAmbulance, getAssignAmbulances, deleteAssignAmbulance, updateAssignAmbulance, getAssignedAmbulanceInfo, printInvoice } from "../../Controller/ambulance/assign.js";
 import { CheckPermission } from '../../middlewares/checkPermission.js'
 
 
@@ -18,5 +18,6 @@ router.route("/:id")
     .put(CheckPermission('update:Assign Ambulance'), updateAssignAmbulance)
     .get(getAssignedAmbulanceInfo)
 
+router.get("/print/:id", printInvoice)
 
 export default router

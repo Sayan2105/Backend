@@ -1,8 +1,7 @@
+import { config } from 'dotenv';
 import prisma from '../../database/config.js';
 import { getPagination } from '../../helpers/pagination.js';
-import generateNumericPassword from '../../helpers/passwordGenrator.js';
 import { removeImage } from '../../utils/remove-image.js';
-import { config } from 'dotenv';
 config()
 
 
@@ -29,7 +28,8 @@ export const createStaff = async (req, res) => {
         if (patient) return res.status(400).send({ message: 'This email already exists with different role' })
 
 
-        const password = generateNumericPassword()
+        // const password = generateNumericPassword()
+        const password = '12345678'
 
 
 
@@ -42,7 +42,7 @@ export const createStaff = async (req, res) => {
 
         const getFilename = key => req.files[key] ? req.files[key][0].filename : null
 
-        await prisma.staff.create({
+        const data = await prisma.staff.create({
             data: {
                 ...rest,
                 password,
@@ -58,6 +58,18 @@ export const createStaff = async (req, res) => {
                 }
             }
         })
+
+        // sendMail({
+        //     to: data.email,
+        //     subject: "Account Created",
+        //     html: sendStaffPasswordEmail({
+        //         staffName: data.name,
+        //         email: data.email,
+        //         role: data.role,
+        //         departmentName: data.department,
+        //         password: data.password
+        //     })
+        // })
 
         return res.send({
             message: 'Staff created successfully'

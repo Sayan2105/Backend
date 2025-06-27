@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
-import jwt from 'jsonwebtoken';
 import prisma from '../../database/config.js';
+import { generateToken } from '../../utils/generateToken.js';
 
 dotenv.config()
 
@@ -60,11 +60,10 @@ export const signInUser = async (req, res) => {
             email: user.email
         };
 
-        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+        generateToken(payload, res)
 
         return res.send({
             message: 'User sign in successfully',
-            token,
             user: {
                 id: user.id,
                 name: user.name,

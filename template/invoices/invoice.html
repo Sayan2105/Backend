@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ambulance Invoice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="
+      py-10
+      bg-gray-200
+    "
+  >
+    <div
+      class="
+        max-w-5xl
+        mx-auto p-4 space-y-8
+        bg-white
+        rounded-lg
+      "
+    >
+
+      <!-- Header -->
+      <div
+        class="
+          flex
+          pb-4
+          border-b
+          justify-between items-center
+        "
+      >
+        <div>
+          <h1
+            class="
+              text-2xl font-bold text-gray-900
+            "
+          >Ambulance Invoice</h1>
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >Invoice ID: #123456</p>
+        </div>
+        <div
+          class="
+            text-sm text-gray-600
+          "
+        >Date: 26/06/2025</div>
+      </div>
+
+      <!-- From & To -->
+      <div
+        class="
+          grid grid-cols-1
+          gap-8
+          sm:grid-cols-2
+        "
+      >
+        <div>
+          <h2
+            class="
+              font-semibold text-gray-800
+            "
+          >From</h2>
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >
+            ABC Hospital<br />123 Main St<br />City, State, 12345<br />+91
+            1234567890<br />hospital@example.com
+          </p>
+        </div>
+        <div>
+          <h2
+            class="
+              font-semibold text-gray-800
+            "
+          >To</h2>
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >
+            John Doe<br />456 Patient Lane<br />Town, State, 67890<br />+91
+            9876543210<br />johndoe@example.com
+          </p>
+        </div>
+      </div>
+
+      <!-- Service Details -->
+      <div
+        class="
+          overflow-hidden
+          border border-gray-200 rounded-lg
+        "
+      >
+        <div
+          class="
+            px-6 py-4
+            bg-gray-50
+            border-b border-gray-200
+          "
+        >
+          <h3
+            class="
+              flex
+              text-lg font-semibold text-gray-900
+              items-center gap-2
+            "
+          >
+            <svg
+              class="
+                w-5 h-5
+                text-red-500
+              "
+             fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm8 1a1 1 0 00-1 1v4a1 1 0 002 0v-1.586l1.293 1.293a1 1 0 001.414-1.414L12.414 10l2.293-2.293a1 1 0 00-1.414-1.414L12 7.586V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            Ambulance Service Details
+          </h3>
+        </div>
+        <table
+          class="
+            min-w-full
+            text-sm
+          "
+        >
+          <thead
+            class="
+              bg-gray-50
+            "
+          >
+            <tr>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Vehicle No</th>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Model</th>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Charge</th>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Standard Charge</th>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Kilometers</th>
+              <th
+                class="
+                  py-4 px-6
+                  text-left font-semibold text-gray-700
+                  uppercase
+                "
+              >Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              class="
+                hover:bg-gray-50
+              "
+            >
+              <td
+                class="
+                  flex
+                  py-6 px-6
+                  text-gray-900
+                  items-center gap-2
+                "
+              >
+                <span
+                  class="
+                    inline-block
+                    w-2 h-2
+                    bg-red-500
+                    rounded-full
+                  "
+                ></span>
+                KA-01-1234
+              </td>
+              <td
+                class="
+                  py-6 px-6
+                  text-gray-700
+                "
+              >Toyota Innova</td>
+              <td
+                class="
+                  py-6 px-6
+                "
+              >
+                <span
+                  class="
+                    px-2 py-1
+                    text-blue-800 text-xs font-medium
+                    bg-blue-100
+                    rounded-full
+                  "
+                >
+                  Emergency Charge
+                </span>
+              </td>
+              <td
+                class="
+                  py-6 px-6
+                  font-mono text-gray-900
+                "
+              >₹2000</td>
+              <td
+                class="
+                  py-6 px-6
+                  font-mono text-gray-900
+                "
+              >
+                <span
+                  class="
+                    px-2 py-1
+                    text-green-800 text-sm font-medium
+                    bg-green-100
+                    rounded
+                  "
+                >
+                  15 km
+                </span>
+              </td>
+              <td
+                class="
+                  py-6 px-6
+                  font-mono font-semibold text-lg text-gray-900
+                "
+              >₹3000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Totals -->
+      <div
+        class="
+          p-6
+          bg-gradient-to-r from-gray-50 to-gray-100
+          rounded-lg
+        "
+      >
+        <div
+          class="
+            space-y-2
+            text-right
+          "
+        >
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >Subtotal: ₹3000</p>
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >Discount: 10% (₹300)</p>
+          <p
+            class="
+              text-sm text-gray-600
+            "
+          >Tax: 5% (₹135)</p>
+          <p
+            class="
+              text-lg font-bold text-gray-900
+            "
+          >Total: ₹2835</p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="
+          pt-6
+          text-sm text-gray-600
+          border-t border-gray-200
+        "
+      >
+        <p><strong>Payment Mode:</strong> UPI</p>
+        <p><strong>Payment Info:</strong> TXN#9988776655</p>
+        <p
+          class="
+            mt-2
+            text-gray-500
+            italic
+          "
+        >Thank you for choosing our ambulance service!</p>
+      </div>
+
+      <!-- Emergency Note -->
+      <div
+        class="
+          p-4 mt-4
+          text-center
+          bg-red-50
+          border border-red-200 rounded-lg
+        "
+      >
+        <p
+          class="
+            text-red-800 text-sm font-medium
+          "
+        >🚨 For Emergency Services: Call 108 | 24/7 Available</p>
+      </div>
+    </div>
+  </body>
+</html>

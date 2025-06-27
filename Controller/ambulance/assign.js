@@ -2,6 +2,8 @@ import prisma from "../../database/config.js";
 import { roleBasedCondition } from "../../utils/roleBasedCondition.js";
 import { getPagination } from "../../helpers/pagination.js"
 import { uID } from "../../helpers/uidGenerator.js"
+import { genPdf } from "../../lib/puppeteer.js"
+import { AmbulanceInvoice } from "../../template/invoices/AmbulanceInvoice.js"
 
 
 export const createAssignAmbulance = async (req, res) => {
@@ -168,4 +170,56 @@ export const getAssignedAmbulanceInfo = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
+}
+
+
+export const printInvoice = async (req, res) => {
+
+    const { id } = req.params;
+
+    const data = await prisma.assignAmbulance.findUnique({
+        where: { id },
+        include: {
+            patient: {
+                select: { name: true, address: true, phone: true, email: true }
+            },
+            ambulance: {
+                select: { model: true, vehicleNumber: true, driverName: true, driverContact: true }
+            },
+            chargeName: {
+                select: { name: true }
+            }
+        }
+    })
+
+
+    const templateData = {
+        // header
+        id,
+        date: data?.date,
+        // patient
+        patientId: data?.patientId,
+        name: data?.patient.name,
+        address: data?.patient.address,
+        phone: data?.patient.phone,
+        email: data?.patient.email,
+        // ambulance
+        vehicleNumber: data?.ambulance.vehicleNumber,
+        model: data?.ambulance.model,
+        charge: data?.chargeName.name,
+        standard_charge: data?.standard_charge,
+        kilometers: data?.kilometers,
+        total: data?.total,
+        // Amount
+        subtotal: data?.total,
+        discount: data?.discount,
+        discount_amount: data?.discount_amount,
+        tax: data?.tax,
+        tax_amount: data?.tax_amount,
+        grandTotal: data?.net_amount,
+        // footer
+        paymentInfo: `${data?.payment_mode} \n ${data?.payment_info}`,
+    }
+
+    genPdf(AmbulanceInvoice(templateData), `Ambulance Invoic-${id}`, res)
 }
