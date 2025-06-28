@@ -4,7 +4,7 @@ import ipdRoutes from './IPD/ipd.js'
 import opdRoutes from './OPD/opd.js'
 import ambulanceRoutes from './ambulance/index.js'
 import appointmentRoutes from './appointment/appointment.js'
-import signInRoutes from './auth/signin.js'
+import authRoutes from './auth/auth.routes.js'
 import bloodBankRoutes from './blood-bank/index.js'
 import dashboardRoutes from './dashboard/index.js'
 import rosterRoutes from './duty-roster/roster.js'
@@ -35,7 +35,7 @@ router.use('/public', publicRoutes)
 // ======================
 // Authentication Routes
 // ======================
-router.use('/signin', signInRoutes)
+router.use('/auth', authRoutes)
 
 // ======================
 // Core Application Routes
