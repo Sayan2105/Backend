@@ -4,7 +4,7 @@ config()
 
 export const generateToken = (payload, res) => {
     try {
-        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '24h' });
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
         res.cookie(
             'token',
             token,

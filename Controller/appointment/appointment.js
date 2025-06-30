@@ -2,8 +2,6 @@ import prisma from '../../database/config.js';
 import { getPagination } from '../../helpers/pagination.js';
 import { uID } from '../../helpers/uidGenerator.js';
 import { roleBasedCondition } from '../../utils/roleBasedCondition.js';
-import {genPdf} from "../../lib/puppeteer.js"
-import { AppointmentInvoice } from '../../template/invoices/AppointmentInvoice.js'
 
 export const createAppointment = async (req, res) => {
 
@@ -345,54 +343,3 @@ export const updateAppointment = async (req, res) => {
     }
 };
 
-
-export const printAppointment = async (req, res) => {
-    try {
-        const id = req.params.id
-        const data = await prisma.appointment.findUnique({
-            where: { id },
-            include: {
-                patient: {
-                    select: { name: true, phone: true, email: true, address: true }
-                },
-                doctor: {
-                    select: { name: true, gender: true, phone: true, department: true }
-                }
-            }
-        })
-
-        if (!data) return res.status(404).json({ message: "Appointment not found" })
-
-        const templateData = {
-            // header
-            id,
-            date: data?.appointment_date,
-            // patient
-            patientId: data?.patientId,
-            name: data?.patient.name,
-            address: data?.patient.address,
-            phone: data?.patient.phone,
-            email: data?.patient.email,
-            // ambulance
-            doctor: data?.doctor.name,
-            shift: data?.shift,
-            priority: data?.appointment_priority,
-            status: data?.status,
-            fees: data?.fees,
-            // Amount
-            subtotal: data?.fees,
-            discount: data?.discount,
-            tax: 0,
-            grandTotal: data?.net_amount,
-            // footer
-            paymentInfo: `${data?.payment_mode}`,
-        }
-
-        genPdf(AppointmentInvoice(templateData), `Appointment Invoice-${id}`, res)
-
-    } catch (error) {
-        res.status(400).json({
-            message: error.message
-        });
-    }
-}
