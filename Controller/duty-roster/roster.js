@@ -6,6 +6,18 @@ export const createRoster = async (req, res) => {
 
         const { staffId, shiftStartTime, shiftEndTime, shiftStartDate, shiftEndDate, shift, note } = req.body;
 
+        const isAlreadyHaveRoster = await prisma.roster.findFirst({
+            where: {
+                staffId: +staffId,
+                AND: [
+                    { shiftStartDate: { lte: shiftEndDate } },
+                    { shiftEndDate: { gte: shiftStartDate } },
+                ],
+            },
+        });
+
+        if (isAlreadyHaveRoster) return res.status(409).json({ message: 'Roster already exist for this date , please select another dates' })
+
         await prisma.roster.create({
             data: {
                 staffId,
@@ -35,6 +47,20 @@ export const updateRoster = async (req, res) => {
 
         const { staffId, shiftStartTime, shiftEndTime, shiftStartDate, shiftEndDate, shift, note } = req.body;
         const id = +req.params.id
+
+        const isAlreadyHaveRoster = await prisma.roster.findFirst({
+            where: {
+                staffId: +staffId,
+                id: { not: id },
+                AND: [
+                    { shiftStartDate: { lte: shiftEndDate } },
+                    { shiftEndDate: { gte: shiftStartDate } },
+                ],
+            },
+        });
+
+        if (isAlreadyHaveRoster) return res.status(409).json({ message: 'Roster already exist for this date , please select another dates' })
+
 
         await prisma.roster.update({
             where: { id },
