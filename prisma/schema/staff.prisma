@@ -39,7 +39,7 @@ model Staff {
     graduation_image               String?
     masters_image                  String?
     license_image                  String?
-    resetPasswordToken             String?                 @unique
+    resetPasswordToken             String?
     resetPasswordExpires           String?
     specialist                     Specialization[]        @relation("specialization")
     appointment                    Appointment[]

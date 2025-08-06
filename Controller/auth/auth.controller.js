@@ -120,7 +120,7 @@ export const resetPassword = async (req, res) => {
     try {
         const { token, password } = req.body
 
-        let user = await prisma.patient.findUnique({ where: { resetPasswordToken: token } })
+        let user = await prisma.patient.findFirst({ where: { resetPasswordToken: token } })
         if (!user) {
             user = await prisma.staff.findFirst({ where: { resetPasswordToken: token } })
         }

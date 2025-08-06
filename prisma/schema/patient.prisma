@@ -15,7 +15,7 @@ model Patient {
     alergies             String?               @default("")
     aadhar               String?               @default("")
     address              String?               @default("")
-    resetPasswordToken   String?               @unique
+    resetPasswordToken   String?
     resetPasswordExpires String?
     isInIpd              Boolean               @default(false)
     isAlive              Boolean               @default(true)
