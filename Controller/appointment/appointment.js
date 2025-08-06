@@ -3,45 +3,80 @@ import { getPagination } from '../../helpers/pagination.js';
 import { uID } from '../../helpers/uidGenerator.js';
 import { roleBasedCondition } from '../../utils/roleBasedCondition.js';
 
+
 export const createAppointment = async (req, res) => {
-
     try {
-
         const data = req.body;
-
         const id = uID('APPN')
+
+        const {
+            rosterId,
+            patientId,
+            doctorId,
+            specialistId,
+            date,
+            time,
+            ...restData
+        } = data
+
+
+        const isoDATE = new Date(date).toISOString()
+        const isoTime = new Date(time).toISOString()
+
+
+        const isAlreadyBookedSlot = await prisma.appointment.findFirst({
+            where: { time: isoTime },
+            select: { time: true },
+        })
+
+        if (isAlreadyBookedSlot) return res.status(400).json({ message: 'Time slot is already taken' })
 
         const appointment = await prisma.$transaction(async (tx) => {
 
             const isAlreadyBooked = await tx.appointment.findFirst({
-                where: { AND: [{ patientId: data.patientId }, { appointment_date: data.appointment_date }] },
+                where: { patientId: data.patientId, date: isoDATE },
                 select: { id: true }
             })
 
-            if (isAlreadyBooked) throw { message: 'Appointment already booked for this date, please visit your account to see your booked appointment' }
+            if (isAlreadyBooked) throw { message: 'Appointment already booked for this date, try another date or login to your account for more info' }
 
             const appointment = await tx.appointment.create({
                 data: {
                     id,
-                    ...data
+                    date: isoDATE,
+                    time: isoTime,
+                    ...restData,
+                    roster: {
+                        connect: { id: rosterId }
+                    },
+                    doctor: {
+                        connect: { id: doctorId }
+                    },
+                    patient: {
+                        connect: { id: patientId }
+                    },
+                    specialist: {
+                        connect: { id: specialistId }
+                    }
                 },
                 select: {
                     id: true,
+                    rosterId: true,
                     doctorId: true,
                     patientId: true,
                     fees: true,
-                    shift: true,
-                    appointment_date: true,
                     status: true,
                     discount: true,
                     net_amount: true,
                     payment_mode: true,
                     appointment_priority: true,
+                    date: true,
+                    time: true,
                     doctor: {
                         select: {
                             name: true,
                             gender: true,
-                            image: true
+                            image: true,
                         }
                     },
                     patient: {
@@ -53,9 +88,6 @@ export const createAppointment = async (req, res) => {
                             email: true,
                             image: true,
                         }
-                    },
-                    specialist: {
-                        select: { name: true }
                     }
                 }
             })
@@ -93,7 +125,7 @@ export const createAppointment = async (req, res) => {
 
 
         return res.json({
-            appointment,
+            data: appointment,
             message: "Appointment created successfully",
         })
 
@@ -103,7 +135,6 @@ export const createAppointment = async (req, res) => {
         });
     }
 }
-
 
 export const appointments = async (req, res) => {
     try {
@@ -131,21 +162,22 @@ export const appointments = async (req, res) => {
                 where: condition,
                 select: {
                     id: true,
+                    rosterId: true,
                     doctorId: true,
                     patientId: true,
                     fees: true,
-                    shift: true,
-                    appointment_date: true,
                     status: true,
                     discount: true,
                     net_amount: true,
                     payment_mode: true,
                     appointment_priority: true,
+                    date: true,
+                    time: true,
                     doctor: {
                         select: {
                             name: true,
                             gender: true,
-                            image: true
+                            image: true,
                         }
                     },
                     patient: {
@@ -181,13 +213,9 @@ export const appointments = async (req, res) => {
     }
 };
 
-
 export const appointmentDetails = async (req, res) => {
-
     try {
-
         const id = req.params.id
-
         const data = await prisma.appointment.findUnique({
             where: { id },
             include: {
@@ -257,63 +285,87 @@ export const deleteAppointment = async (req, res) => {
 export const updateAppointment = async (req, res) => {
     try {
         const id = req.params.id;
-        const data = req.body;
 
-        const appointment = await prisma.$transaction(async (tx) => {
-            const updatedAppointment = await tx.appointment.update({
+        const { rosterId, patientId, doctorId, dateSlotId, timeSlotId, specialistId, date, time, ...restData } = req.body
+
+        const existingAppointment = await prisma.appointment.findUnique({ where: { id } })
+
+        if (!existingAppointment) return res.status(404).send({ message: 'Appointment not found' })
+
+        if (existingAppointment.status === 'Approved') return res.status(400).send({ message: 'Appointment already approved can not be updated' })
+
+
+        const isoDATE = new Date(date).toISOString()
+        const isoTime = new Date(time).toISOString()
+
+
+        const isAlreadyBookedSlot = await prisma.appointment.findFirst({
+            where: { id: { not: id }, time: isoTime },
+            select: { time: true },
+        })
+
+
+        if (isAlreadyBookedSlot) return res.status(400).json({ message: 'Time slot is already taken' })
+
+        const updatedAppointment = await prisma.appointment.update({
+            where: { id },
+            data: {
+                date: isoDATE,
+                time: isoTime,
+                ...restData,
+                roster: { connect: { id: rosterId } },
+                doctor: { connect: { id: doctorId } },
+                patient: { connect: { id: patientId } },
+                specialist: { connect: { id: specialistId } }
+            },
+            select: { id: true }
+        });
+
+        return res.json({
+            id: updatedAppointment.id,
+            message: 'Appointment updated successfully'
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(400).send({
+            message: error.message
+        });
+    }
+};
+
+
+export const updateAppointmentStatus = async (req, res) => {
+
+    try {
+
+        const id = req.params.id;
+
+        const { status } = req.body
+
+        const updatedAppointment = await prisma.$transaction(async (tx) => {
+
+            const appointment = await tx.appointment.update({
                 where: { id },
-                data,
-                select: {
-                    id: true,
-                    doctorId: true,
-                    patientId: true,
-                    fees: true,
-                    shift: true,
-                    appointment_date: true,
-                    status: true,
-                    discount: true,
-                    net_amount: true,
-                    payment_mode: true,
-                    appointment_priority: true,
-                    doctor: {
-                        select: {
-                            name: true,
-                            gender: true,
-                            image: true
-                        }
-                    },
-                    patient: {
-                        select: {
-                            name: true,
-                            phone: true,
-                            gender: true,
-                            address: true,
-                            email: true,
-                            image: true,
-                        }
-                    },
-                    specialist: {
-                        select: {
-                            name: true
-                        }
-                    }
+                data: {
+                    status
                 },
+                select: { id: true, patientId: true, doctorId: true }
             });
 
-            if (data.status && data.status === "Approved") {
+            if (status && status === "Approved") {
                 const opdId = uID('OPDN');
                 await tx.oPD.create({
                     data: {
                         id: opdId,
-                        appointmentId: updatedAppointment.id,
-                        patientId: updatedAppointment.patientId,
-                        doctorId: updatedAppointment.doctorId
+                        appointmentId: appointment.id,
+                        patientId: appointment.patientId,
+                        doctorId: appointment.doctorId
                     }
                 });
             }
+        })
 
-            return updatedAppointment; // ✅ Only return data from transaction
-        });
 
         // ✅ Now send mail AFTER transaction
         // sendMail({
@@ -329,17 +381,12 @@ export const updateAppointment = async (req, res) => {
         //     })
         // });
 
-        // ✅ Now send the response — only once
-        return res.json({
-            appointment,
-            message: 'Appointment updated successfully'
-        });
+        res.json({
+            message: `Appointment ${status} successfully`
+        })
 
     } catch (error) {
-        console.error(error);
-        return res.status(400).send({
-            message: error.message
-        });
+        console.log("Error in updateAppointmentStatus", error);
+        res.status(400).json({ message: error.message });
     }
-};
-
+}

@@ -31,7 +31,6 @@ export const createOpd = async (req, res) => {
 }
 
 
-
 export const getOPDs = async (req, res) => {
     try {
 
@@ -64,7 +63,7 @@ export const getOPDs = async (req, res) => {
                 include: {
                     appointment: {
                         select: {
-                            appointment_date: true,
+                            date: true,
                             previous_medical_issue: true,
                             reference: true,
                             specialist: {
@@ -118,7 +117,6 @@ export const getOPDs = async (req, res) => {
 }
 
 
-
 // this handler is for getting opd Details
 
 export const getOPDdetails = async (req, res) => {
@@ -127,6 +125,7 @@ export const getOPDdetails = async (req, res) => {
         const id = await req.params.id
 
         const condition = roleBasedCondition(req)
+
         condition.id = id
 
         const data = await prisma.oPD.findUnique({
@@ -249,7 +248,6 @@ export const getOPDdetails = async (req, res) => {
 }
 
 
-
 // getting charge details details to print
 
 export const getPrintBillDetails = async (req, res) => {
@@ -325,7 +323,7 @@ export const getTreatmentHistory = async (req, res) => {
 
 
 
-        if (date) condition.appointment = { appointment_date: date }
+        if (date) condition.appointment = { dateSlot: { date: date } }
 
         // pagination
         const { take, skip } = getPagination(page, limit)
@@ -342,7 +340,7 @@ export const getTreatmentHistory = async (req, res) => {
                     },
                     appointment: {
                         select: {
-                            appointment_date: true,
+                            date: true,
                             reference: true,
                             specialist: {
                                 select: {

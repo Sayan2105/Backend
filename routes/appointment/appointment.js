@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateAppointment } from '../../Controller/appointment/appointment.js'
+import { createAppointment, appointments, appointmentDetails, deleteAppointment, updateAppointment, updateAppointmentStatus } from '../../Controller/appointment/appointment.js'
 import { CheckPermission } from '../../middlewares/checkPermission.js'
 
 
@@ -15,7 +15,7 @@ router.route('/:id')
     .put(CheckPermission('update:Appointment'), updateAppointment)
     .delete(CheckPermission('delete:Appointment'), deleteAppointment)
 
-router.put('/:id/status', CheckPermission('update:Appointment Status'), updateAppointment)
+router.put('/:id/status', CheckPermission('update:Appointment Status'), updateAppointmentStatus)
 
 
 export default router

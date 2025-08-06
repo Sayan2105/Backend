@@ -1,0 +1,14 @@
+model Roster {
+  id                  Int           @id @default(autoincrement())
+  staffId             Int
+  staff               Staff         @relation(fields: [staffId], references: [id])
+  shiftStartDate      DateTime
+  shiftEndDate        DateTime
+  shiftStartTime      String
+  shiftEndTime        String
+  willTakeAppointment Boolean       @default(false)
+  dutyAt              String
+  intervalMinutes     Int           @default(15)
+  note                String?
+  Appointment         Appointment[]
+}

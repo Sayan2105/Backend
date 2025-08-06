@@ -151,15 +151,24 @@ export const getPatientExpenseReport = async (req, res) => {
         if (user.role !== 'patient') return res.status(400).json({ message: 'You are not authorized to access this route' })
 
         // default
-        let condition = { gte: startDate, lte: endDate }
-
-        if (month) condition = { gte: `${month}-01`, lte: `${month}-31` }
-        if (date) condition = { equals: date }
+        const getCondition = (type = 'string') => {
+            let condition = {}
+            if (type === 'string') {
+                condition = { gte: startDate, lte: endDate }
+                if (month) condition = { gte: `${month}-01`, lte: `${month}-31` }
+                if (date) condition = { equals: date }
+                return condition
+            }
+            condition = { gte: new Date(startDate).toISOString(), lte: new Date(endDate).toISOString() }
+            if (month) condition = { gte: new Date(`${month}-01`).toISOString(), lte: new Date(`${month}-31`).toISOString() }
+            if (date) condition = { equals: new Date(date).toISOString() }
+            return condition
+        }
 
         const paymentData = await prisma.payment.findMany({
             where: {
                 OR: [{ opd: { patientId: user.id } }, { ipd: { patientId: user.id } }],
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -174,7 +183,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const ambulancePaymentData = await prisma.assignAmbulance.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -189,7 +198,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const pharmacyPaymentData = await prisma.pharmacyBill.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -204,7 +213,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const radiologyPaymentData = await prisma.radiologyBill.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -218,7 +227,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const pathologyPaymentData = await prisma.pathologyBill.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -232,7 +241,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const issueBloodPaymentData = await prisma.issueBlood.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -246,7 +255,7 @@ export const getPatientExpenseReport = async (req, res) => {
         const issueBloodComponentPaymentData = await prisma.issueBloodComponent.findMany({
             where: {
                 patientId: user.id,
-                date: condition
+                date: getCondition()
             },
             select: {
                 date: true,
@@ -258,7 +267,31 @@ export const getPatientExpenseReport = async (req, res) => {
         });
 
 
-        const Payments = [...paymentData, ...ambulancePaymentData, ...pharmacyPaymentData, ...radiologyPaymentData, ...pathologyPaymentData, ...issueBloodPaymentData, ...issueBloodComponentPaymentData]
+        const appointmentExpense = await prisma.appointment.findMany({
+            where: {
+                patientId: user.id,
+                status: "Approved",
+                date: getCondition('date')
+            },
+            select: {
+                date: true,
+                net_amount: true
+            },
+            orderBy: {
+                date: 'asc'
+            }
+        })
+
+
+        // only for formating date
+        const appExpense = appointmentExpense.map(e => ({
+            ...e,
+            date: new Date(e.date).toISOString().split('T')[0],
+        }))
+
+
+
+        const Payments = [...paymentData, ...ambulancePaymentData, ...pharmacyPaymentData, ...radiologyPaymentData, ...pathologyPaymentData, ...issueBloodPaymentData, ...issueBloodComponentPaymentData, ...appExpense]
 
         const sortedPayments = Payments.sort((a, b) => new Date(a.date) - new Date(b.date));
 
@@ -301,17 +334,18 @@ export const getAppointmentReport = async (req, res) => {
         const startDate = `${YEAR}-01-01`;
         const endDate = `${YEAR}-12-31`;
 
-        let condition = { gte: startDate, lte: endDate }
+        let condition = { gte: new Date(startDate).toISOString(), lte: new Date(endDate).toISOString() }
 
-        if (month) condition = { gte: `${month}-01`, lte: `${month}-31` }
-        if (date) condition = { equals: date }
+        if (month) condition = { gte: new Date(`${month}-01`).toISOString(), lte: new Date(`${month}-31`).toISOString() }
+        if (date) condition = { equals: new Date(date).toISOString() }
 
 
         const [data, total] = await prisma.$transaction([
+
             prisma.appointment.groupBy({
                 where: {
                     patientId: user.id,
-                    appointment_date: condition
+                    date: condition
                 },
                 by: 'status',
                 _count: { id: true },
@@ -320,7 +354,7 @@ export const getAppointmentReport = async (req, res) => {
             prisma.appointment.count({
                 where: {
                     patientId: user.id,
-                    appointment_date: condition
+                    date: condition
                 }
             })
         ])

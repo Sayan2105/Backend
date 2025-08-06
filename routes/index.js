@@ -42,7 +42,7 @@ router.use('/auth', authRoutes)
 // ======================
 router.use('/patient', patientRoutes)
 router.use('/staff', verifyToken, staffRoutes)
-router.use('/roster', verifyToken, rosterRoutes)
+router.use('/roster', rosterRoutes)
 router.use('/appointment', verifyToken, appointmentRoutes)
 router.use('/pharmacy', verifyToken, pharmacyRoutes)
 router.use('/opd', verifyToken, opdRoutes)

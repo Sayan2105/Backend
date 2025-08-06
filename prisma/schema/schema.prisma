@@ -12,18 +12,6 @@ generator client {
   engineType      = "library"
 }
 
-model Roster {
-  id             Int     @id @default(autoincrement())
-  staffId        Int
-  staff          Staff   @relation(fields: [staffId], references: [id])
-  shiftStartTime String
-  shiftEndTime   String
-  shiftStartDate String
-  shiftEndDate   String
-  shift          String
-  note           String?
-}
-
 model OPD {
   id            String          @id
   patientId     Int
@@ -214,3 +202,4 @@ model Notification {
   isStaffRead   Boolean  @default(false)
   isAdminRead   Boolean  @default(false)
 }
+

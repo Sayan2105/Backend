@@ -235,11 +235,18 @@ export const getAdminDashVisitors = async (req, res) => {
         const endDate = `${YEAR}-12-31`;
 
         // condition based on field
-        const getCondition = (field) => {
+        const getCondition = (field, type = "string") => {
             const condition = {}
-            condition[field] = { gte: startDate, lte: endDate }
-            if (month) condition[field] = { gte: `${month}-01`, lte: `${month}-31` }
-            if (date) condition[field] = { equals: date }
+            if (type === "string") {
+                condition[field] = { gte: startDate, lte: endDate }
+                if (month) condition[field] = { gte: `${month}-01`, lte: `${month}-31` }
+                if (date) condition[field] = { equals: date }
+                return condition
+            }
+
+            condition[field] = { gte: new Date(startDate).toISOString(), lte: new Date(endDate).toISOString() }
+            if (month) condition[field] = { gte: new Date(`${month}-01`).toISOString(), lte: new Date(`${month}-31`).toISOString() }
+            if (date) condition[field] = { equals: new Date(date).toISOString() }
             return condition
         }
 
@@ -257,7 +264,7 @@ export const getAdminDashVisitors = async (req, res) => {
 
             prisma.oPD.aggregate({
                 where: {
-                    appointment: getCondition('appointment_date')
+                    appointment: getCondition('date', "date")
                 },
                 _count: true
             }),
@@ -273,7 +280,7 @@ export const getAdminDashVisitors = async (req, res) => {
             }),
 
             prisma.appointment.aggregate({
-                where: getCondition('appointment_date'),
+                where: getCondition('date', "date"),
                 _count: true
             }),
 
@@ -337,10 +344,10 @@ export const getAdminDashAppmtReport = async (req, res) => {
 
         const condition = roleBasedCondition(req) || {}
 
-        condition.appointment_date = { gte: startDate, lte: endDate }
+        condition.date = { gte: new Date(startDate).toISOString(), lte: new Date(endDate).toISOString() }
 
-        if (month) condition.appointment_date = { gte: `${month}-01`, lte: `${month}-31` }
-        if (date) condition.appointment_date = { equals: date }
+        if (month) condition.date = { gte: new Date(`${month}-01`).toISOString(), lte: new Date(`${month}-31`).toISOString() }
+        if (date) condition.date = { equals: new Date(date).toISOString() }
 
         const [totalAppmts, status] = await prisma.$transaction([
             prisma.appointment.count({

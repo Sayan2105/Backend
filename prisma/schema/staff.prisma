@@ -43,7 +43,6 @@ model Staff {
     resetPasswordExpires           String?
     specialist                     Specialization[]        @relation("specialization")
     appointment                    Appointment[]
-    Roster                         Roster[]
     Operation                      Operation[]
     OPD                            OPD[]
     role                           String                  @default("doctor")
@@ -54,4 +53,5 @@ model Staff {
     IPD                            IPD[]
     IpdConsultantRegister          IpdConsultantRegister[]
     Notification                   Notification[]
+    Rosters                        Roster[]
 }
