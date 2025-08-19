@@ -163,21 +163,22 @@ export const updateRoster = async (req, res) => {
 
         const id = +req.params.id
 
+        const isoStartDate = new Date(shiftStartDate).toISOString();
+        const isoEndDate = new Date(shiftEndDate).toISOString();
+
+
         const isAlreadyHaveRoster = await prisma.roster.findFirst({
             where: {
                 staffId: +staffId,
                 id: { not: id },
                 AND: [
-                    { shiftStartDate: { lte: shiftEndDate } },
-                    { shiftEndDate: { gte: shiftStartDate } },
+                    { shiftStartDate: { lte: isoStartDate } },
+                    { shiftEndDate: { gte: isoEndDate } },
                 ],
             },
         });
 
         if (isAlreadyHaveRoster) return res.status(409).json({ message: 'Roster already exist for this date , please select another dates' })
-
-        const isoStartDate = new Date(shiftStartDate).toISOString();
-        const isoEndDate = new Date(shiftEndDate).toISOString();
 
         const roster = await prisma.roster.update({
             where: { id },
